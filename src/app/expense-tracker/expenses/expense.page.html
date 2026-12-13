@@ -25,6 +25,37 @@
       </div>
     </div>
 
+    <!-- Quick AI Expense Text Bar -->
+    <div class="quick-ai-expense-bar" [class.is-processing]="isAiProcessing()">
+      <div class="quick-ai-badge">
+        <ion-icon name="sparkles-outline"></ion-icon>
+        <span class="quick-ai-badge-text">AI Quick Entry</span>
+      </div>
+      <input
+        type="text"
+        [(ngModel)]="manualVoiceCommand"
+        placeholder="Type your expense: e.g. Paid 350 for movie tickets from HDFC"
+        (keyup.enter)="processTextCommand()"
+        [disabled]="isAiProcessing()"
+        aria-label="Type your expense command"
+        class="quick-ai-input"
+      />
+      <button
+        type="button"
+        class="quick-ai-submit-btn"
+        (click)="processTextCommand()"
+        [disabled]="!manualVoiceCommand.trim() || isAiProcessing()"
+        aria-label="Analyze expense with AI"
+        title="Analyze expense with AI"
+      >
+        @if (isAiProcessing()) {
+          <ion-spinner name="crescent"></ion-spinner>
+        } @else {
+          <ion-icon name="arrow-forward-outline"></ion-icon>
+        }
+      </button>
+    </div>
+
     <!-- Filter Card: Showing expenses for + Year/Month Dropdowns -->
     <div class="period-filter-card">
       <div class="filter-left-section">
@@ -662,30 +693,6 @@
               <p class="voice-example-hint">
                 Speak naturally: e.g. "Paid 500 for petrol from SBI bank"
               </p>
-
-              <!-- Text command fallback -->
-              <div class="voice-fallback-box">
-                <div class="fallback-divider">
-                  <span>OR TYPE YOUR EXPENSE</span>
-                </div>
-                <div class="fallback-input-row">
-                  <input
-                    type="text"
-                    [(ngModel)]="manualVoiceCommand"
-                    placeholder="e.g. Paid 350 for movie tickets from HDFC"
-                    (keyup.enter)="processTextCommand()"
-                    class="fallback-input"
-                  />
-                  <button
-                    type="button"
-                    class="fallback-send-btn"
-                    (click)="processTextCommand()"
-                    [disabled]="!manualVoiceCommand.trim()"
-                  >
-                    <ion-icon name="arrow-forward-outline"></ion-icon>
-                  </button>
-                </div>
-              </div>
             </div>
           }
         </div>

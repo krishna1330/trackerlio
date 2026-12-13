@@ -388,7 +388,6 @@ export class HomePage implements OnInit {
   // Voice AI Expense Actions
   // -----------------------------------------------------------------
   openVoiceModal(): void {
-    this.manualVoiceCommand = '';
     this.voiceSpokenText.set('');
     this.isAiProcessing.set(false);
     this.isVoiceModalOpen.set(true);
@@ -424,6 +423,7 @@ export class HomePage implements OnInit {
   }
 
   async processTextCommand(): Promise<void> {
+    if (this.isAiProcessing()) return;
     const text = this.manualVoiceCommand.trim();
     if (!text) return;
     await this.processVoiceResult({
@@ -455,6 +455,7 @@ export class HomePage implements OnInit {
 
       this.isVoiceModalOpen.set(false);
       this.isAiProcessing.set(false);
+      this.manualVoiceCommand = '';
 
       // Pre-fill Add Expense form with parsed values
       this.newExpenseName = parsed.expense_name || 'Expense';

@@ -35,6 +35,7 @@ import {
   micOutline,
   mic,
   sparklesOutline,
+  arrowForwardOutline,
 } from 'ionicons/icons';
 
 import { HeaderComponent } from '../../components/header/header.component';
@@ -295,6 +296,7 @@ export class ExpensePage implements OnInit {
       micOutline,
       mic,
       sparklesOutline,
+      arrowForwardOutline,
     });
   }
 
@@ -387,7 +389,6 @@ export class ExpensePage implements OnInit {
   // Voice AI Expense Actions
   // -----------------------------------------------------------------
   openVoiceModal(): void {
-    this.manualVoiceCommand = '';
     this.voiceSpokenText.set('');
     this.isAiProcessing.set(false);
     this.isVoiceModalOpen.set(true);
@@ -423,6 +424,7 @@ export class ExpensePage implements OnInit {
   }
 
   async processTextCommand(): Promise<void> {
+    if (this.isAiProcessing()) return;
     const text = this.manualVoiceCommand.trim();
     if (!text) return;
     await this.processVoiceResult({
@@ -454,6 +456,7 @@ export class ExpensePage implements OnInit {
 
       this.isVoiceModalOpen.set(false);
       this.isAiProcessing.set(false);
+      this.manualVoiceCommand = '';
 
       // Pre-fill Add Expense modal
       this.isEditing.set(false);
