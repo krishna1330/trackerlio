@@ -1,5 +1,5 @@
 /**
- * Trackerlio Unified Midnight-Purple Palette
+ * Trackerlio Design Tokens (Midnight-Purple Dark & Frost-Lavender Light)
  */
 :root {
   // Global Typography (Poppins)
@@ -22,7 +22,7 @@
   --ion-color-secondary-shade: #4f46e5;
   --ion-color-secondary-tint: #818cf8;
 
-  // Deep Midnight Background
+  // Deep Midnight Background (Dark Default)
   --ion-background-color: #0d0e15;
   --ion-background-color-rgb: 13, 14, 21;
   --ion-text-color: #ffffff;
@@ -50,15 +50,94 @@
   --ion-color-step-800: #e5e7eb;
   --ion-color-step-900: #f3f4f6;
   --ion-color-step-950: #ffffff;
+
+  // Trackerlio App Semantic Surface & Text Tokens (Dark)
+  --app-color-scheme: dark;
+  --app-bg: #0d0e15;
+  --app-shell-bg: #0f101a;
+  --app-dock-bg: rgba(13, 14, 24, 0.9);
+  --app-surface: #151624;
+  --app-surface-2: #181a2c;
+  --app-surface-3: #202235;
+  --app-highlight-card-bg: linear-gradient(135deg, #18192d 0%, #151624 100%);
+  --app-deficit-card-bg: linear-gradient(135deg, #251722 0%, #151624 100%);
+  --app-text: #ffffff;
+  --app-text-soft: #f3f4f6;
+  --app-text-secondary: #d1d5db;
+  --app-text-muted: #9ca3af;
+  --app-text-subtle: #6b7280;
+  --app-border-faint: rgba(255, 255, 255, 0.05);
+  --app-border: rgba(255, 255, 255, 0.08);
+  --app-border-strong: rgba(255, 255, 255, 0.12);
+  --app-hover-bg: rgba(255, 255, 255, 0.06);
+  --app-track-bg: rgba(255, 255, 255, 0.07);
+  --app-guide-line: rgba(255, 255, 255, 0.05);
+  --app-accent-text: #a78bfa;
+  --app-accent-soft-text: #c4b5fd;
+  --app-income-text: #34d399;
+  --app-danger-text: #f87171;
+  --app-warning-text: #fbbf24;
+  --app-info-text: #22d3ee;
+  --app-shadow-card: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --app-shadow-modal: 0 24px 56px rgba(0, 0, 0, 0.65);
+  --app-shadow-dock: 0 -10px 32px rgba(0, 0, 0, 0.6);
 }
 
-// Ensure dark palette inherits the same custom colors
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ion-background-color: #0d0e15;
-    --ion-background-color-rgb: 13, 14, 21;
-    --ion-card-background: #151624;
-    --ion-item-background: #151624;
-    --ion-toolbar-background: #0f101a;
-  }
+// Frost-Lavender Light Mode Theme
+:root.theme-light {
+  --ion-background-color: #f4f5fb;
+  --ion-background-color-rgb: 244, 245, 251;
+  --ion-text-color: #0f172a;
+  --ion-text-color-rgb: 15, 23, 42;
+
+  --ion-card-background: #ffffff;
+  --ion-item-background: #ffffff;
+  --ion-toolbar-background: #ffffff;
+
+  --ion-color-medium: #64748b;
+  --ion-color-medium-rgb: 100, 116, 139;
+
+  --ion-color-step-50: #f8fafc;
+  --ion-color-step-100: #f1f5f9;
+  --ion-color-step-150: #e2e8f0;
+  --ion-color-step-200: #cbd5e1;
+  --ion-color-step-300: #94a3b8;
+  --ion-color-step-400: #64748b;
+  --ion-color-step-500: #475569;
+  --ion-color-step-600: #334155;
+  --ion-color-step-700: #1e293b;
+  --ion-color-step-800: #0f172a;
+  --ion-color-step-900: #090d16;
+  --ion-color-step-950: #020617;
+
+  // Trackerlio App Semantic Surface & Text Tokens (Light)
+  --app-color-scheme: light;
+  --app-bg: #f4f5fb;
+  --app-shell-bg: #ffffff;
+  --app-dock-bg: rgba(255, 255, 255, 0.92);
+  --app-surface: #ffffff;
+  --app-surface-2: #f8fafc;
+  --app-surface-3: #eef1f9;
+  --app-highlight-card-bg: linear-gradient(135deg, #f5f3ff 0%, #ffffff 100%);
+  --app-deficit-card-bg: linear-gradient(135deg, #fef2f2 0%, #ffffff 100%);
+  --app-text: #0f172a;
+  --app-text-soft: #1e293b;
+  --app-text-secondary: #334155;
+  --app-text-muted: #64748b;
+  --app-text-subtle: #94a3b8;
+  --app-border-faint: rgba(15, 23, 42, 0.05);
+  --app-border: rgba(15, 23, 42, 0.09);
+  --app-border-strong: rgba(15, 23, 42, 0.14);
+  --app-hover-bg: rgba(124, 58, 237, 0.06);
+  --app-track-bg: rgba(15, 23, 42, 0.08);
+  --app-guide-line: rgba(15, 23, 42, 0.06);
+  --app-accent-text: #7c3aed;
+  --app-accent-soft-text: #6d28d9;
+  --app-income-text: #059669;
+  --app-danger-text: #dc2626;
+  --app-warning-text: #d97706;
+  --app-info-text: #0284c7;
+  --app-shadow-card: 0 8px 24px rgba(15, 23, 42, 0.06);
+  --app-shadow-modal: 0 24px 56px rgba(15, 23, 42, 0.18);
+  --app-shadow-dock: 0 -6px 24px rgba(15, 23, 42, 0.08);
 }

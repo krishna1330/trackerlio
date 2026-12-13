@@ -26,9 +26,14 @@ import {
   homeOutline,
   personOutline,
   keyOutline,
+  sunnyOutline,
+  moonOutline,
+  contrastOutline,
 } from 'ionicons/icons';
 
 import { SupabaseService } from '../../services/supabase.service';
+import type { AppTheme } from '../../services/theme.service';
+import { ThemeService } from '../../services/theme.service';
 
 @Component({
   selector: 'app-header',
@@ -51,6 +56,7 @@ import { SupabaseService } from '../../services/supabase.service';
 })
 export class HeaderComponent {
   private readonly supabase = inject(SupabaseService);
+  readonly themeService = inject(ThemeService);
   private readonly router = inject(Router);
 
   @Input() pageTitle?: string;
@@ -122,6 +128,9 @@ export class HeaderComponent {
       homeOutline,
       personOutline,
       keyOutline,
+      sunnyOutline,
+      moonOutline,
+      contrastOutline,
     });
   }
 
@@ -140,6 +149,11 @@ export class HeaderComponent {
 
   closePopover(): void {
     this.isPopoverOpen.set(false);
+  }
+
+  onSelectTheme(mode: AppTheme, event: Event): void {
+    event.stopPropagation();
+    this.themeService.setTheme(mode);
   }
 
   async onSignOut(): Promise<void> {

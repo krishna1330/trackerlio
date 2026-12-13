@@ -29,9 +29,9 @@
 @import "@ionic/angular/css/flex-utils.css";
 
 /**
- * Ionic Dark Mode & Theme Variables
+ * Ionic Dark Mode Palette (Class-controlled via ThemeService)
  */
-@import '@ionic/angular/css/palettes/dark.system.css';
+@import '@ionic/angular/css/palettes/dark.class.css';
 @import './theme/variables.scss';
 
 /* =============================================================
@@ -101,9 +101,32 @@ html.plt-capacitor.plt-ios {
   --app-safe-area-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Ensure Ionic header has dark background matching theme */
+/* Ensure Ionic header matches theme chrome */
 ion-header {
-  background-color: #0f101a;
+  background-color: var(--app-shell-bg, #0f101a);
+}
+
+/* Smooth transitions when toggling Light/Dark mode */
+body,
+ion-content,
+ion-toolbar,
+ion-menu,
+.mobile-bottom-dock {
+  transition: background-color 0.22s ease, color 0.18s ease, border-color 0.2s ease;
+}
+
+/* Ensure custom profile popover surface adopts theme background seamlessly */
+ion-popover.custom-profile-popover {
+  --background: var(--app-surface, #151624);
+  --width: 268px;
+  --max-width: 90vw;
+  --backdrop-opacity: 0.35;
+}
+
+ion-popover.custom-profile-popover::part(content) {
+  border-radius: 16px;
+  overflow-x: hidden;
+  box-shadow: var(--app-shadow-modal, 0 24px 56px rgba(0, 0, 0, 0.65));
 }
 
 /* Ensure ion-content padding respects bottom navigation bar on mobile */

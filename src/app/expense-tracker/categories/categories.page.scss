@@ -1,6 +1,6 @@
 .categories-screen-content {
-  --background: #0d0e15;
-  background-color: #0d0e15;
+  --background: var(--app-bg, #0d0e15);
+  background-color: var(--app-bg, #0d0e15);
 }
 
 .categories-page-container {
@@ -32,20 +32,20 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 1px;
-      color: #a78bfa;
+      color: var(--app-accent-text, #a78bfa);
     }
 
     .intro-title {
       font-size: 2.1rem;
       font-weight: 800;
-      color: #ffffff;
+      color: var(--app-text, #ffffff);
       margin: 0;
       letter-spacing: -0.5px;
     }
 
     .intro-subtitle {
       font-size: 0.92rem;
-      color: #9ca3af;
+      color: var(--app-text-muted, #9ca3af);
       margin: 0;
     }
   }
@@ -158,8 +158,8 @@
   .search-pill-box {
     flex: 1;
     max-width: 440px;
-    background: #151624;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--app-surface, #151624);
+    border: 1px solid var(--app-border-strong, rgba(255, 255, 255, 0.12));
     border-radius: 999px;
     padding: 8px 16px;
     display: flex;
@@ -168,7 +168,7 @@
 
     .search-icon {
       font-size: 1.1rem;
-      color: #9ca3af;
+      color: var(--app-text-muted, #9ca3af);
     }
 
     .custom-search-input {
@@ -176,18 +176,18 @@
       background: transparent;
       border: none;
       outline: none;
-      color: #ffffff;
+      color: var(--app-text, #ffffff);
       font-size: 0.9rem;
 
       &::placeholder {
-        color: #6b7280;
+        color: var(--app-text-subtle, #6b7280);
       }
     }
 
     .clear-search-btn {
       background: transparent;
       border: none;
-      color: #9ca3af;
+      color: var(--app-text-muted, #9ca3af);
       cursor: pointer;
       display: flex;
       padding: 0;
@@ -196,7 +196,7 @@
 
   .count-meta {
     font-size: 0.82rem;
-    color: #9ca3af;
+    color: var(--app-text-muted, #9ca3af);
     font-weight: 500;
   }
 }
@@ -211,8 +211,8 @@
 }
 
 .category-card-wrapper {
-  background: #151624;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--app-surface, #151624);
+  border: 1px solid var(--app-border, rgba(255, 255, 255, 0.06));
   border-radius: 16px;
   overflow: hidden;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -235,7 +235,7 @@
   transition: background-color 0.15s ease;
 
   &:hover {
-    background: #1a1b2d;
+    background: var(--app-surface-2, #1a1b2d);
   }
 
   .cat-main-left {
@@ -247,8 +247,8 @@
       width: 44px;
       height: 44px;
       border-radius: 12px;
-      background: #202235;
-      color: #a78bfa;
+      background: var(--app-surface-3, #202235);
+      color: var(--app-accent-text, #a78bfa);
       font-size: 1.3rem;
       display: flex;
       align-items: center;
@@ -264,7 +264,7 @@
       .cat-title {
         font-size: 1.05rem;
         font-weight: 700;
-        color: #ffffff;
+        color: var(--app-text, #ffffff);
         margin: 0;
       }
 
@@ -279,11 +279,11 @@
           padding: 2px 8px;
           border-radius: 6px;
           background: rgba(16, 185, 129, 0.15);
-          color: #34d399;
+          color: var(--app-income-text, #34d399);
 
           &.inactive {
             background: rgba(107, 114, 128, 0.2);
-            color: #9ca3af;
+            color: var(--app-text-muted, #9ca3af);
           }
         }
       }
@@ -303,7 +303,7 @@
       .action-btn {
         background: transparent;
         border: none;
-        color: #9ca3af;
+        color: var(--app-text-muted, #9ca3af);
         font-size: 1.15rem;
         cursor: pointer;
         padding: 6px;
@@ -314,7 +314,7 @@
         transition: all 0.15s ease;
 
         &.edit-btn:hover {
-          color: #a78bfa;
+          color: var(--app-accent-text, #a78bfa);
           background: rgba(139, 92, 246, 0.15);
         }
 
@@ -327,12 +327,12 @@
 
     .cat-expand-chevron {
       font-size: 1rem;
-      color: #9ca3af;
+      color: var(--app-text-muted, #9ca3af);
       transition: transform 0.2s ease, color 0.2s ease;
 
       &.rotated {
         transform: rotate(180deg);
-        color: #a78bfa;
+        color: var(--app-accent-text, #a78bfa);
       }
     }
   }
@@ -340,8 +340,8 @@
 
 // Expanded Expenses Panel inside Category Card
 .category-expanded-expenses {
-  background: #11121e;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--app-surface-2, #181a2c);
+  border-top: 1px solid var(--app-border, rgba(255, 255, 255, 0.06));
   padding: 14px 18px 16px 18px;
   display: flex;
   flex-direction: column;
@@ -353,7 +353,7 @@
     justify-content: center;
     gap: 10px;
     padding: 16px;
-    color: #9ca3af;
+    color: var(--app-text-muted, #9ca3af);
     font-size: 0.88rem;
 
     ion-spinner {
@@ -365,7 +365,7 @@
   .empty-sub-expenses {
     padding: 14px;
     text-align: center;
-    color: #9ca3af;
+    color: var(--app-text-muted, #9ca3af);
     font-size: 0.88rem;
     font-style: italic;
   }
@@ -378,12 +378,12 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.8px;
-    color: #a78bfa;
+    color: var(--app-accent-text, #a78bfa);
     padding-bottom: 2px;
 
     .sub-total-pill {
       background: rgba(139, 92, 246, 0.18);
-      color: #c4b5fd;
+      color: var(--app-accent-soft-text, #c4b5fd);
       padding: 3px 10px;
       border-radius: 999px;
       font-size: 0.76rem;
@@ -398,8 +398,8 @@
   }
 
   .cat-expense-subitem {
-    background: #18192a;
-    border: 1px solid rgba(255, 255, 255, 0.04);
+    background: var(--app-surface-2, #181a2c);
+    border: 1px solid var(--app-border-faint, rgba(255, 255, 255, 0.04));
     border-radius: 10px;
     padding: 10px 14px;
     display: flex;
@@ -409,7 +409,7 @@
     transition: background-color 0.15s ease;
 
     &:hover {
-      background: #1f2034;
+      background: var(--app-surface-3, #202235);
     }
 
     .subitem-left {
@@ -420,7 +420,7 @@
       .subitem-name {
         font-size: 0.92rem;
         font-weight: 600;
-        color: #ffffff;
+        color: var(--app-text, #ffffff);
       }
 
       .subitem-meta {
@@ -428,20 +428,20 @@
         align-items: center;
         gap: 6px;
         font-size: 0.76rem;
-        color: #9ca3af;
+        color: var(--app-text-muted, #9ca3af);
         flex-wrap: wrap;
 
         .subitem-sep {
-          color: #6b7280;
+          color: var(--app-text-subtle, #6b7280);
         }
 
         .subitem-acc {
-          color: #c4b5fd;
+          color: var(--app-accent-soft-text, #c4b5fd);
         }
 
         .subitem-comment {
           font-style: italic;
-          color: #6b7280;
+          color: var(--app-text-subtle, #6b7280);
         }
       }
     }
@@ -450,7 +450,7 @@
       .subitem-amount {
         font-size: 1rem;
         font-weight: 700;
-        color: #ffffff;
+        color: var(--app-text, #ffffff);
         white-space: nowrap;
       }
     }
@@ -461,8 +461,8 @@
 // Empty & Error States
 // -------------------------------------------------------------
 .empty-state-box {
-  background: #151624;
-  border: 1px dashed rgba(255, 255, 255, 0.12);
+  background: var(--app-surface, #151624);
+  border: 1px dashed var(--app-border-strong, rgba(255, 255, 255, 0.12));
   border-radius: 18px;
   padding: 40px 20px;
   text-align: center;
@@ -474,18 +474,18 @@
 
   .empty-icon {
     font-size: 48px;
-    color: #6b7280;
+    color: var(--app-text-subtle, #6b7280);
   }
 
   h4 {
     font-size: 1.15rem;
-    color: #ffffff;
+    color: var(--app-text, #ffffff);
     margin: 0;
   }
 
   p {
     font-size: 0.9rem;
-    color: #9ca3af;
+    color: var(--app-text-muted, #9ca3af);
     max-width: 360px;
     margin: 0;
   }
@@ -509,7 +509,7 @@
 .error-banner-box {
   background: rgba(239, 68, 68, 0.15);
   border: 1px solid rgba(239, 68, 68, 0.3);
-  color: #f87171;
+  color: var(--app-danger-text, #f87171);
   padding: 12px 16px;
   border-radius: 12px;
   display: flex;
@@ -524,7 +524,7 @@
   align-items: center;
   justify-content: center;
   padding: 40px 16px;
-  color: #9ca3af;
+  color: var(--app-text-muted, #9ca3af);
 
   p {
     margin-top: 10px;
@@ -552,11 +552,11 @@
 }
 
 .modal-wrapper-card {
-  background: #181928;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--app-surface-2, #181928);
+  border: 1px solid var(--app-border-strong, rgba(255, 255, 255, 0.12));
   border-radius: 24px;
   padding: 22px 22px 26px 22px;
-  color: #ffffff;
+  color: var(--app-text, #ffffff);
   display: flex;
   flex-direction: column;
   max-height: 83vh;
@@ -578,22 +578,22 @@
     .modal-eyebrow {
       font-size: 0.7rem;
       font-weight: 700;
-      color: #a78bfa;
+      color: var(--app-accent-text, #a78bfa);
       letter-spacing: 0.8px;
     }
 
     h3 {
       font-size: 1.35rem;
       font-weight: 700;
-      color: #ffffff;
+      color: var(--app-text, #ffffff);
       margin: 0;
     }
   }
 
   .modal-close-btn {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--app-border, rgba(255, 255, 255, 0.08));
     border: none;
-    color: #9ca3af;
+    color: var(--app-text-muted, #9ca3af);
     font-size: 1.25rem;
     width: 34px;
     height: 34px;
@@ -604,8 +604,8 @@
     cursor: pointer;
 
     &:hover {
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.15);
+      color: var(--app-text, #ffffff);
+      background: var(--app-border-strong, rgba(255, 255, 255, 0.12));
     }
   }
 }
@@ -626,15 +626,15 @@
   .field-label {
     font-size: 0.82rem;
     font-weight: 600;
-    color: #9ca3af;
+    color: var(--app-text-muted, #9ca3af);
   }
 
   .modal-text-input {
-    background: #202235;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--app-surface-3, #202235);
+    border: 1px solid var(--app-border-strong, rgba(255, 255, 255, 0.12));
     border-radius: 10px;
     padding: 10px 14px;
-    color: #ffffff;
+    color: var(--app-text, #ffffff);
     font-size: 0.95rem;
     outline: none;
     font-family: inherit;
@@ -646,7 +646,7 @@
     }
 
     &::placeholder {
-      color: #6b7280;
+      color: var(--app-text-subtle, #6b7280);
     }
   }
 
@@ -669,7 +669,7 @@
 
       .checkbox-text {
         font-size: 0.9rem;
-        color: #ffffff;
+        color: var(--app-text, #ffffff);
         font-weight: 500;
       }
     }

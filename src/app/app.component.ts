@@ -3,7 +3,7 @@ import type { OnInit } from '@angular/core';
 import { Component, inject, computed } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
-import { StatusBar, Style } from '@capacitor/status-bar';
+import { StatusBar } from '@capacitor/status-bar';
 import {
   IonApp,
   IonSplitPane,
@@ -46,6 +46,7 @@ import {
 } from 'ionicons/icons';
 
 import { SupabaseService } from './services/supabase.service';
+import { ThemeService } from './services/theme.service';
 
 export interface MobileNavTab {
   label: string;
@@ -82,6 +83,7 @@ export interface MobileNavTab {
 })
 export class AppComponent implements OnInit {
   private readonly supabase = inject(SupabaseService);
+  private readonly themeService = inject(ThemeService);
   private readonly router = inject(Router);
   private readonly menuCtrl = inject(MenuController);
 
@@ -170,10 +172,9 @@ export class AppComponent implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
+    this.themeService.initialize();
     if (Capacitor.isNativePlatform()) {
       try {
-        await StatusBar.setStyle({ style: Style.Dark });
-        await StatusBar.setBackgroundColor({ color: '#0f101a' });
         const info = await StatusBar.getInfo();
         if (info && typeof info.height === 'number' && info.height > 0) {
           document.documentElement.style.setProperty('--app-status-bar-height', `${info.height}px`);

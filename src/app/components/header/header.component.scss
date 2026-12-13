@@ -1,16 +1,16 @@
 .custom-app-header {
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.2);
-  background-color: #0f101a;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12);
+  background-color: var(--app-shell-bg, #0f101a);
   /* Accommodates status bar on Android/iOS Capacitor and notched devices */
   padding-top: var(--app-safe-area-top, env(safe-area-inset-top, 0px));
 }
 
 .header-toolbar {
-  --background: #0f101a;
-  background-color: #0f101a;
-  --color: #ffffff;
+  --background: var(--app-shell-bg, #0f101a);
+  background-color: var(--app-shell-bg, #0f101a);
+  --color: var(--app-text, #ffffff);
   --border-width: 0 0 1px 0;
-  --border-color: rgba(255, 255, 255, 0.08);
+  --border-color: var(--app-border, rgba(255, 255, 255, 0.08));
   padding: 0 8px;
   min-height: 56px;
   --min-height: 56px;
@@ -24,8 +24,8 @@
 }
 
 .menu-toggle-btn {
-  --color: #ffffff;
-  color: #ffffff;
+  --color: var(--app-text, #ffffff);
+  color: var(--app-text, #ffffff);
   margin-right: 2px;
   width: 44px;
   height: 44px;
@@ -47,7 +47,7 @@
   transition: background-color 0.15s ease;
 
   &:hover {
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: var(--app-hover-bg, rgba(255, 255, 255, 0.05));
   }
 
   .brand-logo-icon {
@@ -68,12 +68,12 @@
     font-size: 1.2rem;
     font-weight: 700;
     letter-spacing: -0.3px;
-    color: #ffffff;
+    color: var(--app-text, #ffffff);
   }
 }
 
 .page-title-separator {
-  color: #6b7280;
+  color: var(--app-text-subtle, #6b7280);
   font-size: 0.95rem;
   margin: 0 4px;
 }
@@ -81,7 +81,7 @@
 .page-sub-title {
   font-size: 0.95rem;
   font-weight: 500;
-  color: #9ca3af;
+  color: var(--app-text-muted, #9ca3af);
   white-space: nowrap;
 }
 
@@ -94,18 +94,18 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #171828;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--app-surface-2, #171828);
+  border: 1px solid var(--app-border-strong, rgba(255, 255, 255, 0.1));
   border-radius: 999px;
   padding: 4px 12px 4px 5px;
   cursor: pointer;
-  color: #ffffff;
+  color: var(--app-text, #ffffff);
   font-family: inherit;
   transition: all 0.2s ease;
 
   &:hover,
   &:focus {
-    background: #202235;
+    background: var(--app-surface-3, #202235);
     border-color: #8b5cf6;
   }
 
@@ -127,7 +127,7 @@
   .profile-name-text {
     font-size: 0.88rem;
     font-weight: 600;
-    color: #ffffff;
+    color: var(--app-text, #ffffff);
     max-width: 140px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -136,7 +136,7 @@
 
   .profile-chevron {
     font-size: 0.85rem;
-    color: #9ca3af;
+    color: var(--app-text-muted, #9ca3af);
   }
 }
 
@@ -181,10 +181,13 @@
 // Popover Panel Styling
 .popover-panel {
   padding: 14px;
-  min-width: 250px;
-  background: #151624;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  background: var(--app-surface, #151624);
+  border: 1px solid var(--app-border, rgba(255, 255, 255, 0.08));
+  border-radius: 16px;
 }
 
 .popover-header {
@@ -215,12 +218,12 @@
     .popover-name {
       font-size: 0.95rem;
       font-weight: 700;
-      color: #ffffff;
+      color: var(--app-text, #ffffff);
     }
 
     .popover-email {
       font-size: 0.78rem;
-      color: #9ca3af;
+      color: var(--app-text-muted, #9ca3af);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -230,8 +233,71 @@
 
 .popover-divider {
   height: 1px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--app-border, rgba(255, 255, 255, 0.08));
   margin: 6px 0;
+}
+
+.popover-theme-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 6px;
+
+  .theme-row-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--app-text-secondary, #d1d5db);
+
+    ion-icon {
+      font-size: 1.05rem;
+      color: var(--app-accent-text, #a78bfa);
+    }
+  }
+
+  .theme-segmented-control {
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--app-surface-3, #202235);
+    border: 1px solid var(--app-border, rgba(255, 255, 255, 0.08));
+    flex-shrink: 0;
+
+    .theme-opt-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 28px;
+      padding: 0;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--app-text-muted, #9ca3af);
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      ion-icon {
+        font-size: 1rem;
+      }
+
+      &:hover:not(.is-active) {
+        color: var(--app-text, #ffffff);
+      }
+
+      &.is-active {
+        background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%);
+        color: #ffffff;
+        box-shadow: 0 2px 8px rgba(124, 58, 237, 0.35);
+      }
+    }
+  }
 }
 
 .popover-menu-list {
@@ -241,8 +307,8 @@
 
 .popover-menu-item {
   --background: transparent;
-  --color: #ffffff;
-  color: #ffffff;
+  --color: var(--app-text, #ffffff);
+  color: var(--app-text, #ffffff);
   --padding-start: 8px;
   --inner-padding-end: 8px;
   --min-height: 40px;
@@ -251,21 +317,21 @@
   margin: 2px 0;
 
   &:hover {
-    --background: rgba(255, 255, 255, 0.06);
+    --background: var(--app-hover-bg, rgba(255, 255, 255, 0.06));
   }
 
   ion-icon {
     font-size: 1.1rem;
     margin-right: 10px;
-    color: #a78bfa;
+    color: var(--app-accent-text, #a78bfa);
   }
 
   &.logout-action {
-    --color: #ef4444;
-    color: #ef4444;
+    --color: var(--app-danger-text, #ef4444);
+    color: var(--app-danger-text, #ef4444);
 
     ion-icon {
-      color: #ef4444;
+      color: var(--app-danger-text, #ef4444);
     }
   }
 }

@@ -63,6 +63,38 @@
 
                 <div class="popover-divider"></div>
 
+                <!-- Appearance / Theme Switcher -->
+                <div class="popover-theme-row">
+                  <div class="theme-row-label">
+                    <ion-icon name="contrast-outline"></ion-icon>
+                    <span>Appearance</span>
+                  </div>
+                  <div class="theme-segmented-control" role="group" aria-label="Appearance theme">
+                    <button
+                      type="button"
+                      class="theme-opt-btn"
+                      [class.is-active]="themeService.isLight()"
+                      (click)="onSelectTheme('light', $event)"
+                      aria-label="Light mode"
+                      title="Light mode"
+                    >
+                      <ion-icon name="sunny-outline"></ion-icon>
+                    </button>
+                    <button
+                      type="button"
+                      class="theme-opt-btn"
+                      [class.is-active]="themeService.isDark()"
+                      (click)="onSelectTheme('dark', $event)"
+                      aria-label="Dark mode"
+                      title="Dark mode"
+                    >
+                      <ion-icon name="moon-outline"></ion-icon>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="popover-divider"></div>
+
                 <!-- Menu Actions: Profile, Change password, Logout -->
                 <ion-list lines="none" class="popover-menu-list">
                   <ion-item button routerLink="/profile" (click)="closePopover()" class="popover-menu-item">

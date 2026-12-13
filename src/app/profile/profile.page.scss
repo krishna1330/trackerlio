@@ -1,6 +1,6 @@
 .profile-page-content {
-  --background: #0d0e15;
-  background-color: #0d0e15;
+  --background: var(--app-bg, #0d0e15);
+  background-color: var(--app-bg, #0d0e15);
 }
 
 .profile-page-container {
@@ -26,7 +26,7 @@
     .intro-eyebrow {
       font-size: 0.72rem;
       font-weight: 700;
-      color: #a78bfa;
+      color: var(--app-accent-text, #a78bfa);
       letter-spacing: 1px;
       text-transform: uppercase;
     }
@@ -34,14 +34,14 @@
     .intro-title {
       font-size: 1.85rem;
       font-weight: 800;
-      color: #ffffff;
+      color: var(--app-text, #ffffff);
       letter-spacing: -0.5px;
       margin: 0;
     }
 
     .intro-subtitle {
       font-size: 0.92rem;
-      color: #9ca3af;
+      color: var(--app-text-muted, #9ca3af);
       margin: 0;
     }
   }
@@ -57,7 +57,7 @@
   justify-content: center;
   padding: 64px 20px;
   gap: 16px;
-  color: #9ca3af;
+  color: var(--app-text-muted, #9ca3af);
   font-size: 0.95rem;
 }
 
@@ -65,14 +65,14 @@
 // 3. Hero Card
 // -------------------------------------------------------------
 .profile-hero-card {
-  background: #151624;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--app-surface, #151624);
+  border: 1px solid var(--app-border, rgba(255, 255, 255, 0.08));
   border-radius: 20px;
   padding: 24px;
   display: flex;
   align-items: center;
   gap: 22px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--app-shadow-card, 0 10px 30px rgba(0, 0, 0, 0.4));
 
   .hero-avatar-box {
     flex-shrink: 0;
@@ -109,7 +109,7 @@
       .hero-display-name {
         font-size: 1.45rem;
         font-weight: 700;
-        color: #ffffff;
+        color: var(--app-text, #ffffff);
         margin: 0;
         letter-spacing: -0.3px;
       }
@@ -124,7 +124,7 @@
     .badge-role-admin {
       background: rgba(245, 158, 11, 0.15);
       border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fbbf24;
+      color: var(--app-warning-text, #fbbf24);
       font-size: 0.68rem;
       font-weight: 700;
       padding: 3px 8px;
@@ -138,7 +138,7 @@
     .badge-role-user {
       background: rgba(139, 92, 246, 0.15);
       border: 1px solid rgba(139, 92, 246, 0.35);
-      color: #c4b5fd;
+      color: var(--app-accent-soft-text, #c4b5fd);
       font-size: 0.68rem;
       font-weight: 700;
       padding: 3px 8px;
@@ -149,7 +149,7 @@
     .badge-status-active {
       background: rgba(16, 185, 129, 0.15);
       border: 1px solid rgba(16, 185, 129, 0.35);
-      color: #34d399;
+      color: var(--app-income-text, #34d399);
       font-size: 0.72rem;
       font-weight: 600;
       padding: 3px 10px;
@@ -169,7 +169,7 @@
     .badge-status-inactive {
       background: rgba(239, 68, 68, 0.15);
       border: 1px solid rgba(239, 68, 68, 0.35);
-      color: #f87171;
+      color: var(--app-danger-text, #f87171);
       font-size: 0.72rem;
       font-weight: 600;
       padding: 3px 10px;
@@ -182,7 +182,7 @@
       align-items: center;
       gap: 8px;
       font-size: 0.88rem;
-      color: #9ca3af;
+      color: var(--app-text-muted, #9ca3af);
 
       ion-icon {
         font-size: 1rem;
@@ -196,29 +196,29 @@
 // 4. Form Card
 // -------------------------------------------------------------
 .profile-form-card {
-  background: #151624;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--app-surface, #151624);
+  border: 1px solid var(--app-border, rgba(255, 255, 255, 0.08));
   border-radius: 20px;
   padding: 28px 24px;
   display: flex;
   flex-direction: column;
   gap: 22px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--app-shadow-card, 0 10px 30px rgba(0, 0, 0, 0.4));
 
   .form-card-header {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid var(--app-border, rgba(255, 255, 255, 0.06));
     padding-bottom: 14px;
 
     .form-card-title {
       font-size: 1.25rem;
       font-weight: 700;
-      color: #ffffff;
+      color: var(--app-text, #ffffff);
       margin: 0 0 4px 0;
     }
 
     .form-card-subtitle {
       font-size: 0.85rem;
-      color: #9ca3af;
+      color: var(--app-text-muted, #9ca3af);
       margin: 0;
     }
   }
@@ -241,13 +241,13 @@
   &.success {
     background: rgba(16, 185, 129, 0.15);
     border: 1px solid rgba(16, 185, 129, 0.3);
-    color: #34d399;
+    color: var(--app-income-text, #34d399);
   }
 
   &.error {
     background: rgba(239, 68, 68, 0.15);
     border: 1px solid rgba(239, 68, 68, 0.3);
-    color: #f87171;
+    color: var(--app-danger-text, #f87171);
   }
 }
 
@@ -276,7 +276,7 @@
   .field-label {
     font-size: 0.84rem;
     font-weight: 600;
-    color: #d1d5db;
+    color: var(--app-text-secondary, #d1d5db);
 
     .required-star {
       color: #ef4444;
@@ -290,9 +290,9 @@
 
     .read-only-pill {
       font-size: 0.72rem;
-      color: #9ca3af;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--app-text-muted, #9ca3af);
+      background: var(--app-border-faint, rgba(255, 255, 255, 0.05));
+      border: 1px solid var(--app-border, rgba(255, 255, 255, 0.08));
       border-radius: 4px;
       padding: 2px 6px;
       display: inline-flex;
@@ -307,7 +307,7 @@
 
   .field-hint {
     font-size: 0.76rem;
-    color: #6b7280;
+    color: var(--app-text-subtle, #6b7280);
   }
 }
 
@@ -320,7 +320,7 @@
     position: absolute;
     left: 14px;
     font-size: 1.15rem;
-    color: #6b7280;
+    color: var(--app-text-subtle, #6b7280);
     pointer-events: none;
     transition: color 0.2s ease;
   }
@@ -334,21 +334,21 @@
     cursor: not-allowed;
 
     .profile-input {
-      background: #11121d;
-      border-color: rgba(255, 255, 255, 0.04);
+      background: var(--app-surface-2, #181a2c);
+      border-color: var(--app-border-faint, rgba(255, 255, 255, 0.04));
       cursor: not-allowed;
-      color: #9ca3af;
+      color: var(--app-text-muted, #9ca3af);
     }
   }
 }
 
 .profile-input {
   width: 100%;
-  background: #181928;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--app-surface-2, #181928);
+  border: 1px solid var(--app-border-strong, rgba(255, 255, 255, 0.12));
   border-radius: 12px;
   padding: 12px 14px 12px 42px;
-  color: #ffffff;
+  color: var(--app-text, #ffffff);
   font-size: 0.95rem;
   font-family: inherit;
   transition: all 0.2s ease;
@@ -358,7 +358,7 @@
     outline: none;
     border-color: #8b5cf6;
     box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
-    background: #1c1d30;
+    background: var(--app-surface-2, #181a2c);
   }
 
   &::placeholder {
@@ -370,22 +370,22 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #11121d;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--app-surface-2, #181a2c);
+  border: 1px solid var(--app-border, rgba(255, 255, 255, 0.06));
   border-radius: 12px;
   padding: 10px 14px;
 
   .id-val-text {
     font-family: monospace;
     font-size: 0.85rem;
-    color: #9ca3af;
+    color: var(--app-text-muted, #9ca3af);
     word-break: break-all;
   }
 
   .copy-id-btn {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    color: #d1d5db;
+    background: var(--app-border, rgba(255, 255, 255, 0.06));
+    border: 1px solid var(--app-border, rgba(255, 255, 255, 0.08));
+    color: var(--app-text-secondary, #d1d5db);
     padding: 4px 10px;
     border-radius: 6px;
     font-size: 0.75rem;
@@ -399,7 +399,7 @@
     &:hover {
       background: rgba(139, 92, 246, 0.2);
       border-color: #8b5cf6;
-      color: #ffffff;
+      color: var(--app-text, #ffffff);
     }
   }
 }
@@ -445,7 +445,7 @@
 
   .btn-link-password {
     background: transparent;
-    color: #a78bfa;
+    color: var(--app-accent-text, #a78bfa);
     border: 1px solid rgba(139, 92, 246, 0.3);
     border-radius: 12px;
     padding: 11px 20px;
@@ -461,7 +461,7 @@
     &:hover {
       background: rgba(139, 92, 246, 0.1);
       border-color: #8b5cf6;
-      color: #ffffff;
+      color: var(--app-text, #ffffff);
     }
 
     ion-icon {
