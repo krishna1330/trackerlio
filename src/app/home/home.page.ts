@@ -1,13 +1,16 @@
 import { CommonModule, DecimalPipe } from '@angular/common';
-import type { OnInit} from '@angular/core';
+import type { OnInit } from '@angular/core';
 import { Component, inject, signal, computed, effect, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import type { ViewWillEnter } from '@ionic/angular';
 import {
   IonContent,
   IonSpinner,
   IonIcon,
   IonModal,
+  IonSelect,
+  IonSelectOption,
   ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
@@ -37,14 +40,17 @@ import {
   sparklesOutline,
   repeatOutline,
   checkmarkOutline,
+  cashOutline,
 } from 'ionicons/icons';
 
 import { HeaderComponent } from '../components/header/header.component';
 import { AccountQueryService } from '../database-queries/account.query';
+import { BudgetQueryService } from '../database-queries/budget.query';
 import { CategoryQueryService } from '../database-queries/category.query';
 import type { CreateExpenseDTO } from '../database-queries/expense.query';
 import { ExpenseQueryService, REPEAT_MONTH_OPTIONS } from '../database-queries/expense.query';
-import type { Expense, Category, Account } from '../models/database.types';
+import { IncomeQueryService } from '../database-queries/income.query';
+import type { Expense, Category, Account, Budget, Income } from '../models/database.types';
 import { SupabaseService } from '../services/supabase.service';
 import { VoiceExpenseAiService } from '../services/voice-expense-ai.service';
 import { VoiceRecognitionService } from '../services/voice-recognition.service';
@@ -54,10 +60,30 @@ export interface MonthlyBarData {
   month: number;
   label: string;
   fullLabel: string;
-  total: number;
-  count: number;
-  heightPercent: number;
-  isCurrent: boolean;
+  incomeTotal: number;
+  budgetTotal: number;
+  expenseTotal: number;
+  netBalance: number;
+  incomeHeightPercent: number;
+  budgetHeightPercent: number;
+  expenseHeightPercent: number;
+  isOverBudget: boolean;
+  isSelectedPeriod: boolean;
+}
+
+export interface CategoryBudgetProgress {
+  id: string;
+  name: string;
+  budgetAmount: number;
+  spentAmount: number;
+  remainingAmount: number;
+  percentage: number;
+  isExceeded: boolean;
+}
+
+export interface DashboardMonthOption {
+  value: number;
+  label: string;
 }
 
 export interface CategoryPieSlice {
@@ -84,12 +110,16 @@ export interface CategoryPieSlice {
     IonSpinner,
     IonIcon,
     IonModal,
+    IonSelect,
+    IonSelectOption,
   ],
 })
-export class HomePage implements OnInit {
+export class HomePage implements OnInit, ViewWillEnter {
   readonly supabase = inject(SupabaseService);
   private readonly router = inject(Router);
   private readonly expenseQuery = inject(ExpenseQueryService);
+  private readonly incomeQuery = inject(IncomeQueryService);
+  private readonly budgetQuery = inject(BudgetQueryService);
   private readonly categoryQuery = inject(CategoryQueryService);
   private readonly accountQuery = inject(AccountQueryService);
   private readonly toastCtrl = inject(ToastController);
@@ -101,12 +131,55 @@ export class HomePage implements OnInit {
   loadingAuth = signal(false);
   authMessage = signal<{ type: 'success' | 'error'; text: string } | null>(null);
 
+  // Period Selector State (month = 0 represents All Months for the selected year)
+  private readonly today = new Date();
+  readonly currentYear = this.today.getFullYear();
+  readonly currentMonth = this.today.getMonth() + 1;
+  readonly currentMonthName = this.today.toLocaleString('default', { month: 'long' });
+
+  readonly selectedYear = signal<number>(this.currentYear);
+  readonly selectedMonth = signal<number>(this.currentMonth);
+
+  readonly years: number[] = (() => {
+    const list: number[] = [];
+    const minYear = 2024;
+    const maxYear = Math.max(this.currentYear + 2, 2027);
+    for (let y = minYear; y <= maxYear; y++) {
+      list.push(y);
+    }
+    return list;
+  })();
+
+  readonly months: DashboardMonthOption[] = [
+    { value: 0, label: 'All Months' },
+    { value: 1, label: 'January' },
+    { value: 2, label: 'February' },
+    { value: 3, label: 'March' },
+    { value: 4, label: 'April' },
+    { value: 5, label: 'May' },
+    { value: 6, label: 'June' },
+    { value: 7, label: 'July' },
+    { value: 8, label: 'August' },
+    { value: 9, label: 'September' },
+    { value: 10, label: 'October' },
+    { value: 11, label: 'November' },
+    { value: 12, label: 'December' },
+  ];
+
+  readonly selectedPeriodLabel = computed(() => {
+    const opt = this.months.find((m) => m.value === this.selectedMonth());
+    return `${opt ? opt.label : ''} ${this.selectedYear()}`;
+  });
+
   // Dashboard Data State (for logged in users)
   readonly dashboardLoading = signal(true);
-  readonly currentMonthExpenses = signal<Expense[]>([]);
-  readonly monthlyBarHistory = signal<MonthlyBarData[]>([]);
+  readonly periodExpenses = signal<Expense[]>([]);
+  readonly periodIncomes = signal<Income[]>([]);
+  readonly periodBudgets = signal<Budget[]>([]);
+  readonly monthlyComparisonHistory = signal<MonthlyBarData[]>([]);
   readonly activeCategorySlice = signal<CategoryPieSlice | null>(null);
   readonly activeBarData = signal<MonthlyBarData | null>(null);
+  readonly mobileAnalyticsTab = signal<'trends' | 'categories' | 'budgets'>('trends');
 
   // Categories & Accounts for Add Expense Modal
   readonly categories = signal<Category[]>([]);
@@ -134,35 +207,88 @@ export class HomePage implements OnInit {
   newExpenseAccountId = '';
   newExpenseComments = '';
 
-  private readonly today = new Date();
-  readonly currentYear = this.today.getFullYear();
-  readonly currentMonth = this.today.getMonth() + 1;
-
-  readonly currentMonthName = this.today.toLocaleString('default', { month: 'long' });
-
-  // Vibrant chart palette for categories
-  private readonly sliceColors = [
-    '#8b5cf6', // Violet
-    '#06b6d4', // Cyan
-    '#10b981', // Emerald
-    '#f59e0b', // Amber
-    '#ec4899', // Pink
-    '#6366f1', // Indigo
-    '#f43f5e', // Rose
-    '#14b8a6', // Teal
-    '#84cc16', // Lime
-    '#a855f7', // Purple
-  ];
-
-  // Computed: Current month total
+  // Computed Financial Summary (Income, Budget, Expenses, Balance)
   readonly currentMonthTotal = computed(() => {
-    return this.currentMonthExpenses().reduce((sum, e) => sum + Number(e.amount || 0), 0);
+    return this.periodExpenses().reduce((sum, e) => sum + Number(e.amount || 0), 0);
   });
 
-  // Computed: Current month count
-  readonly currentMonthCount = computed(() => this.currentMonthExpenses().length);
+  readonly currentMonthCount = computed(() => this.periodExpenses().length);
 
-  // Computed: Top Category this month
+  readonly totalIncome = computed(() => {
+    return this.periodIncomes().reduce((sum, inc) => sum + Number(inc.amount || 0), 0);
+  });
+
+  readonly incomeCount = computed(() => this.periodIncomes().length);
+
+  readonly totalBudget = computed(() => {
+    return this.periodBudgets().reduce((sum, b) => sum + Number(b.amount || 0), 0);
+  });
+
+  readonly netBalance = computed(() => this.totalIncome() - this.currentMonthTotal());
+
+  readonly absNetBalance = computed(() => Math.abs(this.netBalance()));
+
+  readonly incomeSpentPercent = computed(() => {
+    const inc = this.totalIncome();
+    if (inc <= 0) return this.currentMonthTotal() > 0 ? 100 : 0;
+    return Math.round((this.currentMonthTotal() / inc) * 100);
+  });
+
+  readonly budgetUsedPercent = computed(() => {
+    const budget = this.totalBudget();
+    if (budget <= 0) return 0;
+    return Math.round((this.currentMonthTotal() / budget) * 100);
+  });
+
+  readonly savingsRatePercent = computed(() => {
+    const inc = this.totalIncome();
+    if (inc <= 0) return 0;
+    return Math.round((this.netBalance() / inc) * 100);
+  });
+
+  readonly categoryBudgetBreakdown = computed<CategoryBudgetProgress[]>(() => {
+    const budgets = this.periodBudgets();
+    if (budgets.length === 0) return [];
+
+    const budgetByCat = new Map<string, { name: string; amount: number }>();
+    for (const b of budgets) {
+      const catId = b.category_id;
+      const name =
+        b.category?.category_name ||
+        b.categories?.category_name ||
+        this.categories().find((c) => c.id === catId)?.category_name ||
+        'Category';
+      const curr = budgetByCat.get(catId) || { name, amount: 0 };
+      curr.amount += Number(b.amount || 0);
+      budgetByCat.set(catId, curr);
+    }
+
+    const spentByCat = new Map<string, number>();
+    for (const exp of this.periodExpenses()) {
+      const catId = exp.category_id || '';
+      spentByCat.set(catId, (spentByCat.get(catId) || 0) + Number(exp.amount || 0));
+    }
+
+    return Array.from(budgetByCat.entries())
+      .map(([id, info]) => {
+        const spentAmount = spentByCat.get(id) || 0;
+        const budgetAmount = info.amount;
+        const remainingAmount = budgetAmount - spentAmount;
+        const percentage = budgetAmount > 0 ? Math.round((spentAmount / budgetAmount) * 100) : 0;
+        return {
+          id,
+          name: info.name,
+          budgetAmount,
+          spentAmount,
+          remainingAmount,
+          percentage,
+          isExceeded: budgetAmount > 0 && spentAmount > budgetAmount,
+        };
+      })
+      .sort((a, b) => b.budgetAmount - a.budgetAmount);
+  });
+
+  // Computed: Top Category for selected period
   readonly topCategory = computed(() => {
     const slices = this.categorySlices();
     return slices.length > 0 ? slices[0] : null;
@@ -170,7 +296,7 @@ export class HomePage implements OnInit {
 
   // Computed: Category Slices for Donut / Pie Chart
   readonly categorySlices = computed<CategoryPieSlice[]>(() => {
-    const list = this.currentMonthExpenses();
+    const list = this.periodExpenses();
     const total = this.currentMonthTotal();
     if (total <= 0 || list.length === 0) return [];
 
@@ -214,6 +340,20 @@ export class HomePage implements OnInit {
     });
   });
 
+  // Vibrant chart palette for categories
+  private readonly sliceColors = [
+    '#8b5cf6', // Violet
+    '#06b6d4', // Cyan
+    '#10b981', // Emerald
+    '#f59e0b', // Amber
+    '#ec4899', // Pink
+    '#6366f1', // Indigo
+    '#f43f5e', // Rose
+    '#14b8a6', // Teal
+    '#84cc16', // Lime
+    '#a855f7', // Purple
+  ];
+
   constructor() {
     addIcons({
       mailOutline,
@@ -241,6 +381,7 @@ export class HomePage implements OnInit {
       sparklesOutline,
       repeatOutline,
       checkmarkOutline,
+      cashOutline,
     });
 
     // Automatically load or refresh dashboard data when user logs in and is active
@@ -274,7 +415,10 @@ export class HomePage implements OnInit {
     });
   }
 
+  private hasInitialized = false;
+
   async ngOnInit(): Promise<void> {
+    this.hasInitialized = true;
     if (this.supabase.currentUser()) {
       const profile = this.supabase.currentProfile();
       if (profile && profile.is_active === false) {
@@ -317,13 +461,36 @@ export class HomePage implements OnInit {
     }
   }
 
+  ionViewWillEnter(): void {
+    if (this.hasInitialized && this.supabase.currentUser()) {
+      void this.loadDashboardData();
+    }
+  }
+
+  onYearChange(year: number): void {
+    if (this.selectedYear() !== year) {
+      this.selectedYear.set(year);
+      void this.loadDashboardData();
+    }
+  }
+
+  onMonthChange(month: number): void {
+    if (this.selectedMonth() !== month) {
+      this.selectedMonth.set(month);
+      void this.loadDashboardData();
+    }
+  }
+
   // -----------------------------------------------------------------
-  // Load Dashboard Data (Last 5 Months Bar History & Current Month Categories)
+  // Load Dashboard Data (Income vs Budget vs Expenses for Month or Full Year)
   // -----------------------------------------------------------------
   async loadDashboardData(): Promise<void> {
     this.dashboardLoading.set(true);
 
     try {
+      const year = this.selectedYear();
+      const month = this.selectedMonth();
+
       // 1. Fetch categories and accounts for modal dropdowns and name mappings
       const [catRes, accRes] = await Promise.all([
         this.categoryQuery.getCategories(),
@@ -332,48 +499,147 @@ export class HomePage implements OnInit {
       this.categories.set(catRes.data || []);
       this.accounts.set(accRes.data || []);
 
-      // 2. Generate the last 5 months descriptors (e.g. Jul, Aug, Sep, Oct, Nov)
-      const monthsList: { year: number; month: number; label: string; fullLabel: string }[] = [];
-      for (let i = 4; i >= 0; i--) {
-        const d = new Date(this.currentYear, this.currentMonth - 1 - i, 1);
-        monthsList.push({
-          year: d.getFullYear(),
-          month: d.getMonth() + 1,
-          label: d.toLocaleString('default', { month: 'short' }),
-          fullLabel: d.toLocaleString('default', { month: 'long', year: 'numeric' }),
+      if (month === 0) {
+        // Full Year View (Jan - Dec of selectedYear)
+        const [expRes, incRes, budRes] = await Promise.all([
+          this.expenseQuery.getExpensesByMonth(year, 0),
+          this.incomeQuery.getIncomesByMonth(year, 0),
+          this.budgetQuery.getBudgetsByMonth(year, 0),
+        ]);
+
+        const expenses = expRes.data || [];
+        const incomes = incRes.data || [];
+        const budgets = budRes.data || [];
+
+        this.periodExpenses.set(expenses);
+        this.periodIncomes.set(incomes);
+        this.periodBudgets.set(budgets);
+
+        const expByMonth = new Map<number, number>();
+        for (const e of expenses) {
+          const m = Number(String(e.expense_date || '').slice(5, 7));
+          if (m >= 1 && m <= 12) {
+            expByMonth.set(m, (expByMonth.get(m) || 0) + Number(e.amount || 0));
+          }
+        }
+
+        const incByMonth = new Map<number, number>();
+        for (const i of incomes) {
+          const m = Number(String(i.income_date || '').slice(5, 7));
+          if (m >= 1 && m <= 12) {
+            incByMonth.set(m, (incByMonth.get(m) || 0) + Number(i.amount || 0));
+          }
+        }
+
+        const budByMonth = new Map<number, number>();
+        for (const b of budgets) {
+          const m = Number(b.month || 0);
+          if (m >= 1 && m <= 12) {
+            budByMonth.set(m, (budByMonth.get(m) || 0) + Number(b.amount || 0));
+          }
+        }
+
+        const rawMonths = Array.from({ length: 12 }, (_, idx) => {
+          const mNum = idx + 1;
+          const d = new Date(year, idx, 1);
+          const incomeTotal = incByMonth.get(mNum) || 0;
+          const budgetTotal = budByMonth.get(mNum) || 0;
+          const expenseTotal = expByMonth.get(mNum) || 0;
+          return {
+            year,
+            month: mNum,
+            label: d.toLocaleString('default', { month: 'short' }),
+            fullLabel: d.toLocaleString('default', { month: 'long', year: 'numeric' }),
+            incomeTotal,
+            budgetTotal,
+            expenseTotal,
+            netBalance: incomeTotal - expenseTotal,
+            isOverBudget: budgetTotal > 0 && expenseTotal > budgetTotal,
+            isSelectedPeriod: year === this.currentYear && mNum === this.currentMonth,
+          };
         });
+
+        const maxVal = Math.max(
+          ...rawMonths.flatMap((m) => [m.incomeTotal, m.budgetTotal, m.expenseTotal]),
+          100
+        );
+
+        const toHeight = (val: number): number =>
+          val > 0 ? Math.max(Math.round((val / maxVal) * 100), 6) : 3;
+
+        this.monthlyComparisonHistory.set(
+          rawMonths.map((m) => ({
+            ...m,
+            incomeHeightPercent: toHeight(m.incomeTotal),
+            budgetHeightPercent: toHeight(m.budgetTotal),
+            expenseHeightPercent: toHeight(m.expenseTotal),
+          }))
+        );
+      } else {
+        // Specific Month View + 5-Month Rolling Comparison ending at selectedMonth
+        const monthsList: { year: number; month: number; label: string; fullLabel: string }[] = [];
+        for (let i = 4; i >= 0; i--) {
+          const d = new Date(year, month - 1 - i, 1);
+          monthsList.push({
+            year: d.getFullYear(),
+            month: d.getMonth() + 1,
+            label: d.toLocaleString('default', { month: 'short' }),
+            fullLabel: d.toLocaleString('default', { month: 'long', year: 'numeric' }),
+          });
+        }
+
+        const [expResults, incResults, budResults] = await Promise.all([
+          Promise.all(monthsList.map((m) => this.expenseQuery.getExpensesByMonth(m.year, m.month))),
+          Promise.all(monthsList.map((m) => this.incomeQuery.getIncomesByMonth(m.year, m.month))),
+          Promise.all(monthsList.map((m) => this.budgetQuery.getBudgetsByMonth(m.year, m.month))),
+        ]);
+
+        const activeIdx = monthsList.length - 1;
+        this.periodExpenses.set(expResults[activeIdx]?.data || []);
+        this.periodIncomes.set(incResults[activeIdx]?.data || []);
+        this.periodBudgets.set(budResults[activeIdx]?.data || []);
+
+        const rawMonths = monthsList.map((m, idx) => {
+          const incomeTotal = (incResults[idx]?.data || []).reduce(
+            (sum, i) => sum + Number(i.amount || 0),
+            0
+          );
+          const budgetTotal = (budResults[idx]?.data || []).reduce(
+            (sum, b) => sum + Number(b.amount || 0),
+            0
+          );
+          const expenseTotal = (expResults[idx]?.data || []).reduce(
+            (sum, e) => sum + Number(e.amount || 0),
+            0
+          );
+          return {
+            ...m,
+            incomeTotal,
+            budgetTotal,
+            expenseTotal,
+            netBalance: incomeTotal - expenseTotal,
+            isOverBudget: budgetTotal > 0 && expenseTotal > budgetTotal,
+            isSelectedPeriod: idx === activeIdx,
+          };
+        });
+
+        const maxVal = Math.max(
+          ...rawMonths.flatMap((m) => [m.incomeTotal, m.budgetTotal, m.expenseTotal]),
+          100
+        );
+
+        const toHeight = (val: number): number =>
+          val > 0 ? Math.max(Math.round((val / maxVal) * 100), 6) : 3;
+
+        this.monthlyComparisonHistory.set(
+          rawMonths.map((m) => ({
+            ...m,
+            incomeHeightPercent: toHeight(m.incomeTotal),
+            budgetHeightPercent: toHeight(m.budgetTotal),
+            expenseHeightPercent: toHeight(m.expenseTotal),
+          }))
+        );
       }
-
-      // 3. Fetch expenses for all 5 months in parallel
-      const monthPromises = monthsList.map((m) =>
-        this.expenseQuery.getExpensesByMonth(m.year, m.month)
-      );
-      const monthResults = await Promise.all(monthPromises);
-
-      // Current month expenses (the last item in monthsList)
-      const currentExpenses = monthResults[monthResults.length - 1]?.data || [];
-      this.currentMonthExpenses.set(currentExpenses);
-
-      // 4. Calculate monthly totals for the bar graph
-      const monthlyTotals = monthResults.map((res, idx) => {
-        const list = res.data || [];
-        const total = list.reduce((sum, e) => sum + Number(e.amount || 0), 0);
-        return {
-          ...monthsList[idx],
-          total,
-          count: list.length,
-          isCurrent: idx === monthsList.length - 1,
-        };
-      });
-
-      const maxSpend = Math.max(...monthlyTotals.map((m) => m.total), 100);
-
-      const barHistory: MonthlyBarData[] = monthlyTotals.map((m) => ({
-        ...m,
-        heightPercent: m.total > 0 ? Math.max(Math.round((m.total / maxSpend) * 100), 6) : 3,
-      }));
-
-      this.monthlyBarHistory.set(barHistory);
     } catch (err) {
       console.error('Error loading dashboard data:', err);
     } finally {
@@ -382,14 +648,29 @@ export class HomePage implements OnInit {
   }
 
   // -----------------------------------------------------------------
-  // Interactive Hover Handlers for Graphs
+  // Interactive Hover & Mobile Tap Handlers for Graphs
   // -----------------------------------------------------------------
+  setMobileAnalyticsTab(tab: 'trends' | 'categories' | 'budgets'): void {
+    this.mobileAnalyticsTab.set(tab);
+  }
+
   onHoverSlice(slice: CategoryPieSlice | null): void {
     this.activeCategorySlice.set(slice);
   }
 
+  toggleSliceInspect(slice: CategoryPieSlice): void {
+    const current = this.activeCategorySlice();
+    this.activeCategorySlice.set(current?.id === slice.id ? null : slice);
+  }
+
   onHoverBar(bar: MonthlyBarData | null): void {
     this.activeBarData.set(bar);
+  }
+
+  toggleBarInspect(bar: MonthlyBarData): void {
+    const current = this.activeBarData();
+    const isSame = current && current.year === bar.year && current.month === bar.month;
+    this.activeBarData.set(isSame ? null : bar);
   }
 
   // -----------------------------------------------------------------
@@ -527,6 +808,38 @@ export class HomePage implements OnInit {
     this.isRepeatMenuOpen.set(false);
   }
 
+  getAccountInsufficientBalanceMessage(): string | null {
+    if (!this.newExpenseAccountId || !this.newExpenseAmount || this.newExpenseAmount <= 0) {
+      return null;
+    }
+
+    const account = this.accounts().find((a) => a.id === this.newExpenseAccountId);
+    if (!account || account.is_credit_card) {
+      return null;
+    }
+
+    const repeatMonths = this.selectedRepeatMonths();
+    const amount = Number(this.newExpenseAmount);
+    const baseDate = this.newExpenseDate || this.getTodayDateString();
+    const currentMonthKey = this.getTodayDateString().slice(0, 7);
+
+    let requiredAmount = amount;
+    if (repeatMonths > 0) {
+      requiredAmount = baseDate.slice(0, 7) <= currentMonthKey ? amount : 0;
+    }
+
+    const available = Number(account.available_balance || 0);
+    if (requiredAmount > 0 && available < requiredAmount) {
+      const formatted = available.toLocaleString('en-IN', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+      return `Amount is not present in ${account.account_name} (Available: ₹${formatted}). Please add income or please change your account.`;
+    }
+
+    return null;
+  }
+
   applyCustomRepeatMonths(): void {
     const raw = Number(this.customRepeatMonthsInput);
     if (!Number.isFinite(raw) || raw < 1) {
@@ -562,6 +875,12 @@ export class HomePage implements OnInit {
       return;
     }
 
+    const balanceError = this.getAccountInsufficientBalanceMessage();
+    if (balanceError) {
+      this.showToast(balanceError, 'danger');
+      return;
+    }
+
     this.isSubmittingExpense.set(true);
 
     const payload: CreateExpenseDTO = {
@@ -584,7 +903,7 @@ export class HomePage implements OnInit {
       this.isSubmittingExpense.set(false);
 
       if (error) {
-        this.showToast(`Error: ${error}`, 'danger');
+        this.showToast(error, 'danger');
       } else if (addedCount === 0) {
         this.showToast(
           `All ${skippedCount} selected months already contain this recurring expense.`,
@@ -606,9 +925,9 @@ export class HomePage implements OnInit {
     this.isSubmittingExpense.set(false);
 
     if (error) {
-      this.showToast(`Error: ${error}`, 'danger');
+      this.showToast(error, 'danger');
     } else {
-      this.showToast('Expense recorded successfully!', 'success');
+      this.showToast('Expense recorded and deducted from your account!', 'success');
       this.closeAddExpenseModal();
       await this.loadDashboardData();
     }
@@ -678,6 +997,10 @@ export class HomePage implements OnInit {
 
   goToExpenses(): void {
     this.router.navigate(['/expenses']);
+  }
+
+  goToBudgets(): void {
+    this.router.navigate(['/budgets']);
   }
 
   private getTodayDateString(): string {

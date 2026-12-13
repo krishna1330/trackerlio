@@ -36,6 +36,7 @@ import {
   personCircleOutline,
   cardOutline,
   pieChartOutline,
+  cashOutline,
 } from 'ionicons/icons';
 
 import { SupabaseService } from './services/supabase.service';
@@ -136,6 +137,7 @@ export class AppComponent implements OnInit {
       personCircleOutline,
       cardOutline,
       pieChartOutline,
+      cashOutline,
     });
   }
 

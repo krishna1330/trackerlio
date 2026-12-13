@@ -20,6 +20,12 @@ export const routes: Routes = [
       import('./expense-tracker/expenses/expense.page').then((m) => m.ExpensePage),
   },
   {
+    path: 'incomes',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./expense-tracker/incomes/incomes.page').then((m) => m.IncomesPage),
+  },
+  {
     path: 'categories',
     canActivate: [authGuard],
     loadComponent: () =>
@@ -52,6 +58,11 @@ export const routes: Routes = [
   {
     path: 'expense-tracker/expenses',
     redirectTo: 'expenses',
+    pathMatch: 'full',
+  },
+  {
+    path: 'expense-tracker/incomes',
+    redirectTo: 'incomes',
     pathMatch: 'full',
   },
   {

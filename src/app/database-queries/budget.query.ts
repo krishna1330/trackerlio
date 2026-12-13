@@ -30,6 +30,12 @@ export interface QueryListResult<T> {
   error: string | null;
 }
 
+export interface RecurringBudgetResult {
+  addedCount: number;
+  skippedCount: number;
+  error: string | null;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -37,7 +43,7 @@ export class BudgetQueryService {
   private readonly supabase = inject(SupabaseService);
 
   /**
-   * Fetch all budgets for a given year and month
+   * Fetch all budgets for a given year and month (month = 0 fetches all months for that year)
    */
   async getBudgetsByMonth(
     year: number,
@@ -48,9 +54,13 @@ export class BudgetQueryService {
       let query = this.supabase.client
         .from('budgets')
         .select('*, categories(category_name)')
-        .eq('year', year)
-        .eq('month', month)
-        .order('amount', { ascending: false });
+        .eq('year', year);
+
+      if (month > 0) {
+        query = query.eq('month', month);
+      }
+
+      query = query.order('month', { ascending: true }).order('amount', { ascending: false });
 
       if (onlyActive) {
         query = query.or('is_active.is.null,is_active.eq.true');
@@ -63,8 +73,14 @@ export class BudgetQueryService {
         let fallbackQuery = this.supabase.client
           .from('budgets')
           .select('*')
-          .eq('year', year)
-          .eq('month', month)
+          .eq('year', year);
+
+        if (month > 0) {
+          fallbackQuery = fallbackQuery.eq('month', month);
+        }
+
+        fallbackQuery = fallbackQuery
+          .order('month', { ascending: true })
           .order('amount', { ascending: false });
 
         if (onlyActive) {
@@ -157,6 +173,78 @@ export class BudgetQueryService {
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Failed to create budget';
       return { data: null, error: message };
+    }
+  }
+
+  /**
+   * Create category budgets for the base (year, month) plus the next `repeatMonths` months,
+   * automatically skipping any month that already has an active budget for this category.
+   */
+  async createRecurringBudgets(
+    payload: CreateBudgetDTO,
+    repeatMonths: number
+  ): Promise<RecurringBudgetResult> {
+    try {
+      const normalizedMonths = Math.min(Math.max(Math.floor(repeatMonths), 1), 120);
+      const startTotalMonths = Number(payload.year) * 12 + (Number(payload.month) - 1);
+
+      const targetPeriods = Array.from({ length: normalizedMonths + 1 }, (_, i) => {
+        const total = startTotalMonths + i;
+        return {
+          year: Math.floor(total / 12),
+          month: (total % 12) + 1,
+        };
+      });
+
+      const distinctYears = Array.from(new Set(targetPeriods.map((p) => p.year)));
+
+      const { data: existingRows, error: fetchError } = await this.supabase.client
+        .from('budgets')
+        .select('year, month')
+        .eq('category_id', payload.category_id)
+        .in('year', distinctYears)
+        .or('is_active.is.null,is_active.eq.true');
+
+      if (fetchError) {
+        return { addedCount: 0, skippedCount: 0, error: fetchError.message };
+      }
+
+      const existingKeys = new Set<string>(
+        (existingRows || []).map((row) => `${row.year}-${row.month}`)
+      );
+
+      const periodsToInsert = targetPeriods.filter(
+        (p) => !existingKeys.has(`${p.year}-${p.month}`)
+      );
+      const skippedCount = targetPeriods.length - periodsToInsert.length;
+
+      if (periodsToInsert.length === 0) {
+        return { addedCount: 0, skippedCount, error: null };
+      }
+
+      const currentUser = this.supabase.currentUser();
+      const insertPayloads = periodsToInsert.map((p) => ({
+        category_id: payload.category_id,
+        year: p.year,
+        month: p.month,
+        amount: Number(payload.amount),
+        is_active: payload.is_active ?? true,
+        created_by: currentUser?.id,
+        modified_by: currentUser?.id,
+      }));
+
+      const { error: insertError } = await this.supabase.client
+        .from('budgets')
+        .insert(insertPayloads);
+
+      if (insertError) {
+        return { addedCount: 0, skippedCount: 0, error: insertError.message };
+      }
+
+      return { addedCount: insertPayloads.length, skippedCount, error: null };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to create recurring budgets';
+      return { addedCount: 0, skippedCount: 0, error: message };
     }
   }
 
@@ -294,6 +382,42 @@ export class BudgetQueryService {
         const catId = item.category_id;
         if (catId) {
           map[catId] = (map[catId] || 0) + Number(item.amount || 0);
+        }
+      }
+
+      return map;
+    } catch {
+      return {};
+    }
+  }
+
+  /**
+   * Get total actual spent keyed by `${categoryId}::${month}` across an entire year
+   */
+  async getCategoryMonthlySpendingForYear(year: number): Promise<Record<string, number>> {
+    try {
+      const startDate = `${year}-01-01`;
+      const endDate = `${year}-12-31`;
+
+      const { data, error } = await this.supabase.client
+        .from('expenses')
+        .select('category_id, amount, expense_date')
+        .gte('expense_date', startDate)
+        .lte('expense_date', endDate)
+        .or('is_active.is.null,is_active.eq.true');
+
+      if (error || !data) {
+        return {};
+      }
+
+      const map: Record<string, number> = {};
+      for (const item of data) {
+        const catId = item.category_id;
+        const dateStr = String(item.expense_date || '');
+        const monthNum = dateStr.length >= 7 ? Number(dateStr.slice(5, 7)) : 0;
+        if (catId && monthNum >= 1 && monthNum <= 12) {
+          const key = `${catId}::${monthNum}`;
+          map[key] = (map[key] || 0) + Number(item.amount || 0);
         }
       }
 

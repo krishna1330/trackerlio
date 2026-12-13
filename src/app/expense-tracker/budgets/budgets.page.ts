@@ -29,11 +29,14 @@ import {
   trendingDownOutline,
   chevronDownOutline,
   alertOutline,
+  repeatOutline,
+  checkmarkOutline,
 } from 'ionicons/icons';
 
 import { HeaderComponent } from '../../components/header/header.component';
 import type { CreateBudgetDTO, UpdateBudgetDTO } from '../../database-queries/budget.query';
 import { BudgetQueryService } from '../../database-queries/budget.query';
+import { REPEAT_MONTH_OPTIONS } from '../../database-queries/expense.query';
 import type { Budget, Category } from '../../models/database.types';
 import { ConfirmDialogService } from '../../services/confirm-dialog.service';
 
@@ -75,6 +78,7 @@ export class BudgetsPage implements OnInit {
   readonly budgets = signal<Budget[]>([]);
   readonly userCategories = signal<Category[]>([]);
   readonly categorySpending = signal<Record<string, number>>({});
+  readonly categoryMonthlySpending = signal<Record<string, number>>({});
   readonly loading = signal<boolean>(true);
   readonly errorMessage = signal<string | null>(null);
   readonly searchQuery = signal<string>('');
@@ -83,6 +87,10 @@ export class BudgetsPage implements OnInit {
   readonly isModalOpen = signal<boolean>(false);
   readonly isEditing = signal<boolean>(false);
   readonly isSubmitting = signal<boolean>(false);
+  readonly repeatMonthOptions = REPEAT_MONTH_OPTIONS;
+  readonly selectedRepeatMonths = signal<number>(0);
+  readonly isRepeatMenuOpen = signal<boolean>(false);
+  customRepeatMonthsInput: number | null = null;
   editingBudgetId: string | null = null;
 
   // Form Fields
@@ -104,7 +112,7 @@ export class BudgetsPage implements OnInit {
     return list;
   })();
 
-  readonly months: MonthOption[] = [
+  readonly modalMonths: MonthOption[] = [
     { value: 1, label: 'January' },
     { value: 2, label: 'February' },
     { value: 3, label: 'March' },
@@ -117,6 +125,11 @@ export class BudgetsPage implements OnInit {
     { value: 10, label: 'October' },
     { value: 11, label: 'November' },
     { value: 12, label: 'December' },
+  ];
+
+  readonly months: MonthOption[] = [
+    { value: 0, label: 'All Months' },
+    ...this.modalMonths,
   ];
 
   // Month label
@@ -143,9 +156,8 @@ export class BudgetsPage implements OnInit {
   });
 
   readonly totalSpent = computed(() => {
-    const spending = this.categorySpending();
     return this.filteredBudgets().reduce((sum, b) => {
-      return sum + Number(spending[b.category_id] || 0);
+      return sum + this.getSpent(b);
     }, 0);
   });
 
@@ -175,6 +187,8 @@ export class BudgetsPage implements OnInit {
       trendingDownOutline,
       chevronDownOutline,
       alertOutline,
+      repeatOutline,
+      checkmarkOutline,
     });
   }
 
@@ -200,19 +214,38 @@ export class BudgetsPage implements OnInit {
     const year = this.selectedYear();
     const month = this.selectedMonth();
 
-    const [budgetRes, spendingMap] = await Promise.all([
-      this.budgetQuery.getBudgetsByMonth(year, month),
-      this.budgetQuery.getCategorySpendingForMonth(year, month),
-    ]);
+    if (month === 0) {
+      const [budgetRes, yearlySpendingMap] = await Promise.all([
+        this.budgetQuery.getBudgetsByMonth(year, 0),
+        this.budgetQuery.getCategoryMonthlySpendingForYear(year),
+      ]);
 
-    if (budgetRes.error) {
-      this.errorMessage.set(budgetRes.error);
-      this.budgets.set([]);
+      if (budgetRes.error) {
+        this.errorMessage.set(budgetRes.error);
+        this.budgets.set([]);
+      } else {
+        this.budgets.set(budgetRes.data);
+      }
+
+      this.categoryMonthlySpending.set(yearlySpendingMap);
+      this.categorySpending.set({});
     } else {
-      this.budgets.set(budgetRes.data);
+      const [budgetRes, spendingMap] = await Promise.all([
+        this.budgetQuery.getBudgetsByMonth(year, month),
+        this.budgetQuery.getCategorySpendingForMonth(year, month),
+      ]);
+
+      if (budgetRes.error) {
+        this.errorMessage.set(budgetRes.error);
+        this.budgets.set([]);
+      } else {
+        this.budgets.set(budgetRes.data);
+      }
+
+      this.categorySpending.set(spendingMap);
+      this.categoryMonthlySpending.set({});
     }
 
-    this.categorySpending.set(spendingMap);
     this.loading.set(false);
   }
 
@@ -245,7 +278,15 @@ export class BudgetsPage implements OnInit {
   }
 
   getSpent(b: Budget): number {
+    if (this.selectedMonth() === 0) {
+      return this.categoryMonthlySpending()[`${b.category_id}::${b.month}`] || 0;
+    }
     return this.categorySpending()[b.category_id] || 0;
+  }
+
+  getMonthLabel(monthNum: number): string {
+    const found = this.modalMonths.find((m) => m.value === monthNum);
+    return found ? found.label : '';
   }
 
   getRemaining(b: Budget): number {
@@ -281,8 +322,11 @@ export class BudgetsPage implements OnInit {
     this.editingBudgetId = null;
     this.formAmount = null;
     this.formYear = this.selectedYear();
-    this.formMonth = this.selectedMonth();
+    this.formMonth = this.selectedMonth() > 0 ? this.selectedMonth() : this.today.getMonth() + 1;
     this.formIsActive = true;
+    this.selectedRepeatMonths.set(0);
+    this.customRepeatMonthsInput = null;
+    this.isRepeatMenuOpen.set(false);
 
     if (this.userCategories().length > 0 && !this.formCategoryId) {
       this.formCategoryId = this.userCategories()[0].id;
@@ -301,11 +345,50 @@ export class BudgetsPage implements OnInit {
     this.formYear = budget.year;
     this.formMonth = budget.month;
     this.formIsActive = budget.is_active;
+    this.selectedRepeatMonths.set(0);
+    this.customRepeatMonthsInput = null;
+    this.isRepeatMenuOpen.set(false);
     this.isModalOpen.set(true);
   }
 
   closeModal(): void {
+    this.isRepeatMenuOpen.set(false);
     this.isModalOpen.set(false);
+  }
+
+  toggleRepeatMenu(event: Event): void {
+    event.stopPropagation();
+    const nextOpen = !this.isRepeatMenuOpen();
+    if (nextOpen) {
+      this.customRepeatMonthsInput = this.selectedRepeatMonths() > 0 ? this.selectedRepeatMonths() : null;
+    }
+    this.isRepeatMenuOpen.set(nextOpen);
+  }
+
+  closeRepeatMenu(): void {
+    if (this.isRepeatMenuOpen()) {
+      this.isRepeatMenuOpen.set(false);
+    }
+  }
+
+  selectRepeatMonths(months: number): void {
+    this.selectedRepeatMonths.set(months);
+    this.customRepeatMonthsInput = months > 0 ? months : null;
+    this.isRepeatMenuOpen.set(false);
+  }
+
+  applyCustomRepeatMonths(): void {
+    const raw = Number(this.customRepeatMonthsInput);
+    if (!Number.isFinite(raw) || raw < 1) {
+      this.showToast('Please enter at least 1 month', 'warning');
+      return;
+    }
+    const months = Math.floor(raw);
+    if (months > 120) {
+      this.showToast('Please enter 120 months or fewer', 'warning');
+      return;
+    }
+    this.selectRepeatMonths(months);
   }
 
   // Save (Create or Update)
@@ -349,6 +432,34 @@ export class BudgetsPage implements OnInit {
         amount: Number(this.formAmount),
         is_active: this.formIsActive,
       };
+
+      const repeatMonths = this.selectedRepeatMonths();
+
+      if (repeatMonths > 0) {
+        const { addedCount, skippedCount, error } = await this.budgetQuery.createRecurringBudgets(
+          payload,
+          repeatMonths
+        );
+        this.isSubmitting.set(false);
+
+        if (error) {
+          this.showToast(`Error: ${error}`, 'danger');
+        } else if (addedCount === 0) {
+          this.showToast(
+            `All ${skippedCount} selected months already have an active budget for this category.`,
+            'warning'
+          );
+        } else {
+          const msg =
+            skippedCount > 0
+              ? `Budget allocated for ${addedCount} new ${addedCount === 1 ? 'month' : 'months'} (skipped ${skippedCount} existing).`
+              : `Budget allocated for this month + next ${repeatMonths} ${repeatMonths === 1 ? 'month' : 'months'}!`;
+          this.showToast(msg, 'success');
+          this.closeModal();
+          await this.loadData();
+        }
+        return;
+      }
 
       const { error } = await this.budgetQuery.createBudget(payload);
       this.isSubmitting.set(false);

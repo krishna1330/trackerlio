@@ -1,0 +1,328 @@
+<app-header></app-header>
+
+<ion-content [fullscreen]="true" class="incomes-screen-content">
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="income-page-container">
+    <!-- Top Hero / Page Header Section -->
+    <div class="page-intro-header">
+      <div class="intro-titles">
+        <span class="intro-eyebrow">EVERY RUPEE EARNED</span>
+        <h1 class="intro-title">Incomes</h1>
+        <p class="intro-subtitle">Choose a month to review salary, payouts, and earnings.</p>
+      </div>
+
+      <div class="intro-actions">
+        <button type="button" class="add-income-btn" (click)="openAddIncomeModal()">
+          <span>Add income</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter Card: Showing incomes for + Year/Month Dropdowns -->
+    <div class="period-filter-card">
+      <div class="filter-left-section">
+        <div class="filter-calendar-box">
+          <ion-icon name="calendar-outline"></ion-icon>
+        </div>
+        <div class="filter-text-meta">
+          <span class="filter-meta-label">Showing incomes for</span>
+          <span class="filter-meta-value">{{ selectedMonthLabel() }} {{ selectedYear() }}</span>
+        </div>
+      </div>
+
+      <div class="filter-right-section">
+        <!-- Year Select Pill -->
+        <div class="filter-select-group">
+          <span class="select-micro-label">YEAR</span>
+          <div class="select-pill-wrapper">
+            <ion-select
+              aria-label="Year"
+              interface="popover"
+              [ngModel]="selectedYear()"
+              (ngModelChange)="onYearChange($event)"
+              class="custom-period-select"
+            >
+              @for (year of years; track year) {
+                <ion-select-option [value]="year">{{ year }}</ion-select-option>
+              }
+            </ion-select>
+            <ion-icon name="chevron-down-outline" class="select-chevron"></ion-icon>
+          </div>
+        </div>
+
+        <!-- Month Select Pill -->
+        <div class="filter-select-group">
+          <span class="select-micro-label">MONTH</span>
+          <div class="select-pill-wrapper">
+            <ion-select
+              aria-label="Month"
+              interface="popover"
+              [ngModel]="selectedMonth()"
+              (ngModelChange)="onMonthChange($event)"
+              class="custom-period-select"
+            >
+              @for (month of months; track month.value) {
+                <ion-select-option [value]="month.value">
+                  {{ month.label }}
+                </ion-select-option>
+              }
+            </ion-select>
+            <ion-icon name="chevron-down-outline" class="select-chevron"></ion-icon>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Total Earned Gradient Summary Card -->
+    <div class="total-earned-card">
+      <div class="total-left-col">
+        <span class="earned-subtitle">Total earned &bull; {{ selectedMonthLabel() }} {{ selectedYear() }}</span>
+        <h2 class="earned-amount-display">&#8377;{{ totalIncomes() | number:'1.2-2' }}</h2>
+      </div>
+
+      <div class="total-right-col">
+        <div class="metric-item">
+          <span class="metric-val">{{ incomeCount() }}</span>
+          <span class="metric-lbl">Entries</span>
+        </div>
+        <div class="metric-item">
+          <span class="metric-val">&#8377;{{ averageIncome() | number:'1.0-0' }}</span>
+          <span class="metric-lbl">Average income</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search & Live Status Bar -->
+    <div class="search-and-status-row">
+      <div class="search-pill-box">
+        <ion-icon name="search-outline" class="search-icon"></ion-icon>
+        <input
+          type="text"
+          placeholder="Search this period"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+          aria-label="Search incomes in selected period"
+          class="custom-search-input"
+        />
+        @if (searchQuery()) {
+          <button type="button" class="clear-search-btn" (click)="searchQuery.set('')" aria-label="Clear search">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        }
+      </div>
+
+      <div class="live-status-indicator">
+        <span class="live-dot"></span>
+        <span class="live-text">Live &bull; updated just now</span>
+      </div>
+    </div>
+
+    <!-- Error State -->
+    @if (errorMessage()) {
+      <div class="error-banner-box">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+
+    <!-- Loading State -->
+    @if (loading()) {
+      <div class="state-container">
+        <ion-spinner name="crescent" color="primary"></ion-spinner>
+        <p>Loading incomes for {{ selectedMonthLabel() }} {{ selectedYear() }}...</p>
+      </div>
+    }
+
+    <!-- Incomes List Section -->
+    @if (!loading() && !errorMessage()) {
+      <div class="transactions-section">
+        <!-- Section Sub-Header -->
+        <div class="transactions-header-row">
+          <div class="tx-header-left">
+            <span class="tx-month-title">{{ selectedMonthLabel() }} {{ selectedYear() }}</span>
+            <span class="tx-count-label">{{ incomeCount() }} {{ incomeCount() === 1 ? 'income' : 'incomes' }}</span>
+          </div>
+          <div class="tx-header-right">
+            <span class="tx-total-amount">&#8377;{{ totalIncomes() | number:'1.2-2' }}</span>
+          </div>
+        </div>
+
+        @if (filteredIncomes().length === 0) {
+          <div class="state-container empty-state-box">
+            <ion-icon name="cash-outline" class="empty-icon"></ion-icon>
+            <h4>No incomes found</h4>
+            <p>
+              @if (searchQuery()) {
+                No incomes match "{{ searchQuery() }}" in {{ selectedMonthLabel() }} {{ selectedYear() }}.
+              } @else {
+                There are no incomes recorded for {{ selectedMonthLabel() }} {{ selectedYear() }}.
+              }
+            </p>
+            <button type="button" class="empty-add-btn" (click)="openAddIncomeModal()">
+              <span>Add your first income</span>
+            </button>
+          </div>
+        } @else {
+          <!-- Incomes Cards List -->
+          <div class="transactions-cards-list">
+            @for (inc of filteredIncomes(); track inc.income_id) {
+              <div class="transaction-card-row">
+                <!-- Left: Rupee Avatar + Details -->
+                <div class="tx-main-left">
+                  <div class="tx-rupee-avatar">&#8377;</div>
+                  <div class="tx-details-column">
+                    <span class="tx-item-title">{{ inc.income_source }}</span>
+                    <div class="tx-item-subline">
+                      <span class="tx-date-str">{{ inc.income_date | date:'EEE, MMM d' }}</span>
+                      @if (getAccountName(inc); as accName) {
+                        <span class="tx-dot-sep">&bull;</span>
+                        <span class="tx-acc-name">{{ accName }}</span>
+                      }
+                    </div>
+                    @if (inc.comments) {
+                      <span class="tx-comment-line">{{ inc.comments }}</span>
+                    }
+                  </div>
+                </div>
+
+                <!-- Right: Amount + Actions -->
+                <div class="tx-main-right">
+                  <span class="tx-amount-value">+&#8377;{{ inc.amount | number:'1.2-2' }}</span>
+                  <div class="tx-actions-row">
+                    <button
+                      type="button"
+                      class="tx-edit-action"
+                      (click)="openEditIncomeModal(inc, $event)"
+                      title="Edit income"
+                      aria-label="Edit income"
+                    >
+                      <ion-icon name="create-outline"></ion-icon>
+                    </button>
+                    <button
+                      type="button"
+                      class="tx-delete-action"
+                      (click)="onDeleteIncome(inc, $event)"
+                      title="Delete income"
+                      aria-label="Delete income"
+                    >
+                      <ion-icon name="trash-outline"></ion-icon>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Add / Edit Income Modal -->
+  <ion-modal [isOpen]="isAddModalOpen()" (didDismiss)="closeAddIncomeModal()" class="add-income-modal">
+    <ng-template>
+      <div class="modal-wrapper-card">
+        <div class="modal-header-bar">
+          <div class="modal-title-box">
+            <span class="modal-eyebrow">{{ isEditing() ? 'UPDATE RECORD' : 'NEW RECORD' }}</span>
+            <h3>{{ isEditing() ? 'Edit Income' : 'Add Income' }}</h3>
+          </div>
+          <button
+            type="button"
+            class="modal-close-btn"
+            (click)="closeAddIncomeModal()"
+            aria-label="Close modal"
+          >
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </div>
+
+        <div class="modal-body-content">
+          <!-- Income Name / Source -->
+          <div class="form-field-group">
+            <label class="field-label" for="income-source-input">Income Name / Source *</label>
+            <input
+              id="income-source-input"
+              type="text"
+              [(ngModel)]="newIncomeSource"
+              placeholder="e.g. Monthly Salary, Freelance Payout, Bonus"
+              class="modal-text-input"
+            />
+          </div>
+
+          <!-- Amount -->
+          <div class="form-field-group">
+            <label class="field-label" for="income-amount-input">Amount (&#8377;) *</label>
+            <input
+              id="income-amount-input"
+              type="number"
+              step="0.01"
+              min="0.01"
+              [(ngModel)]="newIncomeAmount"
+              placeholder="0.00"
+              class="modal-text-input"
+            />
+          </div>
+
+          <!-- Date -->
+          <div class="form-field-group">
+            <label class="field-label" for="income-date-input">Date *</label>
+            <input
+              id="income-date-input"
+              type="date"
+              [(ngModel)]="newIncomeDate"
+              class="modal-text-input date-input"
+            />
+          </div>
+
+          <!-- Account -->
+          <div class="form-field-group">
+            <label class="field-label" for="income-account-select">Account *</label>
+            <div class="custom-select-wrapper">
+              <select
+                id="income-account-select"
+                [(ngModel)]="newIncomeAccountId"
+                class="modal-select-input"
+                [class.is-placeholder]="!newIncomeAccountId"
+              >
+                <option value="" disabled selected>Select account</option>
+                @for (acc of accounts(); track acc.id) {
+                  <option [value]="acc.id">{{ acc.account_name }}</option>
+                }
+              </select>
+              <ion-icon name="chevron-down-outline" class="select-chevron-icon"></ion-icon>
+            </div>
+          </div>
+
+          <!-- Comments -->
+          <div class="form-field-group">
+            <label class="field-label" for="income-comments-input">Comments (Optional)</label>
+            <textarea
+              id="income-comments-input"
+              [(ngModel)]="newIncomeComments"
+              placeholder="Add optional notes..."
+              rows="2"
+              class="modal-text-input"
+            ></textarea>
+          </div>
+
+          <!-- Submit Button -->
+          <button
+            type="button"
+            class="modal-submit-btn"
+            [disabled]="isSubmitting()"
+            (click)="onSaveIncome()"
+          >
+            @if (isSubmitting()) {
+              <ion-spinner name="crescent"></ion-spinner>
+            } @else {
+              <span>{{ isEditing() ? 'Update Income' : 'Save Income' }}</span>
+            }
+          </button>
+        </div>
+      </div>
+    </ng-template>
+  </ion-modal>
+</ion-content>

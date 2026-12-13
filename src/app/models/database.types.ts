@@ -52,6 +52,23 @@ export interface Expense {
   accounts?: { account_name: string } | null;
 }
 
+export interface Income {
+  income_id: string;
+  user_id: string;
+  account_id: string;
+  income_source: string;
+  amount: number;
+  income_date: string;
+  comments: string | null;
+  is_active: boolean;
+  created_at: string;
+  created_by: string;
+  modified_at: string;
+  modified_by: string;
+  account?: { account_name: string } | null;
+  accounts?: { account_name: string } | null;
+}
+
 export interface Budget {
   id: string;
   category_id: string;

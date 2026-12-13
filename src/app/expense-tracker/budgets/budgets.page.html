@@ -77,7 +77,10 @@
     <!-- Summary Metrics Card -->
     <div class="budgets-summary-card">
       <div class="summary-left-col">
-        <span class="summary-subtitle">TOTAL MONTHLY BUDGET &bull; {{ selectedMonthLabel() }} {{ selectedYear() }}</span>
+        <span class="summary-subtitle">
+          {{ selectedMonth() === 0 ? 'TOTAL YEARLY BUDGET' : 'TOTAL MONTHLY BUDGET' }} &bull;
+          {{ selectedMonthLabel() }} {{ selectedYear() }}
+        </span>
         <h2 class="summary-amount-display">&#8377;{{ totalBudget() | number:'1.2-2' }}</h2>
       </div>
 
@@ -165,6 +168,9 @@
                   <div class="b-title-col">
                     <h3 class="b-cat-name">{{ getCategoryName(b) }}</h3>
                     <div class="b-badges-row">
+                      @if (selectedMonth() === 0) {
+                        <span class="status-pill month-tag">{{ getMonthLabel(b.month) }} {{ b.year }}</span>
+                      }
                       @if (isExceeded(b)) {
                         <span class="status-pill exceeded-tag">Exceeded by &#8377;{{ getExceededAmount(b) | number:'1.0-0' }}</span>
                       } @else {
@@ -252,12 +258,97 @@
             <span class="modal-eyebrow">{{ isEditing() ? 'UPDATE BUDGET' : 'NEW BUDGET' }}</span>
             <h3>{{ isEditing() ? 'Edit Budget' : 'Set Category Budget' }}</h3>
           </div>
-          <button type="button" class="modal-close-btn" (click)="closeModal()">
-            <ion-icon name="close-outline"></ion-icon>
-          </button>
+          <div class="modal-header-actions">
+            @if (!isEditing()) {
+              <div class="repeat-dropdown-anchor">
+                <button
+                  type="button"
+                  class="modal-repeat-btn"
+                  [class.is-active]="selectedRepeatMonths() > 0"
+                  (click)="toggleRepeatMenu($event)"
+                  title="Repeat budget monthly"
+                  aria-label="Repeat budget monthly"
+                >
+                  <ion-icon name="repeat-outline"></ion-icon>
+                  @if (selectedRepeatMonths() > 0) {
+                    <span class="repeat-btn-badge">+{{ selectedRepeatMonths() }}m</span>
+                  }
+                </button>
+
+                @if (isRepeatMenuOpen()) {
+                  <div class="repeat-dropdown-menu">
+                    <div class="repeat-menu-header">Repeat Monthly</div>
+                    @for (opt of repeatMonthOptions; track opt.value) {
+                      <button
+                        type="button"
+                        class="repeat-option-item"
+                        [class.is-selected]="selectedRepeatMonths() === opt.value"
+                        (click)="selectRepeatMonths(opt.value)"
+                      >
+                        <span>{{ opt.label }}</span>
+                        @if (selectedRepeatMonths() === opt.value) {
+                          <ion-icon name="checkmark-outline"></ion-icon>
+                        }
+                      </button>
+                    }
+
+                    <div class="repeat-custom-section">
+                      <span class="repeat-custom-label">Custom Months</span>
+                      <div class="repeat-custom-row">
+                        <span class="repeat-custom-prefix">Next</span>
+                        <input
+                          type="number"
+                          min="1"
+                          max="120"
+                          step="1"
+                          [(ngModel)]="customRepeatMonthsInput"
+                          placeholder="24"
+                          (keyup.enter)="applyCustomRepeatMonths()"
+                          aria-label="Enter number of months to repeat"
+                          class="repeat-custom-input"
+                        />
+                        <button
+                          type="button"
+                          class="repeat-custom-apply-btn"
+                          (click)="applyCustomRepeatMonths()"
+                          [disabled]="!customRepeatMonthsInput || customRepeatMonthsInput < 1"
+                        >
+                          Apply
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+            <button type="button" class="modal-close-btn" (click)="closeModal()" aria-label="Close modal">
+              <ion-icon name="close-outline"></ion-icon>
+            </button>
+          </div>
         </div>
 
-        <div class="modal-body-content">
+        <div class="modal-body-content" (click)="closeRepeatMenu()" (keyup.escape)="closeRepeatMenu()" tabindex="-1">
+          @if (!isEditing() && selectedRepeatMonths() > 0) {
+            <div class="repeat-active-pill">
+              <div class="repeat-pill-left">
+                <ion-icon name="repeat-outline"></ion-icon>
+                <span>
+                  Allocates for this month + next {{ selectedRepeatMonths() }}
+                  {{ selectedRepeatMonths() === 1 ? 'month' : 'months' }}
+                  (skips existing months)
+                </span>
+              </div>
+              <button
+                type="button"
+                class="repeat-pill-clear"
+                (click)="selectRepeatMonths(0)"
+                title="Clear repeat"
+                aria-label="Clear repeat"
+              >
+                <ion-icon name="close-outline"></ion-icon>
+              </button>
+            </div>
+          }
           <!-- Category Select (User's Categories Only) -->
           <div class="form-field-group">
             <label class="field-label" for="budget-category">Category * (Your Categories)</label>
@@ -291,7 +382,7 @@
             <div class="form-field-group">
               <label class="field-label" for="budget-month">Month *</label>
               <select id="budget-month" [(ngModel)]="formMonth" class="modal-select-input">
-                @for (m of months; track m.value) {
+                @for (m of modalMonths; track m.value) {
                   <option [value]="m.value">{{ m.label }}</option>
                 }
               </select>

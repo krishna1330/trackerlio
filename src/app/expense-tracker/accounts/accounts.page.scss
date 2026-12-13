@@ -50,6 +50,42 @@
     }
   }
 
+  .intro-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .transfer-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(139, 92, 246, 0.15);
+    border: 1px solid rgba(139, 92, 246, 0.4);
+    color: #c4b5fd;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+
+    ion-icon {
+      font-size: 1.1rem;
+      color: #a78bfa;
+    }
+
+    &:hover {
+      background: rgba(139, 92, 246, 0.28);
+      border-color: #8b5cf6;
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.3);
+    }
+  }
+
   .add-account-btn {
     display: flex;
     align-items: center;
@@ -199,7 +235,113 @@
 }
 
 // -------------------------------------------------------------
-// 4. Accounts List Cards
+// 3.5. Expense History Period Filter Card
+// -------------------------------------------------------------
+.period-filter-card {
+  background: #151624;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+
+  .filter-left-section {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    .filter-calendar-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #a78bfa;
+      font-size: 1.2rem;
+    }
+
+    .filter-text-meta {
+      display: flex;
+      flex-direction: column;
+
+      .filter-meta-label {
+        font-size: 0.76rem;
+        color: #9ca3af;
+      }
+
+      .filter-meta-value {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #ffffff;
+      }
+    }
+  }
+
+  .filter-right-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .filter-select-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    .select-micro-label {
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #9ca3af;
+    }
+
+    .select-pill-wrapper {
+      position: relative;
+      background: #202234;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 2px 28px 2px 14px;
+      min-width: 118px;
+      display: flex;
+      align-items: center;
+
+      .custom-period-select {
+        --color: #ffffff;
+        color: #ffffff;
+        font-size: 0.92rem;
+        font-weight: 600;
+        width: 100%;
+
+        &::part(text) {
+          color: #ffffff !important;
+          font-weight: 600;
+        }
+
+        &::part(icon) {
+          display: none;
+        }
+      }
+
+      .select-chevron {
+        position: absolute;
+        right: 10px;
+        color: #9ca3af;
+        font-size: 0.85rem;
+        pointer-events: none;
+      }
+    }
+  }
+}
+
+// -------------------------------------------------------------
+// 4. Accounts List Cards & Accordion
 // -------------------------------------------------------------
 .accounts-grid-list {
   display: flex;
@@ -207,16 +349,27 @@
   gap: 10px;
 }
 
-.account-card-item {
+.account-card-wrapper {
   background: #151624;
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 16px;
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+  &.is-expanded {
+    border-color: rgba(139, 92, 246, 0.35);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+}
+
+.account-card-item {
   padding: 16px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  transition: transform 0.15s ease, background-color 0.15s ease;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
 
   &:hover {
     background: #1a1b2d;
@@ -316,6 +469,10 @@
         font-weight: 700;
         color: #ffffff;
         white-space: nowrap;
+
+        &.is-negative {
+          color: #f87171;
+        }
       }
     }
 
@@ -345,6 +502,337 @@
         &.delete-btn:hover {
           color: #ef4444;
           background: rgba(239, 68, 68, 0.15);
+        }
+      }
+    }
+
+    .acc-expand-chevron {
+      font-size: 1.05rem;
+      color: #9ca3af;
+      flex-shrink: 0;
+      transition: transform 0.2s ease, color 0.2s ease;
+
+      &.rotated {
+        transform: rotate(180deg);
+        color: #a78bfa;
+      }
+    }
+  }
+}
+
+// Expanded Expenses Panel inside Account Card
+.account-expanded-expenses {
+  background: #11121e;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 14px 18px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  .expenses-sub-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px;
+    color: #9ca3af;
+    font-size: 0.88rem;
+
+    ion-spinner {
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  .empty-sub-expenses {
+    padding: 14px;
+    text-align: center;
+    color: #9ca3af;
+    font-size: 0.88rem;
+    font-style: italic;
+  }
+
+  .expanded-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+
+    .expanded-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+
+      .expanded-title-text {
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: #a78bfa;
+      }
+
+      .sub-total-pill {
+        background: rgba(139, 92, 246, 0.18);
+        color: #c4b5fd;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 0.76rem;
+        font-weight: 700;
+      }
+    }
+
+    .view-mode-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #1a1b2d;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      padding: 3px;
+
+      .mode-pill-btn {
+        background: transparent;
+        border: none;
+        border-radius: 999px;
+        color: #9ca3af;
+        font-size: 0.76rem;
+        font-weight: 600;
+        font-family: inherit;
+        padding: 5px 11px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+
+        ion-icon {
+          font-size: 0.9rem;
+        }
+
+        &:hover {
+          color: #ffffff;
+        }
+
+        &.is-active {
+          background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%);
+          color: #ffffff;
+        }
+      }
+    }
+  }
+
+  .expanded-items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .acc-expense-subitem {
+    background: #18192a;
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background: #1f2034;
+    }
+
+    .subitem-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+
+      .subitem-name {
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: #ffffff;
+      }
+
+      .subitem-meta {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.76rem;
+        color: #9ca3af;
+        flex-wrap: wrap;
+
+        .subitem-cat-pill {
+          color: #c4b5fd;
+          background: rgba(139, 92, 246, 0.15);
+          padding: 1px 7px;
+          border-radius: 6px;
+          font-weight: 600;
+        }
+
+        .subitem-sep {
+          color: #6b7280;
+        }
+
+        .subitem-comment {
+          font-style: italic;
+          color: #6b7280;
+        }
+      }
+    }
+
+    .subitem-right {
+      .subitem-amount {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #ffffff;
+        white-space: nowrap;
+      }
+    }
+  }
+
+  .acc-category-breakdown-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    .acc-cat-group {
+      background: #18192a;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      overflow: hidden;
+
+      &.is-open {
+        border-color: rgba(139, 92, 246, 0.3);
+      }
+
+      .acc-cat-summary-row {
+        padding: 11px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+
+        &:hover {
+          background: #1f2034;
+        }
+
+        .cat-summary-top {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+
+          .cat-summary-left {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            flex-wrap: wrap;
+
+            .cat-summary-name {
+              font-size: 0.92rem;
+              font-weight: 600;
+              color: #ffffff;
+            }
+
+            .cat-summary-count {
+              font-size: 0.76rem;
+              color: #9ca3af;
+            }
+          }
+
+          .cat-summary-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            .cat-summary-amount {
+              font-size: 0.95rem;
+              font-weight: 700;
+              color: #ffffff;
+            }
+
+            .cat-summary-pct {
+              font-size: 0.75rem;
+              font-weight: 700;
+              color: #a78bfa;
+              min-width: 34px;
+              text-align: right;
+            }
+
+            .cat-mini-chevron {
+              font-size: 0.9rem;
+              color: #9ca3af;
+              transition: transform 0.2s ease;
+
+              &.rotated {
+                transform: rotate(180deg);
+                color: #a78bfa;
+              }
+            }
+          }
+        }
+
+        .cat-progress-track {
+          height: 6px;
+          background: rgba(255, 255, 255, 0.07);
+          border-radius: 999px;
+          overflow: hidden;
+
+          .cat-progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #7c3aed 0%, #a78bfa 100%);
+            transition: width 0.3s ease;
+          }
+        }
+      }
+
+      .cat-nested-expenses {
+        background: #131424;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+        padding: 8px 14px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+
+        .nested-exp-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          padding: 6px 4px;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+
+          &:last-child {
+            border-bottom: none;
+          }
+
+          .nested-exp-left {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+
+            .nested-exp-name {
+              font-size: 0.86rem;
+              font-weight: 600;
+              color: #e5e7eb;
+            }
+
+            .nested-exp-date {
+              font-size: 0.74rem;
+              color: #9ca3af;
+            }
+          }
+
+          .nested-exp-amount {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #ffffff;
+            white-space: nowrap;
+          }
         }
       }
     }
@@ -603,6 +1091,113 @@
   }
 }
 
+.transfer-swap-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0;
+
+  .swap-line {
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .swap-direction-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(139, 92, 246, 0.16);
+    border: 1px solid rgba(139, 92, 246, 0.35);
+    color: #c4b5fd;
+    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover:not(:disabled) {
+      background: rgba(139, 92, 246, 0.3);
+      color: #ffffff;
+      transform: rotate(180deg);
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.bill-helper-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: rgba(139, 92, 246, 0.13);
+  border: 1px solid rgba(139, 92, 246, 0.32);
+  border-radius: 12px;
+  padding: 9px 12px;
+
+  .bill-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: #ddd6fe;
+
+    ion-icon {
+      color: #a78bfa;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    strong {
+      color: #ffffff;
+      font-weight: 700;
+    }
+  }
+
+  .pay-full-bill-btn {
+    background: rgba(139, 92, 246, 0.25);
+    border: 1px solid rgba(139, 92, 246, 0.45);
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-family: inherit;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s ease;
+
+    &:hover {
+      background: #8b5cf6;
+    }
+  }
+}
+
+.transfer-validation-alert {
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 10px;
+  padding: 9px 12px;
+  color: #fca5a5;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+
+  ion-icon {
+    font-size: 1rem;
+    color: #f87171;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+}
+
 // -------------------------------------------------------------
 // 7. Mobile Responsiveness (< 640px)
 // -------------------------------------------------------------
@@ -627,10 +1222,22 @@
       }
     }
 
-    .add-account-btn {
+    .intro-actions {
       width: 100%;
-      justify-content: center;
-      padding: 12px 20px;
+      display: flex;
+      gap: 10px;
+
+      .transfer-btn {
+        flex: 1;
+        justify-content: center;
+        padding: 12px 14px;
+      }
+
+      .add-account-btn {
+        flex: 1;
+        justify-content: center;
+        padding: 12px 14px;
+      }
     }
   }
 
@@ -664,6 +1271,27 @@
     }
   }
 
+  .period-filter-card {
+    padding: 12px 14px;
+    gap: 12px;
+
+    .filter-right-section {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+
+      .filter-select-group {
+        width: 100%;
+
+        .select-pill-wrapper {
+          width: 100%;
+          min-width: 0;
+        }
+      }
+    }
+  }
+
   .account-card-item {
     padding: 12px 14px;
     gap: 10px;
@@ -683,12 +1311,16 @@
     }
 
     .acc-main-right {
-      gap: 10px;
+      gap: 8px;
 
       .acc-balance-block .balance-amount {
         font-size: 1.05rem;
       }
     }
+  }
+
+  .account-expanded-expenses {
+    padding: 12px 12px 14px;
   }
 
   .account-modal {

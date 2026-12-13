@@ -198,7 +198,7 @@
                           <span>Budget: &#8377;{{ cat.budgetAmount | number:'1.0-0' }}</span>
                           <ion-icon name="create-outline"></ion-icon>
                         </button>
-                      } @else {
+                      } @else if (selectedMonth() > 0) {
                         <button
                           type="button"
                           class="set-budget-link-btn"
@@ -616,11 +616,22 @@
               >
                 <option value="" disabled selected>Select account</option>
                 @for (acc of accounts(); track acc.id) {
-                  <option [value]="acc.id">{{ acc.account_name }}</option>
+                  <option [value]="acc.id">
+                    {{ acc.account_name }} ({{ acc.available_balance < 0 ? '-' : '' }}&#8377;{{
+                      (acc.available_balance < 0 ? -acc.available_balance : acc.available_balance)
+                        | number:'1.2-2'
+                    }})
+                  </option>
                 }
               </select>
               <ion-icon name="chevron-down-outline" class="select-chevron-icon"></ion-icon>
             </div>
+            @if (getAccountInsufficientBalanceMessage(); as balanceMsg) {
+              <div class="insufficient-balance-alert">
+                <ion-icon name="alert-circle-outline"></ion-icon>
+                <span>{{ balanceMsg }}</span>
+              </div>
+            }
           </div>
 
           <!-- Comments -->

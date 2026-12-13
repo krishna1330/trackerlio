@@ -59,6 +59,19 @@
                     <ion-label>Expenses</ion-label>
                   </ion-item>
 
+                  <!-- Incomes -->
+                  <ion-item
+                    button
+                    routerLink="/incomes"
+                    routerDirection="root"
+                    routerLinkActive="active-sub-link"
+                    (click)="closeMenuOnMobile()"
+                    class="sub-menu-item"
+                  >
+                    <ion-icon slot="start" name="cash-outline"></ion-icon>
+                    <ion-label>Incomes</ion-label>
+                  </ion-item>
+
                   <!-- Categories -->
                   <ion-item
                     button

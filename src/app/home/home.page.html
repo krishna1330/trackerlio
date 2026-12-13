@@ -114,7 +114,7 @@
           <span class="intro-eyebrow">EXECUTIVE OVERVIEW</span>
           <h1 class="intro-title">Dashboard</h1>
           <p class="intro-subtitle">
-            Overview of your recent expenses, category distributions, and multi-month spending trends.
+            Unified view of your income, fixed budgets, expenses, and overall balance.
           </p>
         </div>
 
@@ -160,6 +160,57 @@
         </button>
       </div>
 
+      <!-- Period Filter Bar (Year & Month with All Months) -->
+      <div class="period-filter-card">
+        <div class="filter-left-section">
+          <div class="filter-calendar-box">
+            <ion-icon name="calendar-outline"></ion-icon>
+          </div>
+          <div class="filter-text-meta">
+            <span class="filter-meta-label">Financial overview for</span>
+            <span class="filter-meta-value">{{ selectedPeriodLabel() }}</span>
+          </div>
+        </div>
+
+        <div class="filter-right-section">
+          <div class="filter-select-group">
+            <span class="select-micro-label">YEAR</span>
+            <div class="select-pill-wrapper">
+              <ion-select
+                aria-label="Year"
+                interface="popover"
+                [ngModel]="selectedYear()"
+                (ngModelChange)="onYearChange($event)"
+                class="custom-period-select"
+              >
+                @for (y of years; track y) {
+                  <ion-select-option [value]="y">{{ y }}</ion-select-option>
+                }
+              </ion-select>
+              <ion-icon name="chevron-down-outline" class="select-chevron"></ion-icon>
+            </div>
+          </div>
+
+          <div class="filter-select-group">
+            <span class="select-micro-label">MONTH</span>
+            <div class="select-pill-wrapper">
+              <ion-select
+                aria-label="Month"
+                interface="popover"
+                [ngModel]="selectedMonth()"
+                (ngModelChange)="onMonthChange($event)"
+                class="custom-period-select"
+              >
+                @for (m of months; track m.value) {
+                  <ion-select-option [value]="m.value">{{ m.label }}</ion-select-option>
+                }
+              </ion-select>
+              <ion-icon name="chevron-down-outline" class="select-chevron"></ion-icon>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Loading State -->
       @if (dashboardLoading()) {
         <div class="dashboard-loading-state">
@@ -168,101 +219,294 @@
         </div>
       } @else {
         <!-- ========================================================= -->
-        <!-- TWO GRAPHS SECTION                                        -->
+        <!-- 1. FOUR BALANCED KPI SUMMARY CARDS                        -->
         <!-- ========================================================= -->
-        <div class="dashboard-graphs-grid">
-          <!-- ======================================================= -->
-          <!-- GRAPH 1: BAR GRAPH (Last 5 Months Spending Trend)       -->
-          <!-- ======================================================= -->
-          <div class="graph-card bar-graph-card">
-            <div class="graph-card-header">
-              <div class="graph-header-left">
-                <div class="graph-header-title-row">
-                  <ion-icon name="bar-chart-outline" class="graph-title-icon"></ion-icon>
-                  <h3 class="graph-card-title">Spending Trend</h3>
-                </div>
-                <span class="graph-card-sub">Last 5 months expense comparison</span>
-              </div>
-
-              <!-- Active hover info pill -->
-              <div class="graph-badge-pill">
-                @if (activeBarData(); as bar) {
-                  <span>{{ bar.fullLabel }}: <strong>&#8377;{{ bar.total | number:'1.0-0' }}</strong></span>
-                } @else {
-                  <span>Hover on bars to inspect</span>
-                }
+        <div class="kpi-metrics-grid">
+          <!-- Total Income -->
+          <div class="kpi-card">
+            <div class="kpi-card-header">
+              <span class="kpi-label">Total Income</span>
+              <div class="kpi-icon-badge accent">
+                <ion-icon name="cash-outline"></ion-icon>
               </div>
             </div>
+            <div class="kpi-amount-val income-color">
+              &#8377;{{ totalIncome() | number:'1.0-0' }}
+            </div>
+            <span class="kpi-footer-sub">
+              {{ incomeCount() }} {{ incomeCount() === 1 ? 'entry' : 'entries' }} &bull; {{ selectedPeriodLabel() }}
+            </span>
+          </div>
 
-            <!-- Bar Chart Content Area -->
-            <div class="bar-chart-wrapper">
-              <!-- Y-Axis Background Guides -->
-              <div class="chart-horizontal-guides">
-                <div class="guide-line"></div>
-                <div class="guide-line"></div>
-                <div class="guide-line"></div>
-                <div class="guide-line"></div>
-              </div>
-
-              <!-- Bars Column Container -->
-              <div class="bars-flex-container">
-                @for (bar of monthlyBarHistory(); track (bar.year + '-' + bar.month)) {
-                  <div
-                    class="bar-column-wrap"
-                    [class.is-current-month]="bar.isCurrent"
-                    (mouseenter)="onHoverBar(bar)"
-                    (mouseleave)="onHoverBar(null)"
-                  >
-                    <!-- Top Amount Label -->
-                    <div class="bar-top-value">
-                      &#8377;{{ bar.total | number:'1.0-0' }}
-                    </div>
-
-                    <!-- Bar Track & Fill -->
-                    <div class="bar-track-area">
-                      <div
-                        class="bar-fill-elem"
-                        [style.height.%]="bar.heightPercent"
-                        [class.active-current]="bar.isCurrent"
-                      ></div>
-                    </div>
-
-                    <!-- Bottom Month Label -->
-                    <div class="bar-bottom-label">
-                      <span class="month-name">{{ bar.label }}</span>
-                      @if (bar.isCurrent) {
-                        <span class="current-dot" title="Current Month"></span>
-                      }
-                    </div>
-                  </div>
-                }
+          <!-- Fixed Budget -->
+          <div class="kpi-card">
+            <div class="kpi-card-header">
+              <span class="kpi-label">Fixed Budget</span>
+              <div class="kpi-icon-badge secondary">
+                <ion-icon name="pie-chart-outline"></ion-icon>
               </div>
             </div>
+            <div class="kpi-amount-val">
+              &#8377;{{ totalBudget() | number:'1.0-0' }}
+            </div>
+            <span class="kpi-footer-sub">
+              @if (categoryBudgetBreakdown().length > 0) {
+                {{ categoryBudgetBreakdown().length }}
+                {{ categoryBudgetBreakdown().length === 1 ? 'category' : 'categories' }} budgeted
+              } @else {
+                No category budgets fixed
+              }
+            </span>
+          </div>
 
-            <!-- Bar Graph Footer -->
-            <div class="graph-card-footer">
-              <div class="footer-legend-item">
-                <span class="legend-color-box previous"></span>
-                <span>Previous Months</span>
+          <!-- Total Expenses -->
+          <div class="kpi-card">
+            <div class="kpi-card-header">
+              <span class="kpi-label">Total Expenses</span>
+              <div class="kpi-icon-badge">
+                <ion-icon name="receipt-outline"></ion-icon>
               </div>
-              <div class="footer-legend-item">
-                <span class="legend-color-box current"></span>
-                <span>Current Month (Active)</span>
+            </div>
+            <div class="kpi-amount-val">
+              &#8377;{{ currentMonthTotal() | number:'1.0-0' }}
+            </div>
+            <span class="kpi-footer-sub">
+              {{ currentMonthCount() }} {{ currentMonthCount() === 1 ? 'expense' : 'expenses' }}
+              @if (totalBudget() > 0) {
+                &bull; {{ budgetUsedPercent() }}% of budget
+              }
+            </span>
+          </div>
+
+          <!-- Net Balance -->
+          <div class="kpi-card highlight-card" [class.is-deficit]="netBalance() < 0">
+            <div class="kpi-card-header">
+              <span class="kpi-label">Net Balance<span class="desktop-only-inline"> (Income - Expense)</span></span>
+              <div class="kpi-icon-badge" [class.accent]="netBalance() >= 0" [class.danger-badge]="netBalance() < 0">
+                <ion-icon name="wallet-outline"></ion-icon>
               </div>
+            </div>
+            <div class="kpi-amount-val" [class.deficit-val]="netBalance() < 0">
+              {{ netBalance() < 0 ? '-' : '+' }}&#8377;{{ absNetBalance() | number:'1.0-0' }}
+            </div>
+            <span class="kpi-footer-sub">
+              @if (totalIncome() > 0) {
+                {{ netBalance() >= 0 ? 'Savings rate:' : 'Overspent by' }}
+                {{ savingsRatePercent() < 0 ? -savingsRatePercent() : savingsRatePercent() }}%
+              } @else if (currentMonthTotal() > 0) {
+                No income logged for {{ selectedPeriodLabel() }}
+              } @else {
+                Balanced for {{ selectedPeriodLabel() }}
+              }
+            </span>
+          </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- MOBILE VIEW SWITCHER (Reduces scrolling on small screens) -->
+        <!-- ========================================================= -->
+        <div class="mobile-analytics-tabs" role="tablist" aria-label="Dashboard sections">
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="mobileAnalyticsTab() === 'trends'"
+            class="mobile-tab-btn"
+            [class.is-active]="mobileAnalyticsTab() === 'trends'"
+            (click)="setMobileAnalyticsTab('trends')"
+          >
+            <ion-icon name="bar-chart-outline"></ion-icon>
+            <span>Trends</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="mobileAnalyticsTab() === 'categories'"
+            class="mobile-tab-btn"
+            [class.is-active]="mobileAnalyticsTab() === 'categories'"
+            (click)="setMobileAnalyticsTab('categories')"
+          >
+            <ion-icon name="pie-chart-outline"></ion-icon>
+            <span>Categories</span>
+            @if (categorySlices().length > 0) {
+              <span class="tab-count-pill">{{ categorySlices().length }}</span>
+            }
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="mobileAnalyticsTab() === 'budgets'"
+            class="mobile-tab-btn"
+            [class.is-active]="mobileAnalyticsTab() === 'budgets'"
+            (click)="setMobileAnalyticsTab('budgets')"
+          >
+            <ion-icon name="trending-up-outline"></ion-icon>
+            <span>Budgets</span>
+            @if (categoryBudgetBreakdown().length > 0) {
+              <span class="tab-count-pill">{{ categoryBudgetBreakdown().length }}</span>
+            }
+          </button>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 2. INCOME vs BUDGET vs EXPENSES TREND & BALANCE METERS    -->
+        <!-- ========================================================= -->
+        <div class="graph-card comparison-graph-card" [class.mobile-panel-hidden]="mobileAnalyticsTab() !== 'trends'">
+          <div class="graph-card-header">
+            <div class="graph-header-left">
+              <div class="graph-header-title-row">
+                <ion-icon name="bar-chart-outline" class="graph-title-icon"></ion-icon>
+                <h3 class="graph-card-title">Income vs Budget vs Expenses</h3>
+              </div>
+              <span class="graph-card-sub">
+                {{
+                  selectedMonth() === 0
+                    ? 'Full year month-by-month comparison (' + selectedYear() + ')'
+                    : '5-month comparison ending ' + selectedPeriodLabel()
+                }}
+              </span>
+            </div>
+
+            <div class="graph-badge-pill">
+              @if (activeBarData(); as bar) {
+                <span>
+                  {{ bar.fullLabel }} &bull;
+                  <strong class="pill-income">In: &#8377;{{ bar.incomeTotal | number:'1.0-0' }}</strong> |
+                  <strong class="pill-budget">Bud: &#8377;{{ bar.budgetTotal | number:'1.0-0' }}</strong> |
+                  <strong class="pill-expense">Exp: &#8377;{{ bar.expenseTotal | number:'1.0-0' }}</strong>
+                </span>
+              } @else {
+                <span>Tap or hover a month to inspect</span>
+              }
             </div>
           </div>
 
-          <!-- ======================================================= -->
-          <!-- GRAPH 2: PIE / DONUT CHART (Current Month by Category)   -->
-          <!-- ======================================================= -->
-          <div class="graph-card pie-graph-card">
+          <!-- Multi-Series Grouped Bar Chart -->
+          <div class="bar-chart-wrapper grouped-chart" [class.is-full-year]="selectedMonth() === 0">
+            <div class="chart-horizontal-guides">
+              <div class="guide-line"></div>
+              <div class="guide-line"></div>
+              <div class="guide-line"></div>
+              <div class="guide-line"></div>
+            </div>
+
+            <div class="bars-flex-container">
+              @for (bar of monthlyComparisonHistory(); track (bar.year + '-' + bar.month)) {
+                <div
+                  class="bar-column-wrap grouped-col"
+                  role="button"
+                  tabindex="0"
+                  [class.is-current-month]="bar.isSelectedPeriod"
+                  (mouseenter)="onHoverBar(bar)"
+                  (mouseleave)="onHoverBar(null)"
+                  (click)="toggleBarInspect(bar)"
+                  (keyup.enter)="toggleBarInspect(bar)"
+                >
+                  <div class="grouped-bars-pair">
+                    <div class="single-track" title="Income: ₹{{ bar.incomeTotal | number:'1.0-0' }}">
+                      <div class="bar-fill-elem income-bar" [style.height.%]="bar.incomeHeightPercent"></div>
+                    </div>
+                    <div class="single-track" title="Budget: ₹{{ bar.budgetTotal | number:'1.0-0' }}">
+                      <div class="bar-fill-elem budget-bar" [style.height.%]="bar.budgetHeightPercent"></div>
+                    </div>
+                    <div class="single-track" title="Expenses: ₹{{ bar.expenseTotal | number:'1.0-0' }}">
+                      <div
+                        class="bar-fill-elem expense-bar"
+                        [class.over-budget]="bar.isOverBudget"
+                        [style.height.%]="bar.expenseHeightPercent"
+                      ></div>
+                    </div>
+                  </div>
+
+                  <div class="bar-bottom-label">
+                    <span class="month-name">{{ bar.label }}</span>
+                    @if (bar.isSelectedPeriod) {
+                      <span class="current-dot" title="Active Period"></span>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Legend -->
+          <div class="graph-card-footer">
+            <div class="footer-legend-item">
+              <span class="legend-color-box income-box"></span>
+              <span>Income</span>
+            </div>
+            <div class="footer-legend-item">
+              <span class="legend-color-box budget-box"></span>
+              <span>Fixed Budget</span>
+            </div>
+            <div class="footer-legend-item">
+              <span class="legend-color-box expense-box"></span>
+              <span>Expenses</span>
+            </div>
+            <div class="footer-legend-item">
+              <span class="legend-color-box over-budget-box"></span>
+              <span>Over Budget</span>
+            </div>
+          </div>
+
+          <!-- Dual Financial Balance Meters -->
+          <div class="balance-meters-row">
+            <div class="balance-meter-item">
+              <div class="meter-header">
+                <span class="meter-title">Income Balance ({{ selectedPeriodLabel() }})</span>
+                <span class="meter-stats">
+                  &#8377;{{ currentMonthTotal() | number:'1.0-0' }} spent of &#8377;{{ totalIncome() | number:'1.0-0' }}
+                  ({{ incomeSpentPercent() }}%)
+                </span>
+              </div>
+              <div class="meter-track">
+                <div
+                  class="meter-fill income-meter"
+                  [class.is-warning]="incomeSpentPercent() >= 80 && incomeSpentPercent() <= 100"
+                  [class.is-danger]="incomeSpentPercent() > 100 || (totalIncome() === 0 && currentMonthTotal() > 0)"
+                  [style.width.%]="incomeSpentPercent() > 100 ? 100 : incomeSpentPercent()"
+                ></div>
+              </div>
+            </div>
+
+            <div class="balance-meter-item">
+              <div class="meter-header">
+                <span class="meter-title">Budget Adherence ({{ selectedPeriodLabel() }})</span>
+                <span class="meter-stats">
+                  @if (totalBudget() > 0) {
+                    &#8377;{{ currentMonthTotal() | number:'1.0-0' }} of &#8377;{{ totalBudget() | number:'1.0-0' }}
+                    ({{ budgetUsedPercent() }}%)
+                  } @else {
+                    No budgets set for this period
+                  }
+                </span>
+              </div>
+              <div class="meter-track">
+                <div
+                  class="meter-fill budget-meter"
+                  [class.is-warning]="budgetUsedPercent() >= 80 && budgetUsedPercent() <= 100"
+                  [class.is-danger]="budgetUsedPercent() > 100"
+                  [style.width.%]="budgetUsedPercent() > 100 ? 100 : budgetUsedPercent()"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 3. CATEGORY BREAKDOWN & BUDGET VS ACTUAL GRID             -->
+        <!-- ========================================================= -->
+        <div class="dashboard-graphs-grid" [class.mobile-panel-hidden]="mobileAnalyticsTab() === 'trends'">
+          <!-- LEFT: Category Breakdown Donut Chart -->
+          <div class="graph-card pie-graph-card" [class.mobile-panel-hidden]="mobileAnalyticsTab() !== 'categories'">
             <div class="graph-card-header">
               <div class="graph-header-left">
                 <div class="graph-header-title-row">
                   <ion-icon name="pie-chart-outline" class="graph-title-icon"></ion-icon>
                   <h3 class="graph-card-title">Category Breakdown</h3>
                 </div>
-                <span class="graph-card-sub">{{ currentMonthName }} {{ currentYear }} spending by category</span>
+                <span class="graph-card-sub">{{ selectedPeriodLabel() }} spending by category</span>
               </div>
 
               <div class="graph-badge-pill">
@@ -271,11 +515,11 @@
             </div>
 
             @if (categorySlices().length === 0) {
-              <!-- Empty State for Current Month -->
+              <!-- Empty State for Selected Period -->
               <div class="empty-chart-state">
                 <ion-icon name="pie-chart-outline"></ion-icon>
-                <h4>No expenses this month yet</h4>
-                <p>Add your first expense to see your category breakdown pie chart.</p>
+                <h4>No expenses in {{ selectedPeriodLabel() }}</h4>
+                <p>Add an expense to see your category breakdown pie chart.</p>
                 <button type="button" class="btn-primary-action small-btn" (click)="openAddExpenseModal()">
                   <span>Add Expense</span>
                 </button>
@@ -287,7 +531,6 @@
                 <div class="donut-chart-container">
                   <div class="donut-svg-wrap">
                     <svg viewBox="0 0 42 42" class="donut-svg-elem">
-                      <!-- Background Ring -->
                       <circle
                         class="donut-bg-ring"
                         cx="21"
@@ -298,7 +541,6 @@
                         stroke-width="4.8"
                       ></circle>
 
-                      <!-- Slices Arcs -->
                       @for (slice of categorySlices(); track slice.id) {
                         <circle
                           class="donut-segment"
@@ -317,7 +559,6 @@
                       }
                     </svg>
 
-                    <!-- Center Text in Donut Hole -->
                     <div class="donut-center-info">
                       @if (activeCategorySlice(); as hoverSlice) {
                         <span class="center-slice-title truncate-text">{{ hoverSlice.name }}</span>
@@ -332,14 +573,17 @@
                   </div>
                 </div>
 
-                <!-- Right: Categories Breakdown List with Amounts & Percentages -->
                 <div class="categories-legend-scroll">
                   @for (slice of categorySlices(); track slice.id) {
                     <div
                       class="category-legend-row"
+                      role="button"
+                      tabindex="0"
                       [class.is-active-row]="activeCategorySlice()?.id === slice.id"
                       (mouseenter)="onHoverSlice(slice)"
                       (mouseleave)="onHoverSlice(null)"
+                      (click)="toggleSliceInspect(slice)"
+                      (keyup.enter)="toggleSliceInspect(slice)"
                     >
                       <div class="legend-row-left">
                         <span class="cat-dot-indicator" [style.background-color]="slice.color"></span>
@@ -356,6 +600,79 @@
                     </div>
                   }
                 </div>
+              </div>
+            }
+          </div>
+
+          <!-- RIGHT: Budget vs Actual by Category -->
+          <div class="graph-card budget-vs-actual-card" [class.mobile-panel-hidden]="mobileAnalyticsTab() !== 'budgets'">
+            <div class="graph-card-header">
+              <div class="graph-header-left">
+                <div class="graph-header-title-row">
+                  <ion-icon name="trending-up-outline" class="graph-title-icon"></ion-icon>
+                  <h3 class="graph-card-title">Budget vs Actual</h3>
+                </div>
+                <span class="graph-card-sub">Category limits vs spending in {{ selectedPeriodLabel() }}</span>
+              </div>
+
+              <div class="graph-badge-pill">
+                <span>{{ categoryBudgetBreakdown().length }} budgeted</span>
+              </div>
+            </div>
+
+            @if (categoryBudgetBreakdown().length === 0) {
+              <div class="empty-chart-state">
+                <ion-icon name="pie-chart-outline"></ion-icon>
+                <h4>No budgets fixed for {{ selectedPeriodLabel() }}</h4>
+                <p>Allocate category budgets to compare planned limits against actual spending.</p>
+                <button type="button" class="btn-primary-action small-btn" (click)="goToBudgets()">
+                  <span>Set Budgets</span>
+                </button>
+              </div>
+            } @else {
+              <div class="budget-progress-list">
+                @for (item of categoryBudgetBreakdown(); track item.id) {
+                  <div class="budget-progress-row">
+                    <div class="bp-top-row">
+                      <span class="bp-cat-name">{{ item.name }}</span>
+                      <div class="bp-right-meta">
+                        <span class="bp-amounts">
+                          &#8377;{{ item.spentAmount | number:'1.0-0' }}
+                          <span class="bp-divider">/</span>
+                          &#8377;{{ item.budgetAmount | number:'1.0-0' }}
+                        </span>
+                        <span
+                          class="bp-pct-pill"
+                          [class.warning]="!item.isExceeded && item.percentage >= 80"
+                          [class.exceeded]="item.isExceeded"
+                        >
+                          {{ item.percentage }}%
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="bp-track">
+                      <div
+                        class="bp-fill"
+                        [class.warning]="!item.isExceeded && item.percentage >= 80"
+                        [class.exceeded]="item.isExceeded"
+                        [style.width.%]="item.percentage > 100 ? 100 : item.percentage"
+                      ></div>
+                    </div>
+
+                    <div class="bp-bottom-note">
+                      @if (item.isExceeded) {
+                        <span class="bp-status exceeded">
+                          Exceeded by &#8377;{{ -item.remainingAmount | number:'1.0-0' }}
+                        </span>
+                      } @else {
+                        <span class="bp-status">
+                          &#8377;{{ item.remainingAmount | number:'1.0-0' }} remaining
+                        </span>
+                      }
+                    </div>
+                  </div>
+                }
               </div>
             }
           </div>
@@ -534,11 +851,22 @@
                 >
                   <option value="" disabled selected>Select account</option>
                   @for (acc of accounts(); track acc.id) {
-                    <option [value]="acc.id">{{ acc.account_name }}</option>
+                    <option [value]="acc.id">
+                      {{ acc.account_name }} ({{ acc.available_balance < 0 ? '-' : '' }}&#8377;{{
+                        (acc.available_balance < 0 ? -acc.available_balance : acc.available_balance)
+                          | number:'1.2-2'
+                      }})
+                    </option>
                   }
                 </select>
                 <ion-icon name="chevron-down-outline" class="select-chevron-icon"></ion-icon>
               </div>
+              @if (getAccountInsufficientBalanceMessage(); as balanceMsg) {
+                <div class="insufficient-balance-alert">
+                  <ion-icon name="alert-circle-outline"></ion-icon>
+                  <span>{{ balanceMsg }}</span>
+                </div>
+              }
             </div>
 
             <!-- Comments (Optional) -->

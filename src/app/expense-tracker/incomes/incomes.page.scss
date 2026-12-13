@@ -1,0 +1,903 @@
+// =============================================================
+// Trackerlio Incomes Page - Midnight-Purple & Emerald Theme
+// =============================================================
+
+.incomes-screen-content {
+  --background: #0d0e15;
+  --color: #ffffff;
+}
+
+.income-page-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px 18px calc(64px + var(--app-safe-area-bottom, env(safe-area-inset-bottom, 0px))) 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+// -------------------------------------------------------------
+// 1. Page Intro Header
+// -------------------------------------------------------------
+.page-intro-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+
+  .intro-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    .intro-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #34d399;
+      text-transform: uppercase;
+    }
+
+    .intro-title {
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 0;
+      letter-spacing: -0.5px;
+    }
+
+    .intro-subtitle {
+      font-size: 0.92rem;
+      color: #9ca3af;
+      margin: 0;
+    }
+  }
+
+  .intro-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+
+    .add-income-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%);
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(139, 92, 246, 0.4);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+
+      &:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(139, 92, 246, 0.55);
+      }
+
+      &:active {
+        transform: translateY(0);
+      }
+    }
+  }
+}
+
+// -------------------------------------------------------------
+// 2. Period Filter Card
+// -------------------------------------------------------------
+.period-filter-card {
+  background: #151624;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+
+  .filter-left-section {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    .filter-calendar-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #a78bfa;
+      font-size: 1.25rem;
+    }
+
+    .filter-text-meta {
+      display: flex;
+      flex-direction: column;
+
+      .filter-meta-label {
+        font-size: 0.78rem;
+        color: #9ca3af;
+      }
+
+      .filter-meta-value {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #ffffff;
+      }
+    }
+  }
+
+  .filter-right-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .filter-select-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    .select-micro-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #9ca3af;
+    }
+
+    .select-pill-wrapper {
+      position: relative;
+      background: #202234;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 2px 28px 2px 14px;
+      min-width: 110px;
+      display: flex;
+      align-items: center;
+
+      .custom-period-select {
+        --color: #ffffff;
+        color: #ffffff;
+        font-size: 0.95rem;
+        font-weight: 600;
+        width: 100%;
+
+        &::part(text) {
+          color: #ffffff !important;
+          font-weight: 600;
+        }
+
+        &::part(icon) {
+          display: none;
+        }
+      }
+
+      .select-chevron {
+        position: absolute;
+        right: 10px;
+        color: #9ca3af;
+        font-size: 0.85rem;
+        pointer-events: none;
+      }
+    }
+  }
+}
+
+// -------------------------------------------------------------
+// 3. Total Earned Summary Card (Gradient Glow)
+// -------------------------------------------------------------
+.total-earned-card {
+  background: linear-gradient(115deg, #4338ca 0%, #6d28d9 48%, #059669 100%);
+  border-radius: 20px;
+  padding: 26px 28px;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  box-shadow: 0 8px 30px rgba(109, 40, 217, 0.35);
+
+  .total-left-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    .earned-subtitle {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .earned-amount-display {
+      font-size: 2.8rem;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+      margin: 0;
+      color: #ffffff;
+    }
+  }
+
+  .total-right-col {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+
+    .metric-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+
+      .metric-val {
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: #ffffff;
+      }
+
+      .metric-lbl {
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.82);
+      }
+    }
+  }
+}
+
+// -------------------------------------------------------------
+// 4. Search & Live Status Row
+// -------------------------------------------------------------
+.search-and-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+
+  .search-pill-box {
+    flex: 1;
+    max-width: 380px;
+    background: #151624;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    .search-icon {
+      font-size: 1.1rem;
+      color: #9ca3af;
+    }
+
+    .custom-search-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-size: 0.9rem;
+
+      &::placeholder {
+        color: #6b7280;
+      }
+    }
+
+    .clear-search-btn {
+      background: transparent;
+      border: none;
+      color: #9ca3af;
+      cursor: pointer;
+      display: flex;
+      padding: 0;
+    }
+  }
+
+  .live-status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: #9ca3af;
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+
+    .live-text {
+      color: #9ca3af;
+    }
+  }
+}
+
+// -------------------------------------------------------------
+// 5. Incomes List Section
+// -------------------------------------------------------------
+.transactions-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  .transactions-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 6px;
+
+    .tx-header-left {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+
+      .tx-month-title {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #ffffff;
+      }
+
+      .tx-count-label {
+        font-size: 0.85rem;
+        color: #9ca3af;
+      }
+    }
+
+    .tx-header-right {
+      .tx-total-amount {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #34d399;
+      }
+    }
+  }
+
+  .transactions-cards-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .transaction-card-row {
+    background: #151624;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+
+    &:hover {
+      background: #1a1b2d;
+    }
+
+    .tx-main-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+
+      .tx-rupee-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: rgba(16, 185, 129, 0.14);
+        border: 1px solid rgba(16, 185, 129, 0.25);
+        color: #34d399;
+        font-size: 1.1rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .tx-details-column {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+
+        .tx-item-title {
+          font-size: 1.02rem;
+          font-weight: 600;
+          color: #ffffff;
+        }
+
+        .tx-item-subline {
+          font-size: 0.82rem;
+          color: #9ca3af;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          flex-wrap: wrap;
+
+          .tx-dot-sep {
+            color: #6b7280;
+          }
+
+          .tx-acc-name {
+            color: #a78bfa;
+            font-weight: 500;
+          }
+        }
+
+        .tx-comment-line {
+          font-size: 0.78rem;
+          color: #6b7280;
+          font-style: italic;
+        }
+      }
+    }
+
+    .tx-main-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+
+      .tx-amount-value {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #34d399;
+        white-space: nowrap;
+      }
+
+      .tx-actions-row {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+
+        .tx-edit-action,
+        .tx-delete-action {
+          background: transparent;
+          border: none;
+          color: #6b7280;
+          font-size: 1.05rem;
+          cursor: pointer;
+          padding: 4px;
+          border-radius: 6px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: all 0.15s ease;
+        }
+
+        .tx-edit-action:hover {
+          color: #a78bfa;
+          background: rgba(167, 139, 250, 0.12);
+        }
+
+        .tx-delete-action:hover {
+          color: #ef4444;
+          background: rgba(239, 68, 68, 0.1);
+        }
+      }
+    }
+  }
+}
+
+// -------------------------------------------------------------
+// 6. Empty, Loading & Error States
+// -------------------------------------------------------------
+.empty-state-box {
+  background: #151624;
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  padding: 40px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  .empty-icon {
+    font-size: 48px;
+    color: #6b7280;
+  }
+
+  h4 {
+    font-size: 1.15rem;
+    color: #ffffff;
+    margin: 0;
+  }
+
+  p {
+    font-size: 0.9rem;
+    color: #9ca3af;
+    max-width: 360px;
+    margin: 0;
+  }
+
+  .empty-add-btn {
+    margin-top: 8px;
+    background: linear-gradient(135deg, #7c3aed, #8b5cf6);
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+}
+
+.error-banner-box {
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #f87171;
+  padding: 12px 16px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+
+.state-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
+  color: #9ca3af;
+
+  p {
+    margin-top: 10px;
+  }
+}
+
+// -------------------------------------------------------------
+// 7. Add / Edit Income Modal
+// -------------------------------------------------------------
+.add-income-modal {
+  --background: transparent;
+  --width: 92%;
+  --max-width: 520px;
+  --height: auto;
+  --max-height: 90vh;
+  --border-radius: 24px;
+
+  &::part(content) {
+    border-radius: 24px;
+    background: transparent;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
+    max-height: 90vh;
+    overflow: hidden;
+  }
+}
+
+.modal-wrapper-card {
+  background: #181928;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 24px;
+  padding: 22px 22px 26px 22px;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  max-height: 88vh;
+  box-sizing: border-box;
+}
+
+.modal-header-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  flex-shrink: 0;
+
+  .modal-title-box {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    .modal-eyebrow {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #a78bfa;
+      letter-spacing: 0.8px;
+    }
+
+    h3 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0;
+    }
+  }
+
+  .modal-close-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: none;
+    color: #9ca3af;
+    font-size: 1.25rem;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+
+    &:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.15);
+    }
+  }
+}
+
+.modal-body-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  padding-right: 4px;
+  padding-bottom: 8px;
+}
+
+.form-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  .field-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #9ca3af;
+  }
+
+  .modal-text-input {
+    background: #202235;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 11px 14px;
+    color: #ffffff;
+    font-size: 0.92rem;
+    outline: none;
+    font-family: inherit;
+    box-sizing: border-box;
+    width: 100%;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:focus {
+      border-color: #8b5cf6;
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+    }
+
+    &::placeholder {
+      color: #6b7280;
+    }
+  }
+
+  .custom-select-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+
+    .modal-select-input {
+      width: 100%;
+      background: #202235;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 11px 40px 11px 14px;
+      color: #ffffff;
+      font-size: 0.92rem;
+      outline: none;
+      font-family: inherit;
+      box-sizing: border-box;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+      &::-ms-expand {
+        display: none;
+      }
+
+      &:focus {
+        border-color: #8b5cf6;
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+      }
+
+      &.is-placeholder {
+        color: #9ca3af;
+      }
+
+      option {
+        background-color: #1a1c2d;
+        color: #ffffff;
+        padding: 8px 12px;
+      }
+
+      option[disabled] {
+        color: #6b7280;
+      }
+    }
+
+    .select-chevron-icon {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #a78bfa;
+      font-size: 1.1rem;
+      pointer-events: none;
+      transition: color 0.2s ease;
+    }
+
+    &:focus-within .select-chevron-icon {
+      color: #c4b5fd;
+    }
+  }
+
+  .date-input {
+    color-scheme: dark;
+  }
+}
+
+.modal-submit-btn {
+  margin-top: 10px;
+  margin-bottom: 2px;
+  background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%);
+  color: #ffffff;
+  border: none;
+  min-height: 48px;
+  height: 48px;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(139, 92, 246, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  &:hover {
+    box-shadow: 0 6px 20px rgba(139, 92, 246, 0.55);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+// -------------------------------------------------------------
+// 8. Responsive Adjustments for Mobile
+// -------------------------------------------------------------
+@media (max-width: 640px) {
+  .income-page-container {
+    padding: 12px 10px calc(48px + var(--app-safe-area-bottom, env(safe-area-inset-bottom, 0px))) 10px;
+    gap: 14px;
+  }
+
+  .page-intro-header {
+    .intro-titles {
+      .intro-title {
+        font-size: 1.75rem;
+      }
+      .intro-subtitle {
+        font-size: 0.85rem;
+      }
+    }
+  }
+
+  .period-filter-card {
+    padding: 12px 14px;
+    gap: 12px;
+
+    .filter-right-section {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+
+      .filter-select-group {
+        width: 100%;
+
+        .select-pill-wrapper {
+          width: 100%;
+          min-width: 0;
+        }
+      }
+    }
+  }
+
+  .total-earned-card {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px 18px;
+    gap: 14px;
+
+    .total-left-col {
+      .earned-amount-display {
+        font-size: 2.15rem;
+      }
+    }
+
+    .total-right-col {
+      width: 100%;
+      justify-content: space-between;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      padding-top: 12px;
+      gap: 16px;
+    }
+  }
+
+  .search-and-status-row {
+    gap: 10px;
+
+    .search-pill-box {
+      max-width: 100%;
+      width: 100%;
+    }
+  }
+
+  .transaction-card-row {
+    padding: 12px 14px;
+    gap: 10px;
+
+    .tx-main-left {
+      gap: 10px;
+
+      .tx-rupee-avatar {
+        width: 34px;
+        height: 34px;
+        font-size: 0.95rem;
+      }
+
+      .tx-details-column {
+        .tx-item-title {
+          font-size: 0.95rem;
+        }
+
+        .tx-item-subline {
+          font-size: 0.78rem;
+        }
+      }
+    }
+
+    .tx-main-right {
+      .tx-amount-value {
+        font-size: 1.05rem;
+      }
+    }
+  }
+
+  .add-income-modal {
+    --width: 94%;
+    --max-height: 92vh;
+
+    .modal-wrapper-card {
+      padding: 18px 16px;
+    }
+  }
+
+  .intro-actions {
+    width: 100%;
+    display: flex;
+    gap: 10px;
+
+    .add-income-btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+}

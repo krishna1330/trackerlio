@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
-import type { OnInit} from '@angular/core';
+import type { OnInit } from '@angular/core';
 import { Component, inject, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import type { ViewWillEnter } from '@ionic/angular';
 import {
   IonContent,
   IonIcon,
@@ -87,7 +88,7 @@ export interface CategorySummary {
     IonModal,
   ],
 })
-export class ExpensePage implements OnInit {
+export class ExpensePage implements OnInit, ViewWillEnter {
   readonly supabase = inject(SupabaseService);
   private readonly expenseQuery = inject(ExpenseQueryService);
   private readonly budgetQuery = inject(BudgetQueryService);
@@ -118,8 +119,9 @@ export class ExpensePage implements OnInit {
     return list;
   })();
 
-  // 12 months
+  // Months dropdown (0 = All Months for full year view)
   readonly months: MonthOption[] = [
+    { value: 0, label: 'All Months' },
     { value: 1, label: 'January' },
     { value: 2, label: 'February' },
     { value: 3, label: 'March' },
@@ -158,6 +160,8 @@ export class ExpensePage implements OnInit {
   readonly voiceSpokenText = signal<string>('');
   manualVoiceCommand = '';
   editingExpenseId: string | null = null;
+  private editingOriginalAmount = 0;
+  private editingOriginalAccountId = '';
   newExpenseName = '';
   newExpenseAmount: number | null = null;
   newExpenseDate = this.getTodayDateString();
@@ -310,9 +314,19 @@ export class ExpensePage implements OnInit {
     });
   }
 
+  private hasInitialized = false;
+
   ngOnInit(): void {
-    this.loadExpenses();
-    this.loadMeta();
+    this.hasInitialized = true;
+    void this.loadExpenses();
+    void this.loadMeta();
+  }
+
+  ionViewWillEnter(): void {
+    if (this.hasInitialized) {
+      void this.loadExpenses();
+      void this.loadMeta();
+    }
   }
 
   getTodayDateString(): string {
@@ -355,7 +369,9 @@ export class ExpensePage implements OnInit {
 
     const [expRes, bRes] = await Promise.all([
       this.expenseQuery.getExpensesByMonth(year, month),
-      this.budgetQuery.getBudgetsByMonth(year, month),
+      month > 0
+        ? this.budgetQuery.getBudgetsByMonth(year, month)
+        : Promise.resolve({ data: [] as Budget[], count: 0, error: null }),
     ]);
 
     if (expRes.error) {
@@ -493,6 +509,8 @@ export class ExpensePage implements OnInit {
   openAddExpenseModal(): void {
     this.isEditing.set(false);
     this.editingExpenseId = null;
+    this.editingOriginalAmount = 0;
+    this.editingOriginalAccountId = '';
     this.newExpenseName = '';
     this.newExpenseAmount = null;
     this.newExpenseDate = this.getTodayDateString();
@@ -511,6 +529,8 @@ export class ExpensePage implements OnInit {
     event.stopPropagation();
     this.isEditing.set(true);
     this.editingExpenseId = expense.id;
+    this.editingOriginalAmount = Number(expense.amount || 0);
+    this.editingOriginalAccountId = expense.account_id || '';
     this.newExpenseName = expense.expense_name || '';
     this.newExpenseAmount = expense.amount;
     this.newExpenseDate = expense.expense_date || this.getTodayDateString();
@@ -550,6 +570,41 @@ export class ExpensePage implements OnInit {
     this.isRepeatMenuOpen.set(false);
   }
 
+  getAccountInsufficientBalanceMessage(): string | null {
+    if (!this.newExpenseAccountId || !this.newExpenseAmount || this.newExpenseAmount <= 0) {
+      return null;
+    }
+
+    const account = this.accounts().find((a) => a.id === this.newExpenseAccountId);
+    if (!account || account.is_credit_card) {
+      return null;
+    }
+
+    const amount = Number(this.newExpenseAmount);
+    let requiredAmount = amount;
+
+    if (this.isEditing()) {
+      if (this.newExpenseAccountId === this.editingOriginalAccountId) {
+        requiredAmount = Math.max(0, amount - this.editingOriginalAmount);
+      }
+    } else if (this.selectedRepeatMonths() > 0) {
+      const baseDate = this.newExpenseDate || this.getTodayDateString();
+      const currentMonthKey = this.getTodayDateString().slice(0, 7);
+      requiredAmount = baseDate.slice(0, 7) <= currentMonthKey ? amount : 0;
+    }
+
+    const available = Number(account.available_balance || 0);
+    if (requiredAmount > 0 && available < requiredAmount) {
+      const formatted = available.toLocaleString('en-IN', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+      return `Amount is not present in ${account.account_name} (Available: ₹${formatted}). Please add income or please change your account.`;
+    }
+
+    return null;
+  }
+
   applyCustomRepeatMonths(): void {
     const raw = Number(this.customRepeatMonthsInput);
     if (!Number.isFinite(raw) || raw < 1) {
@@ -585,6 +640,12 @@ export class ExpensePage implements OnInit {
       return;
     }
 
+    const balanceError = this.getAccountInsufficientBalanceMessage();
+    if (balanceError) {
+      this.showToast(balanceError, 'danger');
+      return;
+    }
+
     this.isSubmitting.set(true);
 
     if (this.isEditing() && this.editingExpenseId) {
@@ -601,11 +662,11 @@ export class ExpensePage implements OnInit {
       this.isSubmitting.set(false);
 
       if (error) {
-        this.showToast(`Error: ${error}`, 'danger');
+        this.showToast(error, 'danger');
       } else {
-        this.showToast('Expense updated successfully!', 'success');
+        this.showToast('Expense updated and account balance synced!', 'success');
         this.closeAddExpenseModal();
-        await this.loadExpenses();
+        await Promise.all([this.loadExpenses(), this.loadMeta()]);
       }
     } else {
       const payload: CreateExpenseDTO = {
@@ -628,7 +689,7 @@ export class ExpensePage implements OnInit {
         this.isSubmitting.set(false);
 
         if (error) {
-          this.showToast(`Error: ${error}`, 'danger');
+          this.showToast(error, 'danger');
         } else if (addedCount === 0) {
           this.showToast(
             `All ${skippedCount} selected months already contain this recurring expense.`,
@@ -641,7 +702,7 @@ export class ExpensePage implements OnInit {
               : `Expense added for this month + next ${repeatMonths} ${repeatMonths === 1 ? 'month' : 'months'}!`;
           this.showToast(msg, 'success');
           this.closeAddExpenseModal();
-          await this.loadExpenses();
+          await Promise.all([this.loadExpenses(), this.loadMeta()]);
         }
         return;
       }
@@ -650,11 +711,11 @@ export class ExpensePage implements OnInit {
       this.isSubmitting.set(false);
 
       if (error) {
-        this.showToast(`Error: ${error}`, 'danger');
+        this.showToast(error, 'danger');
       } else {
-        this.showToast('Expense added successfully!', 'success');
+        this.showToast('Expense added and deducted from your account!', 'success');
         this.closeAddExpenseModal();
-        await this.loadExpenses();
+        await Promise.all([this.loadExpenses(), this.loadMeta()]);
       }
     }
   }
@@ -674,7 +735,7 @@ export class ExpensePage implements OnInit {
     const { success, error } = await this.expenseQuery.deleteExpense(expense.id, true);
     if (success) {
       this.showToast('Expense removed', 'success');
-      await this.loadExpenses();
+      await Promise.all([this.loadExpenses(), this.loadMeta()]);
     } else {
       this.showToast(`Error: ${error}`, 'danger');
     }

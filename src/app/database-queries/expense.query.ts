@@ -85,14 +85,18 @@ export class ExpenseQueryService {
   }
 
   /**
-   * Fetch expenses for a specific year and month, including related category and account details.
+   * Fetch expenses for a specific year and month (or entire year when month === 0),
+   * including related category and account details.
    */
   async getExpensesByMonth(
     year: number,
     month: number,
     options: ExpenseFilterOptions = { onlyActive: true }
   ): Promise<QueryListResult<Expense>> {
-    const { startDate, endDate } = this.getMonthDateBounds(year, month);
+    const startDate =
+      month === 0 ? `${year}-01-01` : this.getMonthDateBounds(year, month).startDate;
+    const endDate =
+      month === 0 ? `${year}-12-31` : this.getMonthDateBounds(year, month).endDate;
 
     try {
       // Primary query: attempts to join categories and accounts tables
@@ -197,10 +201,99 @@ export class ExpenseQueryService {
   }
 
   /**
-   * Create a new expense record
+   * Format today's local date as YYYY-MM-DD
+   */
+  private getTodayIsoDate(): string {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  }
+
+  /**
+   * Fetch account name, available_balance, and credit card flag
+   */
+  private async getAccountBalanceInfo(
+    accountId: string
+  ): Promise<{ name: string; balance: number; isCreditCard: boolean; error: string | null }> {
+    const { data, error } = await this.supabase.client
+      .from('accounts')
+      .select('id, account_name, available_balance, is_credit_card')
+      .eq('id', accountId)
+      .single();
+
+    if (error || !data) {
+      return {
+        name: 'selected account',
+        balance: 0,
+        isCreditCard: false,
+        error: error?.message || 'Selected account not found',
+      };
+    }
+
+    return {
+      name: String(data.account_name || 'selected account'),
+      balance: Number(data.available_balance || 0),
+      isCreditCard: Boolean(data.is_credit_card),
+      error: null,
+    };
+  }
+
+  private buildInsufficientBalanceMessage(accountName: string, availableBalance: number): string {
+    const formatted = availableBalance.toLocaleString('en-IN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+    return `Amount is not present in ${accountName} (Available: ₹${formatted}). Please add income or please change your account.`;
+  }
+
+  /**
+   * Adjust an account's available_balance by delta (negative = deduct, positive = refund)
+   */
+  private async adjustAccountBalance(accountId: string, delta: number): Promise<string | null> {
+    if (!accountId || !Number.isFinite(delta) || delta === 0) {
+      return null;
+    }
+
+    const info = await this.getAccountBalanceInfo(accountId);
+    if (info.error) {
+      return info.error;
+    }
+
+    const updatedBalance = Math.round((info.balance + delta) * 100) / 100;
+    const currentUser = this.supabase.currentUser();
+
+    const { error: updateError } = await this.supabase.client
+      .from('accounts')
+      .update({
+        available_balance: updatedBalance,
+        modified_by: currentUser?.id,
+      })
+      .eq('id', accountId);
+
+    if (updateError) {
+      return updateError.message;
+    }
+
+    return null;
+  }
+
+  /**
+   * Create a new expense record (blocks if selected account has insufficient balance and deducts amount)
    */
   async createExpense(expense: CreateExpenseDTO): Promise<QueryResult<Expense>> {
     try {
+      const amount = Number(expense.amount || 0);
+      const accountInfo = await this.getAccountBalanceInfo(expense.account_id);
+      if (accountInfo.error) {
+        return { data: null, error: accountInfo.error };
+      }
+
+      if (!accountInfo.isCreditCard && accountInfo.balance < amount) {
+        return {
+          data: null,
+          error: this.buildInsufficientBalanceMessage(accountInfo.name, accountInfo.balance),
+        };
+      }
+
       const currentUser = this.supabase.currentUser();
       const payload: Partial<Expense> = {
         ...expense,
@@ -219,6 +312,11 @@ export class ExpenseQueryService {
         return { data: null, error: error.message };
       }
 
+      const balanceError = await this.adjustAccountBalance(expense.account_id, -amount);
+      if (balanceError) {
+        return { data: data as Expense, error: balanceError };
+      }
+
       return { data: data as Expense, error: null };
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Failed to create expense';
@@ -229,15 +327,15 @@ export class ExpenseQueryService {
   /**
    * Create an expense for the base month plus the next `repeatMonths` months,
    * automatically skipping any target month that already contains an identical active expense.
+   * Validates & deducts current/past due occurrences from the account balance.
    */
   async createRecurringExpenses(
     baseExpense: CreateExpenseDTO,
     repeatMonths: number
   ): Promise<RecurringExpenseResult> {
     try {
-      const now = new Date();
-      const fallbackDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-      const baseDate = baseExpense.expense_date || fallbackDate;
+      const todayStr = this.getTodayIsoDate();
+      const baseDate = baseExpense.expense_date || todayStr;
 
       const normalizedMonths = Math.min(Math.max(Math.floor(repeatMonths), 1), 120);
       const targetDates = Array.from({ length: normalizedMonths + 1 }, (_, i) =>
@@ -287,6 +385,24 @@ export class ExpenseQueryService {
         return { addedCount: 0, skippedCount, error: null };
       }
 
+      const currentMonthKey = todayStr.slice(0, 7);
+      const dueDates = datesToInsert.filter((d) => d.slice(0, 7) <= currentMonthKey);
+      const dueTotal = targetAmount * dueDates.length;
+
+      if (dueTotal > 0) {
+        const accountInfo = await this.getAccountBalanceInfo(baseExpense.account_id);
+        if (accountInfo.error) {
+          return { addedCount: 0, skippedCount: 0, error: accountInfo.error };
+        }
+        if (!accountInfo.isCreditCard && accountInfo.balance < dueTotal) {
+          return {
+            addedCount: 0,
+            skippedCount: 0,
+            error: this.buildInsufficientBalanceMessage(accountInfo.name, accountInfo.balance),
+          };
+        }
+      }
+
       const currentUser = this.supabase.currentUser();
       const payloads: Partial<Expense>[] = datesToInsert.map((dateStr) => ({
         ...baseExpense,
@@ -302,6 +418,13 @@ export class ExpenseQueryService {
         return { addedCount: 0, skippedCount: 0, error: insertError.message };
       }
 
+      if (dueTotal > 0) {
+        const balanceError = await this.adjustAccountBalance(baseExpense.account_id, -dueTotal);
+        if (balanceError) {
+          return { addedCount: payloads.length, skippedCount, error: balanceError };
+        }
+      }
+
       return { addedCount: payloads.length, skippedCount, error: null };
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Failed to create recurring expenses';
@@ -310,10 +433,51 @@ export class ExpenseQueryService {
   }
 
   /**
-   * Update an existing expense by ID
+   * Update an existing expense by ID, validating and syncing account balance changes
    */
   async updateExpense(id: string, updates: UpdateExpenseDTO): Promise<QueryResult<Expense>> {
     try {
+      const { data: existingRow } = await this.supabase.client
+        .from('expenses')
+        .select('id, account_id, amount, is_active')
+        .eq('id', id)
+        .single();
+
+      const oldAccountId = existingRow ? String(existingRow.account_id) : '';
+      const oldAmount = existingRow ? Number(existingRow.amount || 0) : 0;
+      const wasActive = existingRow ? existingRow.is_active !== false : false;
+      const newAccountId = updates.account_id ?? oldAccountId;
+      const newAmount = updates.amount !== undefined ? Number(updates.amount) : oldAmount;
+
+      if (wasActive && newAccountId) {
+        if (oldAccountId === newAccountId) {
+          const extraNeeded = newAmount - oldAmount;
+          if (extraNeeded > 0) {
+            const accountInfo = await this.getAccountBalanceInfo(newAccountId);
+            if (accountInfo.error) {
+              return { data: null, error: accountInfo.error };
+            }
+            if (!accountInfo.isCreditCard && accountInfo.balance < extraNeeded) {
+              return {
+                data: null,
+                error: this.buildInsufficientBalanceMessage(accountInfo.name, accountInfo.balance),
+              };
+            }
+          }
+        } else {
+          const newAccountInfo = await this.getAccountBalanceInfo(newAccountId);
+          if (newAccountInfo.error) {
+            return { data: null, error: newAccountInfo.error };
+          }
+          if (!newAccountInfo.isCreditCard && newAccountInfo.balance < newAmount) {
+            return {
+              data: null,
+              error: this.buildInsufficientBalanceMessage(newAccountInfo.name, newAccountInfo.balance),
+            };
+          }
+        }
+      }
+
       const currentUser = this.supabase.currentUser();
       const payload: Partial<Expense> = {
         ...updates,
@@ -331,6 +495,20 @@ export class ExpenseQueryService {
         return { data: null, error: error.message };
       }
 
+      if (wasActive && newAccountId) {
+        if (oldAccountId === newAccountId) {
+          const delta = newAmount - oldAmount;
+          if (delta !== 0) {
+            await this.adjustAccountBalance(newAccountId, -delta);
+          }
+        } else {
+          if (oldAccountId) {
+            await this.adjustAccountBalance(oldAccountId, oldAmount);
+          }
+          await this.adjustAccountBalance(newAccountId, -newAmount);
+        }
+      }
+
       return { data: data as Expense, error: null };
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Failed to update expense';
@@ -339,10 +517,16 @@ export class ExpenseQueryService {
   }
 
   /**
-   * Delete an expense (supports soft-delete by default or permanent removal)
+   * Delete an expense (supports soft-delete by default or permanent removal) and refund account balance if due
    */
   async deleteExpense(id: string, softDelete: boolean = true): Promise<{ success: boolean; error: string | null }> {
     try {
+      const { data: existingRow } = await this.supabase.client
+        .from('expenses')
+        .select('id, account_id, amount, expense_date, is_active')
+        .eq('id', id)
+        .single();
+
       if (softDelete) {
         const { error } = await this.supabase.client
           .from('expenses')
@@ -361,6 +545,16 @@ export class ExpenseQueryService {
         if (error) {
           return { success: false, error: error.message };
         }
+      }
+
+      const currentMonthKey = this.getTodayIsoDate().slice(0, 7);
+      if (
+        existingRow &&
+        existingRow.is_active !== false &&
+        existingRow.account_id &&
+        String(existingRow.expense_date || '').slice(0, 7) <= currentMonthKey
+      ) {
+        await this.adjustAccountBalance(String(existingRow.account_id), Number(existingRow.amount || 0));
       }
 
       return { success: true, error: null };
@@ -401,6 +595,54 @@ export class ExpenseQueryService {
       return { data: list, count: list.length, error: null };
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Failed to fetch expenses by category';
+      return { data: [], count: 0, error: message };
+    }
+  }
+
+  /**
+   * Fetch all expenses paid via a specific account for a given year and month (month = 0 for all months in that year)
+   */
+  async getExpensesByAccount(
+    accountId: string,
+    year: number,
+    month: number
+  ): Promise<QueryListResult<Expense>> {
+    const startDate =
+      month === 0 ? `${year}-01-01` : this.getMonthDateBounds(year, month).startDate;
+    const endDate =
+      month === 0 ? `${year}-12-31` : this.getMonthDateBounds(year, month).endDate;
+
+    try {
+      const { data, error } = await this.supabase.client
+        .from('expenses')
+        .select('*, categories(category_name), accounts(account_name)')
+        .eq('account_id', accountId)
+        .gte('expense_date', startDate)
+        .lte('expense_date', endDate)
+        .or('is_active.is.null,is_active.eq.true')
+        .order('expense_date', { ascending: false });
+
+      if (error) {
+        const { data: fallbackData, error: fallbackError } = await this.supabase.client
+          .from('expenses')
+          .select('*')
+          .eq('account_id', accountId)
+          .gte('expense_date', startDate)
+          .lte('expense_date', endDate)
+          .or('is_active.is.null,is_active.eq.true')
+          .order('expense_date', { ascending: false });
+
+        if (fallbackError) {
+          return { data: [], count: 0, error: fallbackError.message };
+        }
+        const fallbackList = (fallbackData as Expense[]) || [];
+        return { data: fallbackList, count: fallbackList.length, error: null };
+      }
+
+      const list = (data as Expense[]) || [];
+      return { data: list, count: list.length, error: null };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to fetch expenses by account';
       return { data: [], count: 0, error: message };
     }
   }
