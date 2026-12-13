@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import type { Session, User } from '@supabase/supabase-js';
 
 import type { Profile } from '../models/database.types';
 import { SupabaseService } from '../services/supabase.service';
@@ -9,6 +10,21 @@ export interface CreateUserDTO {
   first_name: string;
   last_name?: string;
   is_active?: boolean;
+}
+
+export interface RegisterSelfDTO {
+  email: string;
+  password: string;
+  first_name: string;
+  last_name?: string;
+}
+
+export interface RegisterSelfResult {
+  user: User | null;
+  session: Session | null;
+  profile: Profile | null;
+  needsEmailConfirmation: boolean;
+  error: string | null;
 }
 
 export interface UpdateProfileDTO {
@@ -207,6 +223,139 @@ export class UserQueryService {
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to create user account';
       return { data: null, error: msg };
+    }
+  }
+
+  /**
+   * Self-service registration for new end users.
+   * Always assigns standard 'user' role (never 'admin').
+   * Ensures a corresponding active public.profiles record exists when a session is issued.
+   */
+  async registerSelf(payload: RegisterSelfDTO): Promise<RegisterSelfResult> {
+    try {
+      const email = payload.email.trim().toLowerCase();
+      const firstName = payload.first_name.trim();
+      const lastName = (payload.last_name || '').trim();
+
+      const { data: authData, error: authError } = await this.supabase.signUp({
+        email,
+        password: payload.password,
+        options: {
+          data: {
+            first_name: firstName,
+            last_name: lastName,
+            role: 'user',
+          },
+        },
+      });
+
+      if (authError) {
+        const lower = authError.message?.toLowerCase() || '';
+        if (lower.includes('rate limit') || (authError as { code?: string }).code === 'over_email_send_rate_limit') {
+          return {
+            user: null,
+            session: null,
+            profile: null,
+            needsEmailConfirmation: false,
+            error:
+              'Too many sign-up emails were sent recently. Please try again shortly or disable email confirmation in Supabase Auth settings.',
+          };
+        }
+        if (lower.includes('already registered') || lower.includes('already exists')) {
+          return {
+            user: null,
+            session: null,
+            profile: null,
+            needsEmailConfirmation: false,
+            error: 'An account with this email already exists. Please sign in instead.',
+          };
+        }
+        return {
+          user: null,
+          session: null,
+          profile: null,
+          needsEmailConfirmation: false,
+          error: authError.message,
+        };
+      }
+
+      const authUser = authData?.user ?? null;
+      // Supabase returns an empty identities array when an account already exists and email confirmation is enabled
+      if (authUser && Array.isArray(authUser.identities) && authUser.identities.length === 0) {
+        return {
+          user: null,
+          session: null,
+          profile: null,
+          needsEmailConfirmation: false,
+          error: 'An account with this email already exists. Please sign in instead.',
+        };
+      }
+
+      if (!authUser?.id) {
+        return {
+          user: null,
+          session: null,
+          profile: null,
+          needsEmailConfirmation: false,
+          error: 'Account creation did not return a user record. Please try again.',
+        };
+      }
+
+      this.cacheUserEmail(authUser.id, email);
+
+      const session = authData?.session ?? null;
+      if (!session) {
+        return {
+          user: authUser,
+          session: null,
+          profile: null,
+          needsEmailConfirmation: true,
+          error: null,
+        };
+      }
+
+      const nowIso = new Date().toISOString();
+      const profilePayload: Partial<Profile> = {
+        id: authUser.id,
+        first_name: firstName,
+        last_name: lastName,
+        role: 'user',
+        is_active: true,
+        created_at: nowIso,
+        modified_at: nowIso,
+        created_by: authUser.id,
+        modified_by: authUser.id,
+      };
+
+      const { data: upsertData, error: profileError } = await this.supabase.client
+        .from('profiles')
+        .upsert(profilePayload)
+        .select('*')
+        .maybeSingle();
+
+      if (profileError) {
+        console.warn('Self sign-up profile upsert warning:', profileError);
+      }
+
+      const loadedProfile = await this.supabase.loadUserProfile(authUser.id);
+      const resolvedProfile = loadedProfile || (upsertData as Profile | null);
+
+      return {
+        user: authUser,
+        session,
+        profile: resolvedProfile,
+        needsEmailConfirmation: false,
+        error: null,
+      };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to create account';
+      return {
+        user: null,
+        session: null,
+        profile: null,
+        needsEmailConfirmation: false,
+        error: msg,
+      };
     }
   }
 

@@ -1,15 +1,13 @@
 <ion-app [class.has-mobile-dock]="!!currentUser()">
   <ion-split-pane contentId="main-content" [disabled]="!currentUser()" when="lg">
-    <!-- Left Navigation Bar (Visible ONLY to Logged-in Users) -->
+    <!-- Left Navigation Bar (Visible ONLY to Logged-in Users on >= 992px) -->
     @if (currentUser()) {
       <ion-menu contentId="main-content" menuId="main-menu" class="app-side-menu" [swipeGesture]="false">
         <!-- Menu Header -->
         <ion-header class="ion-no-border">
           <ion-toolbar class="menu-brand-toolbar">
             <div class="menu-brand-header">
-              <div class="menu-logo-badge">
-                <ion-icon name="wallet"></ion-icon>
-              </div>
+              <img src="assets/icon/brand-logo.png" alt="Trackerlio logo" class="menu-brand-logo-img" />
               <div class="menu-brand-titles">
                 <span class="brand-name">Trackerlio</span>
                 <span class="brand-tagline">Expense & Budget</span>

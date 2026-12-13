@@ -31,17 +31,13 @@ ion-split-pane {
   align-items: center;
   gap: 12px;
 
-  .menu-logo-badge {
+  .menu-brand-logo-img {
     width: 38px;
     height: 38px;
     border-radius: 10px;
-    background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%);
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.3rem;
-    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+    object-fit: cover;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
   }
 
   .menu-brand-titles {

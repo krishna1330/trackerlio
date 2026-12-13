@@ -6,7 +6,6 @@ import {
   IonToolbar,
   IonButtons,
   IonBackButton,
-  IonMenuButton,
   IonIcon,
   IonPopover,
   IonList,
@@ -15,7 +14,6 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
-  wallet,
   walletOutline,
   personCircleOutline,
   chevronDownOutline,
@@ -46,7 +44,6 @@ import { ThemeService } from '../../services/theme.service';
     IonToolbar,
     IonButtons,
     IonBackButton,
-    IonMenuButton,
     IonIcon,
     IonPopover,
     IonList,
@@ -117,7 +114,6 @@ export class HeaderComponent {
 
   constructor() {
     addIcons({
-      wallet,
       walletOutline,
       personCircleOutline,
       chevronDownOutline,

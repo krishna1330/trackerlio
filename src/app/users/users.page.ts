@@ -178,7 +178,12 @@ export class UsersPage implements OnInit {
     const first = profile.first_name?.trim() ?? '';
     const last = profile.last_name?.trim() ?? '';
     const full = `${first} ${last}`.trim();
-    return full.length > 0 ? full : (profile.email?.split('@')[0] ?? 'User');
+    if (full.length > 0) return full;
+    const rawEmail = profile.email?.trim() ?? '';
+    if (rawEmail && rawEmail !== 'No email synced' && rawEmail.includes('@')) {
+      return rawEmail.split('@')[0];
+    }
+    return 'User';
   }
 
   isAdminUser(profile: Profile): boolean {

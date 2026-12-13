@@ -1,17 +1,14 @@
 @if (currentUser()) {
   <ion-header [translucent]="true" class="custom-app-header">
     <ion-toolbar class="header-toolbar">
-      <!-- Top Left: Menu / Back + Trackerlio Title -->
+      <!-- Top Left: Conditional Mobile Brand & Current Page Title -->
       <ion-buttons slot="start" class="brand-buttons">
         @if (showBackButton) {
           <ion-back-button [defaultHref]="defaultBackHref" class="back-btn"></ion-back-button>
         }
-        <ion-menu-button autoHide="false" class="menu-toggle-btn"></ion-menu-button>
 
         <div class="brand-container" routerLink="/home">
-          <div class="brand-logo-icon">
-            <ion-icon name="wallet"></ion-icon>
-          </div>
+          <img src="assets/icon/brand-logo.png" alt="Trackerlio logo" class="brand-logo-img" />
           <span class="brand-title">Trackerlio</span>
         </div>
 

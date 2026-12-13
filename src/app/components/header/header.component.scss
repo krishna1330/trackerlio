@@ -23,20 +23,6 @@
   gap: 6px;
 }
 
-.menu-toggle-btn {
-  --color: var(--app-text, #ffffff);
-  color: var(--app-text, #ffffff);
-  margin-right: 2px;
-  width: 44px;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  --padding-start: 4px;
-  --padding-end: 4px;
-}
-
 .brand-container {
   display: flex;
   align-items: center;
@@ -50,17 +36,12 @@
     background-color: var(--app-hover-bg, rgba(255, 255, 255, 0.05));
   }
 
-  .brand-logo-icon {
+  .brand-logo-img {
     width: 34px;
     height: 34px;
     border-radius: 9px;
-    background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%);
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.2rem;
-    box-shadow: 0 3px 10px rgba(139, 92, 246, 0.4);
+    object-fit: cover;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22);
     flex-shrink: 0;
   }
 
@@ -83,6 +64,21 @@
   font-weight: 500;
   color: var(--app-text-muted, #9ca3af);
   white-space: nowrap;
+}
+
+// Desktop: Sidebar always visible on the left, so show crisp page title in header without duplicating Trackerlio
+@media (min-width: 992px) {
+  .brand-container,
+  .page-title-separator {
+    display: none;
+  }
+
+  .page-sub-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--app-text, #ffffff);
+    padding-left: 8px;
+  }
 }
 
 // User Profile Button & Popover Trigger
@@ -140,13 +136,7 @@
   }
 }
 
-// Mobile responsive header adaptations (bottom dock replaces left drawer below 992px)
-@media (max-width: 991px) {
-  .menu-toggle-btn {
-    display: none;
-  }
-}
-
+// Mobile responsive header adaptations
 @media (max-width: 576px) {
   .page-title-separator,
   .page-sub-title {
@@ -161,10 +151,10 @@
       font-size: 1.1rem;
     }
 
-    .brand-logo-icon {
+    .brand-logo-img {
       width: 30px;
       height: 30px;
-      font-size: 1.05rem;
+      border-radius: 8px;
     }
   }
 

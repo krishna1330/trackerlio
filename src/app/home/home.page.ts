@@ -41,6 +41,7 @@ import {
   repeatOutline,
   checkmarkOutline,
   cashOutline,
+  personOutline,
 } from 'ionicons/icons';
 
 import { HeaderComponent } from '../components/header/header.component';
@@ -50,6 +51,7 @@ import { CategoryQueryService } from '../database-queries/category.query';
 import type { CreateExpenseDTO } from '../database-queries/expense.query';
 import { ExpenseQueryService, REPEAT_MONTH_OPTIONS } from '../database-queries/expense.query';
 import { IncomeQueryService } from '../database-queries/income.query';
+import { UserQueryService } from '../database-queries/user.query';
 import type { Expense, Category, Account, Budget, Income } from '../models/database.types';
 import { SupabaseService } from '../services/supabase.service';
 import { VoiceExpenseAiService } from '../services/voice-expense-ai.service';
@@ -122,14 +124,26 @@ export class HomePage implements OnInit, ViewWillEnter {
   private readonly budgetQuery = inject(BudgetQueryService);
   private readonly categoryQuery = inject(CategoryQueryService);
   private readonly accountQuery = inject(AccountQueryService);
+  private readonly userQuery = inject(UserQueryService);
   private readonly toastCtrl = inject(ToastController);
 
   // Authentication State (for logged out visitors)
+  readonly authMode = signal<'signin' | 'signup'>('signin');
+  firstName = '';
+  lastName = '';
   email = '';
   password = '';
+  confirmPassword = '';
   showPassword = false;
+  showConfirmPassword = false;
   loadingAuth = signal(false);
   authMessage = signal<{ type: 'success' | 'error'; text: string } | null>(null);
+  readonly authFieldErrors = signal<{
+    firstName?: string;
+    email?: string;
+    password?: string;
+    confirmPassword?: string;
+  }>({});
 
   // Period Selector State (month = 0 represents All Months for the selected year)
   private readonly today = new Date();
@@ -382,6 +396,7 @@ export class HomePage implements OnInit, ViewWillEnter {
       repeatOutline,
       checkmarkOutline,
       cashOutline,
+      personOutline,
     });
 
     // Automatically load or refresh dashboard data when user logs in and is active
@@ -936,17 +951,169 @@ export class HomePage implements OnInit, ViewWillEnter {
   // -----------------------------------------------------------------
   // Auth Form (Logged Out State)
   // -----------------------------------------------------------------
+  setAuthMode(mode: 'signin' | 'signup'): void {
+    if (this.authMode() === mode) return;
+    this.authMode.set(mode);
+    this.authMessage.set(null);
+    this.authFieldErrors.set({});
+    this.password = '';
+    this.confirmPassword = '';
+    this.showPassword = false;
+    this.showConfirmPassword = false;
+  }
+
+  clearAuthFieldError(field: 'firstName' | 'email' | 'password' | 'confirmPassword'): void {
+    const current = this.authFieldErrors();
+    if (current[field]) {
+      const updated = { ...current };
+      delete updated[field];
+      this.authFieldErrors.set(updated);
+    }
+    if ((field === 'password' || field === 'confirmPassword') && this.authMode() === 'signup') {
+      if (this.confirmPassword && this.password && this.password !== this.confirmPassword) {
+        this.authFieldErrors.set({
+          ...this.authFieldErrors(),
+          confirmPassword: 'Passwords do not match.',
+        });
+      } else if (this.authFieldErrors().confirmPassword === 'Passwords do not match.' && this.password === this.confirmPassword) {
+        const updated = { ...this.authFieldErrors() };
+        delete updated.confirmPassword;
+        this.authFieldErrors.set(updated);
+      }
+    }
+  }
+
   toggleShowPassword(): void {
     this.showPassword = !this.showPassword;
   }
 
-  async onSignIn(): Promise<void> {
-    const trimmedEmail = this.email.trim();
-    if (!trimmedEmail || !this.password) {
-      this.authMessage.set({ type: 'error', text: 'Please enter both your email address and password.' });
+  toggleShowConfirmPassword(): void {
+    this.showConfirmPassword = !this.showConfirmPassword;
+  }
+
+  async onSignUp(): Promise<void> {
+    const trimmedFirst = this.firstName.trim();
+    const trimmedLast = this.lastName.trim();
+    const trimmedEmail = this.email.trim().toLowerCase();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    const errors: {
+      firstName?: string;
+      email?: string;
+      password?: string;
+      confirmPassword?: string;
+    } = {};
+
+    if (!trimmedFirst) {
+      errors.firstName = 'Please enter your first name.';
+    }
+
+    if (!trimmedEmail) {
+      errors.email = 'Please enter your email address.';
+    } else if (!emailRegex.test(trimmedEmail)) {
+      errors.email = 'Please enter a valid email address.';
+    }
+
+    if (!this.password) {
+      errors.password = 'Please create a password.';
+    } else if (this.password.length < 6) {
+      errors.password = 'Password must be at least 6 characters long.';
+    }
+
+    if (!this.confirmPassword) {
+      errors.confirmPassword = 'Please confirm your password.';
+    } else if (this.password !== this.confirmPassword) {
+      errors.confirmPassword = 'Passwords do not match.';
+    }
+
+    if (Object.keys(errors).length > 0) {
+      this.authFieldErrors.set(errors);
+      const firstError =
+        errors.firstName || errors.email || errors.password || errors.confirmPassword || 'Please check the form fields.';
+      this.authMessage.set({ type: 'error', text: firstError });
+      await this.showToast(firstError, 'warning');
       return;
     }
 
+    this.authFieldErrors.set({});
+    this.loadingAuth.set(true);
+    this.authMessage.set(null);
+
+    const res = await this.userQuery.registerSelf({
+      first_name: trimmedFirst,
+      last_name: trimmedLast,
+      email: trimmedEmail,
+      password: this.password,
+    });
+
+    this.loadingAuth.set(false);
+
+    if (res.error) {
+      this.authMessage.set({ type: 'error', text: res.error });
+      await this.showToast(res.error, 'danger');
+      return;
+    }
+
+    this.password = '';
+    this.confirmPassword = '';
+
+    if (res.needsEmailConfirmation) {
+      this.authMode.set('signin');
+      this.email = trimmedEmail;
+      this.authMessage.set({
+        type: 'success',
+        text: 'Account created! Please check your email to confirm your address, then sign in below.',
+      });
+      await this.showToast('Account created! Check your email to confirm.', 'success');
+      return;
+    }
+
+    if (res.session && res.user) {
+      this.firstName = '';
+      this.lastName = '';
+      this.authMessage.set(null);
+      this.supabase.currentSession.set(res.session);
+      this.supabase.currentUser.set(res.user);
+      await this.showToast(`Welcome to Trackerlio, ${trimmedFirst}! Your account has been created.`, 'success');
+      await this.router.navigate(['/home']);
+      await this.loadDashboardData();
+      return;
+    }
+
+    // Fallback: switch to Sign In so the user can log in immediately
+    this.authMode.set('signin');
+    this.email = trimmedEmail;
+    this.authMessage.set({
+      type: 'success',
+      text: 'Account created successfully! Please sign in with your credentials.',
+    });
+    await this.showToast('Account created successfully!', 'success');
+  }
+
+  async onSignIn(): Promise<void> {
+    const trimmedEmail = this.email.trim();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const errors: { email?: string; password?: string } = {};
+
+    if (!trimmedEmail) {
+      errors.email = 'Please enter your email address.';
+    } else if (!emailRegex.test(trimmedEmail)) {
+      errors.email = 'Please enter a valid email address.';
+    }
+
+    if (!this.password) {
+      errors.password = 'Please enter your password.';
+    }
+
+    if (Object.keys(errors).length > 0) {
+      this.authFieldErrors.set(errors);
+      const firstError = errors.email || errors.password || 'Please enter both your email address and password.';
+      this.authMessage.set({ type: 'error', text: firstError });
+      await this.showToast(firstError, 'warning');
+      return;
+    }
+
+    this.authFieldErrors.set({});
     this.loadingAuth.set(true);
     this.authMessage.set(null);
 
@@ -961,7 +1128,8 @@ export class HomePage implements OnInit, ViewWillEnter {
       if (error.message.toLowerCase().includes('invalid login credentials')) {
         friendlyError = 'Invalid email or password. Please verify your credentials and try again.';
       } else if (error.message.toLowerCase().includes('email not confirmed')) {
-        friendlyError = 'Your email address has not been confirmed yet. Please contact the administrator.';
+        friendlyError =
+          'Your email is not confirmed yet. Check your inbox for the verification link, or confirm the user / disable "Confirm email" in Supabase Authentication settings.';
       }
       this.authMessage.set({ type: 'error', text: friendlyError });
       return;

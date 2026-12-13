@@ -22,7 +22,7 @@
 
 .auth-card-wrapper {
   width: 100%;
-  max-width: 440px;
+  max-width: 460px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -36,17 +36,12 @@
   text-align: center;
   gap: 6px;
 
-  .auth-logo-badge {
-    width: 58px;
-    height: 58px;
-    border-radius: 18px;
-    background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #ffffff;
-    font-size: 1.8rem;
-    box-shadow: 0 8px 24px rgba(139, 92, 246, 0.45);
+  .auth-brand-logo-img {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    object-fit: cover;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.28);
     margin-bottom: 6px;
   }
 
@@ -72,9 +67,15 @@
   background: var(--app-surface, #151624);
   border: 1px solid var(--app-border, rgba(255, 255, 255, 0.08));
   border-radius: 24px;
-  padding: 32px 28px;
+  padding: 32px 28px 26px;
   box-shadow: var(--app-shadow-modal, 0 20px 48px rgba(0, 0, 0, 0.55));
   box-sizing: border-box;
+}
+
+.auth-name-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
 }
 
 .auth-form-header {
@@ -149,6 +150,11 @@
       &.has-trailing-btn {
         padding-right: 44px;
       }
+
+      &.has-error {
+        border-color: var(--app-danger-text, #ef4444);
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14);
+      }
     }
 
     .trailing-toggle-btn {
@@ -168,6 +174,13 @@
         color: var(--app-text, #ffffff);
       }
     }
+  }
+
+  .field-error-text {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--app-danger-text, #f87171);
+    padding-left: 2px;
   }
 }
 
@@ -189,7 +202,7 @@
   &.error {
     background: rgba(239, 68, 68, 0.14);
     border: 1px solid rgba(239, 68, 68, 0.4);
-    color: #fca5a5;
+    color: var(--app-danger-text, #fca5a5);
 
     ion-icon {
       color: var(--app-danger-text, #f87171);
@@ -199,7 +212,7 @@
   &.success {
     background: rgba(16, 185, 129, 0.14);
     border: 1px solid rgba(16, 185, 129, 0.4);
-    color: #6ee7b7;
+    color: var(--app-income-text, #6ee7b7);
 
     ion-icon {
       color: var(--app-income-text, #34d399);
@@ -262,6 +275,32 @@
     font-size: 0.78rem;
     color: var(--app-text-subtle, #6b7280);
     margin: 0;
+  }
+
+  .auth-switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 0.84rem;
+    color: var(--app-text-muted, #9ca3af);
+
+    .auth-switch-link {
+      background: transparent;
+      border: none;
+      padding: 2px 4px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--app-accent-text, #a78bfa);
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+
+      &:hover {
+        text-decoration: underline;
+        opacity: 0.9;
+      }
+    }
   }
 }
 
@@ -2240,6 +2279,15 @@
 
   .mobile-panel-hidden {
     display: none !important;
+  }
+
+  .auth-card {
+    padding: 22px 18px 20px;
+  }
+
+  .auth-name-row {
+    grid-template-columns: 1fr;
+    gap: 14px;
   }
 
   .dashboard-container {
