@@ -36,12 +36,14 @@ import {
   mic,
   sparklesOutline,
   arrowForwardOutline,
+  repeatOutline,
+  checkmarkOutline,
 } from 'ionicons/icons';
 
 import { HeaderComponent } from '../../components/header/header.component';
 import { BudgetQueryService } from '../../database-queries/budget.query';
 import type { CreateExpenseDTO, UpdateExpenseDTO } from '../../database-queries/expense.query';
-import { ExpenseQueryService } from '../../database-queries/expense.query';
+import { ExpenseQueryService, REPEAT_MONTH_OPTIONS } from '../../database-queries/expense.query';
 import type { Expense, Category, Account, Budget } from '../../models/database.types';
 import { ConfirmDialogService } from '../../services/confirm-dialog.service';
 import { SupabaseService } from '../../services/supabase.service';
@@ -143,6 +145,10 @@ export class ExpensePage implements OnInit {
   readonly isAddModalOpen = signal<boolean>(false);
   readonly isEditing = signal<boolean>(false);
   readonly isSubmitting = signal<boolean>(false);
+  readonly repeatMonthOptions = REPEAT_MONTH_OPTIONS;
+  readonly selectedRepeatMonths = signal<number>(0);
+  readonly isRepeatMenuOpen = signal<boolean>(false);
+  customRepeatMonthsInput: number | null = null;
 
   // Voice AI Expense State
   readonly voiceService = inject(VoiceRecognitionService);
@@ -299,6 +305,8 @@ export class ExpensePage implements OnInit {
       mic,
       sparklesOutline,
       arrowForwardOutline,
+      repeatOutline,
+      checkmarkOutline,
     });
   }
 
@@ -469,6 +477,9 @@ export class ExpensePage implements OnInit {
       this.newExpenseCategoryId = parsed.category_id || '';
       this.newExpenseAccountId = parsed.account_id || '';
       this.newExpenseComments = parsed.comments || result.text;
+      this.selectedRepeatMonths.set(0);
+      this.customRepeatMonthsInput = null;
+      this.isRepeatMenuOpen.set(false);
 
       this.isAddModalOpen.set(true);
       this.showToast('AI filled your expense details! Review & Save.', 'success');
@@ -488,6 +499,9 @@ export class ExpensePage implements OnInit {
     this.newExpenseCategoryId = '';
     this.newExpenseAccountId = '';
     this.newExpenseComments = '';
+    this.selectedRepeatMonths.set(0);
+    this.customRepeatMonthsInput = null;
+    this.isRepeatMenuOpen.set(false);
 
     this.isAddModalOpen.set(true);
   }
@@ -503,12 +517,51 @@ export class ExpensePage implements OnInit {
     this.newExpenseCategoryId = expense.category_id || '';
     this.newExpenseAccountId = expense.account_id || '';
     this.newExpenseComments = expense.comments || '';
+    this.selectedRepeatMonths.set(0);
+    this.customRepeatMonthsInput = null;
+    this.isRepeatMenuOpen.set(false);
 
     this.isAddModalOpen.set(true);
   }
 
   closeAddExpenseModal(): void {
+    this.isRepeatMenuOpen.set(false);
     this.isAddModalOpen.set(false);
+  }
+
+  toggleRepeatMenu(event: Event): void {
+    event.stopPropagation();
+    const nextOpen = !this.isRepeatMenuOpen();
+    if (nextOpen) {
+      this.customRepeatMonthsInput = this.selectedRepeatMonths() > 0 ? this.selectedRepeatMonths() : null;
+    }
+    this.isRepeatMenuOpen.set(nextOpen);
+  }
+
+  closeRepeatMenu(): void {
+    if (this.isRepeatMenuOpen()) {
+      this.isRepeatMenuOpen.set(false);
+    }
+  }
+
+  selectRepeatMonths(months: number): void {
+    this.selectedRepeatMonths.set(months);
+    this.customRepeatMonthsInput = months > 0 ? months : null;
+    this.isRepeatMenuOpen.set(false);
+  }
+
+  applyCustomRepeatMonths(): void {
+    const raw = Number(this.customRepeatMonthsInput);
+    if (!Number.isFinite(raw) || raw < 1) {
+      this.showToast('Please enter at least 1 month', 'warning');
+      return;
+    }
+    const months = Math.floor(raw);
+    if (months > 120) {
+      this.showToast('Please enter 120 months or fewer', 'warning');
+      return;
+    }
+    this.selectRepeatMonths(months);
   }
 
   async onSaveExpense(): Promise<void> {
@@ -564,6 +617,34 @@ export class ExpensePage implements OnInit {
         comments: this.newExpenseComments.trim() || null,
         is_active: true,
       };
+
+      const repeatMonths = this.selectedRepeatMonths();
+
+      if (repeatMonths > 0) {
+        const { addedCount, skippedCount, error } = await this.expenseQuery.createRecurringExpenses(
+          payload,
+          repeatMonths
+        );
+        this.isSubmitting.set(false);
+
+        if (error) {
+          this.showToast(`Error: ${error}`, 'danger');
+        } else if (addedCount === 0) {
+          this.showToast(
+            `All ${skippedCount} selected months already contain this recurring expense.`,
+            'warning'
+          );
+        } else {
+          const msg =
+            skippedCount > 0
+              ? `Added for ${addedCount} new ${addedCount === 1 ? 'month' : 'months'} (skipped ${skippedCount} existing).`
+              : `Expense added for this month + next ${repeatMonths} ${repeatMonths === 1 ? 'month' : 'months'}!`;
+          this.showToast(msg, 'success');
+          this.closeAddExpenseModal();
+          await this.loadExpenses();
+        }
+        return;
+      }
 
       const { error } = await this.expenseQuery.createExpense(payload);
       this.isSubmitting.set(false);

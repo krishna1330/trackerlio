@@ -46,6 +46,27 @@ export interface MonthlyExpenseSummary {
   average: number;
 }
 
+export interface RepeatMonthOption {
+  value: number;
+  label: string;
+}
+
+export interface RecurringExpenseResult {
+  addedCount: number;
+  skippedCount: number;
+  error: string | null;
+}
+
+export const REPEAT_MONTH_OPTIONS: RepeatMonthOption[] = [
+  { value: 0, label: 'No Repeat (One-time)' },
+  { value: 1, label: 'Next 1 Month' },
+  { value: 2, label: 'Next 2 Months' },
+  { value: 3, label: 'Next 3 Months' },
+  { value: 6, label: 'Next 6 Months' },
+  { value: 9, label: 'Next 9 Months' },
+  { value: 12, label: 'Next 12 Months' },
+];
+
 @Injectable({
   providedIn: 'root',
 })
@@ -158,6 +179,24 @@ export class ExpenseQueryService {
   }
 
   /**
+   * Add N months to a YYYY-MM-DD string, clamping the day to the target month's last valid day.
+   */
+  private addMonthsClamped(baseDateStr: string, monthsToAdd: number): string {
+    const [yStr, mStr, dStr] = baseDateStr.split('-');
+    const baseYear = Number(yStr);
+    const baseMonthIndex = Number(mStr) - 1;
+    const baseDay = Number(dStr);
+
+    const totalMonths = baseYear * 12 + baseMonthIndex + monthsToAdd;
+    const targetYear = Math.floor(totalMonths / 12);
+    const targetMonthIndex = totalMonths % 12;
+    const maxDayInMonth = new Date(targetYear, targetMonthIndex + 1, 0).getDate();
+    const targetDay = Math.min(baseDay, maxDayInMonth);
+
+    return `${targetYear}-${String(targetMonthIndex + 1).padStart(2, '0')}-${String(targetDay).padStart(2, '0')}`;
+  }
+
+  /**
    * Create a new expense record
    */
   async createExpense(expense: CreateExpenseDTO): Promise<QueryResult<Expense>> {
@@ -184,6 +223,89 @@ export class ExpenseQueryService {
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Failed to create expense';
       return { data: null, error: message };
+    }
+  }
+
+  /**
+   * Create an expense for the base month plus the next `repeatMonths` months,
+   * automatically skipping any target month that already contains an identical active expense.
+   */
+  async createRecurringExpenses(
+    baseExpense: CreateExpenseDTO,
+    repeatMonths: number
+  ): Promise<RecurringExpenseResult> {
+    try {
+      const now = new Date();
+      const fallbackDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const baseDate = baseExpense.expense_date || fallbackDate;
+
+      const normalizedMonths = Math.min(Math.max(Math.floor(repeatMonths), 1), 120);
+      const targetDates = Array.from({ length: normalizedMonths + 1 }, (_, i) =>
+        this.addMonthsClamped(baseDate, i)
+      );
+
+      const firstDate = targetDates[0];
+      const lastDate = targetDates[targetDates.length - 1];
+      const [firstYear, firstMonth] = firstDate.split('-').map(Number);
+      const [lastYear, lastMonth] = lastDate.split('-').map(Number);
+
+      const { startDate } = this.getMonthDateBounds(firstYear, firstMonth);
+      const { endDate } = this.getMonthDateBounds(lastYear, lastMonth);
+
+      const { data: existingRows, error: fetchError } = await this.supabase.client
+        .from('expenses')
+        .select('expense_name, amount, expense_date, category_id, account_id')
+        .gte('expense_date', startDate)
+        .lte('expense_date', endDate)
+        .eq('category_id', baseExpense.category_id)
+        .eq('account_id', baseExpense.account_id)
+        .or('is_active.is.null,is_active.eq.true');
+
+      if (fetchError) {
+        return { addedCount: 0, skippedCount: 0, error: fetchError.message };
+      }
+
+      const normalizedName = baseExpense.expense_name.trim().toLowerCase();
+      const targetAmount = Number(baseExpense.amount);
+      const existingMonthKeys = new Set<string>();
+
+      for (const row of existingRows || []) {
+        const rowName = String(row.expense_name || '')
+          .trim()
+          .toLowerCase();
+        const rowAmount = Number(row.amount);
+        const rowDate = String(row.expense_date || '');
+        if (rowName === normalizedName && rowAmount === targetAmount && rowDate.length >= 7) {
+          existingMonthKeys.add(rowDate.slice(0, 7));
+        }
+      }
+
+      const datesToInsert = targetDates.filter((d) => !existingMonthKeys.has(d.slice(0, 7)));
+      const skippedCount = targetDates.length - datesToInsert.length;
+
+      if (datesToInsert.length === 0) {
+        return { addedCount: 0, skippedCount, error: null };
+      }
+
+      const currentUser = this.supabase.currentUser();
+      const payloads: Partial<Expense>[] = datesToInsert.map((dateStr) => ({
+        ...baseExpense,
+        expense_date: dateStr,
+        is_active: baseExpense.is_active ?? true,
+        created_by: currentUser?.id,
+        modified_by: currentUser?.id,
+      }));
+
+      const { error: insertError } = await this.supabase.client.from('expenses').insert(payloads);
+
+      if (insertError) {
+        return { addedCount: 0, skippedCount: 0, error: insertError.message };
+      }
+
+      return { addedCount: payloads.length, skippedCount, error: null };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to create recurring expenses';
+      return { addedCount: 0, skippedCount: 0, error: message };
     }
   }
 

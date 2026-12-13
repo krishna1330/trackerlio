@@ -35,13 +35,15 @@ import {
   micOutline,
   mic,
   sparklesOutline,
+  repeatOutline,
+  checkmarkOutline,
 } from 'ionicons/icons';
 
 import { HeaderComponent } from '../components/header/header.component';
 import { AccountQueryService } from '../database-queries/account.query';
 import { CategoryQueryService } from '../database-queries/category.query';
 import type { CreateExpenseDTO } from '../database-queries/expense.query';
-import { ExpenseQueryService } from '../database-queries/expense.query';
+import { ExpenseQueryService, REPEAT_MONTH_OPTIONS } from '../database-queries/expense.query';
 import type { Expense, Category, Account } from '../models/database.types';
 import { SupabaseService } from '../services/supabase.service';
 import { VoiceExpenseAiService } from '../services/voice-expense-ai.service';
@@ -121,6 +123,10 @@ export class HomePage implements OnInit {
   // Add Expense Modal State
   readonly isAddModalOpen = signal(false);
   readonly isSubmittingExpense = signal(false);
+  readonly repeatMonthOptions = REPEAT_MONTH_OPTIONS;
+  readonly selectedRepeatMonths = signal<number>(0);
+  readonly isRepeatMenuOpen = signal<boolean>(false);
+  customRepeatMonthsInput: number | null = null;
   newExpenseName = '';
   newExpenseAmount: number | null = null;
   newExpenseDate = this.getTodayDateString();
@@ -233,6 +239,8 @@ export class HomePage implements OnInit {
       micOutline,
       mic,
       sparklesOutline,
+      repeatOutline,
+      checkmarkOutline,
     });
 
     // Automatically load or refresh dashboard data when user logs in and is active
@@ -464,6 +472,9 @@ export class HomePage implements OnInit {
       this.newExpenseCategoryId = parsed.category_id || '';
       this.newExpenseAccountId = parsed.account_id || '';
       this.newExpenseComments = parsed.comments || result.text;
+      this.selectedRepeatMonths.set(0);
+      this.customRepeatMonthsInput = null;
+      this.isRepeatMenuOpen.set(false);
 
       this.isAddModalOpen.set(true);
       this.showToast('AI filled your expense details! Review & Save.', 'success');
@@ -483,12 +494,51 @@ export class HomePage implements OnInit {
     this.newExpenseCategoryId = '';
     this.newExpenseAccountId = '';
     this.newExpenseComments = '';
+    this.selectedRepeatMonths.set(0);
+    this.customRepeatMonthsInput = null;
+    this.isRepeatMenuOpen.set(false);
 
     this.isAddModalOpen.set(true);
   }
 
   closeAddExpenseModal(): void {
+    this.isRepeatMenuOpen.set(false);
     this.isAddModalOpen.set(false);
+  }
+
+  toggleRepeatMenu(event: Event): void {
+    event.stopPropagation();
+    const nextOpen = !this.isRepeatMenuOpen();
+    if (nextOpen) {
+      this.customRepeatMonthsInput = this.selectedRepeatMonths() > 0 ? this.selectedRepeatMonths() : null;
+    }
+    this.isRepeatMenuOpen.set(nextOpen);
+  }
+
+  closeRepeatMenu(): void {
+    if (this.isRepeatMenuOpen()) {
+      this.isRepeatMenuOpen.set(false);
+    }
+  }
+
+  selectRepeatMonths(months: number): void {
+    this.selectedRepeatMonths.set(months);
+    this.customRepeatMonthsInput = months > 0 ? months : null;
+    this.isRepeatMenuOpen.set(false);
+  }
+
+  applyCustomRepeatMonths(): void {
+    const raw = Number(this.customRepeatMonthsInput);
+    if (!Number.isFinite(raw) || raw < 1) {
+      this.showToast('Please enter at least 1 month', 'warning');
+      return;
+    }
+    const months = Math.floor(raw);
+    if (months > 120) {
+      this.showToast('Please enter 120 months or fewer', 'warning');
+      return;
+    }
+    this.selectRepeatMonths(months);
   }
 
   async onSaveExpense(): Promise<void> {
@@ -523,6 +573,34 @@ export class HomePage implements OnInit {
       comments: this.newExpenseComments.trim() || null,
       is_active: true,
     };
+
+    const repeatMonths = this.selectedRepeatMonths();
+
+    if (repeatMonths > 0) {
+      const { addedCount, skippedCount, error } = await this.expenseQuery.createRecurringExpenses(
+        payload,
+        repeatMonths
+      );
+      this.isSubmittingExpense.set(false);
+
+      if (error) {
+        this.showToast(`Error: ${error}`, 'danger');
+      } else if (addedCount === 0) {
+        this.showToast(
+          `All ${skippedCount} selected months already contain this recurring expense.`,
+          'warning'
+        );
+      } else {
+        const msg =
+          skippedCount > 0
+            ? `Added for ${addedCount} new ${addedCount === 1 ? 'month' : 'months'} (skipped ${skippedCount} existing).`
+            : `Expense recorded for this month + next ${repeatMonths} ${repeatMonths === 1 ? 'month' : 'months'}!`;
+        this.showToast(msg, 'success');
+        this.closeAddExpenseModal();
+        await this.loadDashboardData();
+      }
+      return;
+    }
 
     const { error } = await this.expenseQuery.createExpense(payload);
     this.isSubmittingExpense.set(false);
