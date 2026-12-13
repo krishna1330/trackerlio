@@ -365,8 +365,9 @@
 
             <!-- Amount (INR) -->
             <div class="form-field-group">
-              <label class="field-label">Amount (&#8377;) *</label>
+              <label class="field-label" for="expense-amount">Amount (&#8377;) *</label>
               <input
+                id="expense-amount"
                 type="number"
                 step="0.01"
                 min="0.01"
@@ -378,8 +379,9 @@
 
             <!-- Date -->
             <div class="form-field-group">
-              <label class="field-label">Date *</label>
+              <label class="field-label" for="expense-date">Date *</label>
               <input
+                id="expense-date"
                 type="date"
                 [(ngModel)]="newExpenseDate"
                 class="modal-text-input date-input"
@@ -388,9 +390,10 @@
 
             <!-- Category Dropdown -->
             <div class="form-field-group">
-              <label class="field-label">Category *</label>
+              <label class="field-label" for="expense-category">Category *</label>
               <div class="custom-select-wrapper">
                 <select
+                  id="expense-category"
                   [(ngModel)]="newExpenseCategoryId"
                   class="modal-select-input"
                   [class.is-placeholder]="!newExpenseCategoryId"
@@ -406,9 +409,10 @@
 
             <!-- Account Dropdown -->
             <div class="form-field-group">
-              <label class="field-label">Account *</label>
+              <label class="field-label" for="expense-account">Account *</label>
               <div class="custom-select-wrapper">
                 <select
+                  id="expense-account"
                   [(ngModel)]="newExpenseAccountId"
                   class="modal-select-input"
                   [class.is-placeholder]="!newExpenseAccountId"
@@ -424,8 +428,9 @@
 
             <!-- Comments (Optional) -->
             <div class="form-field-group">
-              <label class="field-label">Comments (Optional)</label>
+              <label class="field-label" for="expense-comments">Comments (Optional)</label>
               <textarea
+                id="expense-comments"
                 [(ngModel)]="newExpenseComments"
                 placeholder="Add optional notes..."
                 rows="2"
@@ -476,10 +481,10 @@
               </div>
             } @else if (voiceService.isListening()) {
               <div class="voice-listening-state">
-                <div class="mic-wave-container" (click)="stopVoiceAndProcess()">
+                <div class="mic-wave-container">
                   <div class="mic-pulse-ring ring-1"></div>
                   <div class="mic-pulse-ring ring-2"></div>
-                  <button type="button" class="mic-main-btn is-active">
+                  <button type="button" class="mic-main-btn is-active" (click)="stopVoiceAndProcess()" aria-label="Stop recording">
                     <ion-icon name="mic"></ion-icon>
                   </button>
                 </div>
@@ -499,8 +504,8 @@
               </div>
             } @else {
               <div class="voice-ready-state">
-                <div class="mic-wave-container" (click)="startListeningVoice()">
-                  <button type="button" class="mic-main-btn">
+                <div class="mic-wave-container">
+                  <button type="button" class="mic-main-btn" (click)="startListeningVoice()" aria-label="Start recording">
                     <ion-icon name="mic-outline"></ion-icon>
                   </button>
                 </div>

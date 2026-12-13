@@ -248,8 +248,9 @@
           <div class="modal-body-content">
             <!-- First Name -->
             <div class="form-field-group">
-              <label class="field-label">First Name *</label>
+              <label class="field-label" for="add-user-first-name">First Name *</label>
               <input
+                id="add-user-first-name"
                 type="text"
                 [(ngModel)]="newFirstName"
                 placeholder="e.g. Rahul, John, Priya"
@@ -259,8 +260,9 @@
 
             <!-- Last Name -->
             <div class="form-field-group">
-              <label class="field-label">Last Name (Optional)</label>
+              <label class="field-label" for="add-user-last-name">Last Name (Optional)</label>
               <input
+                id="add-user-last-name"
                 type="text"
                 [(ngModel)]="newLastName"
                 placeholder="e.g. Sharma, Doe"
@@ -270,8 +272,9 @@
 
             <!-- Email Address -->
             <div class="form-field-group">
-              <label class="field-label">Email Address *</label>
+              <label class="field-label" for="add-user-email">Email Address *</label>
               <input
+                id="add-user-email"
                 type="email"
                 [(ngModel)]="newEmail"
                 placeholder="e.g. user@example.com"
@@ -281,9 +284,10 @@
 
             <!-- Password -->
             <div class="form-field-group">
-              <label class="field-label">Password * (Min 6 characters)</label>
+              <label class="field-label" for="add-user-password">Password * (Min 6 characters)</label>
               <div class="password-input-wrapper">
                 <input
+                  id="add-user-password"
                   [type]="showPassword ? 'text' : 'password'"
                   [(ngModel)]="newPassword"
                   placeholder="Set account password"
@@ -303,7 +307,7 @@
             <!-- Initial Account Status -->
             <div class="form-field-group toggle-row-group">
               <div class="toggle-row-left">
-                <label class="field-label-toggle">Account Status</label>
+                <span class="field-label-toggle">Account Status</span>
                 <span class="field-hint">New user will be active immediately upon creation</span>
               </div>
               <ion-toggle
@@ -372,8 +376,9 @@
           <div class="modal-body-content">
             <!-- First Name -->
             <div class="form-field-group">
-              <label class="field-label">First Name *</label>
+              <label class="field-label" for="edit-user-first-name">First Name *</label>
               <input
+                id="edit-user-first-name"
                 type="text"
                 [(ngModel)]="editFirstName"
                 placeholder="First name"
@@ -383,8 +388,9 @@
 
             <!-- Last Name -->
             <div class="form-field-group">
-              <label class="field-label">Last Name</label>
+              <label class="field-label" for="edit-user-last-name">Last Name</label>
               <input
+                id="edit-user-last-name"
                 type="text"
                 [(ngModel)]="editLastName"
                 placeholder="Last name"
@@ -395,7 +401,7 @@
             <!-- Account Active Status -->
             <div class="form-field-group toggle-row-group">
               <div class="toggle-row-left">
-                <label class="field-label-toggle">Account Active Status</label>
+                <span class="field-label-toggle">Account Active Status</span>
                 <span class="field-hint">
                   {{ editIsActive ? 'User can log in and record expenses' : 'User access is blocked' }}
                 </span>

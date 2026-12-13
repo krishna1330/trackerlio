@@ -36,9 +36,10 @@
       <div class="filter-right-section">
         <!-- Year Select -->
         <div class="filter-select-group">
-          <label class="select-micro-label">YEAR</label>
+          <span class="select-micro-label">YEAR</span>
           <div class="select-pill-wrapper">
             <ion-select
+              aria-label="Year"
               [value]="selectedYear()"
               (ionChange)="onYearChange($event.detail.value)"
               interface="popover"
@@ -54,9 +55,10 @@
 
         <!-- Month Select -->
         <div class="filter-select-group">
-          <label class="select-micro-label">MONTH</label>
+          <span class="select-micro-label">MONTH</span>
           <div class="select-pill-wrapper">
             <ion-select
+              aria-label="Month"
               [value]="selectedMonth()"
               (ionChange)="onMonthChange($event.detail.value)"
               interface="popover"
@@ -258,8 +260,8 @@
         <div class="modal-body-content">
           <!-- Category Select (User's Categories Only) -->
           <div class="form-field-group">
-            <label class="field-label">Category * (Your Categories)</label>
-            <select [(ngModel)]="formCategoryId" class="modal-select-input">
+            <label class="field-label" for="budget-category">Category * (Your Categories)</label>
+            <select id="budget-category" [(ngModel)]="formCategoryId" class="modal-select-input">
               <option value="" disabled>Select category</option>
               @for (cat of userCategories(); track cat.id) {
                 <option [value]="cat.id">{{ cat.category_name }}</option>
@@ -272,8 +274,9 @@
 
           <!-- Budget Amount -->
           <div class="form-field-group">
-            <label class="field-label">Monthly Budget Limit (&#8377;) *</label>
+            <label class="field-label" for="budget-amount">Monthly Budget Limit (&#8377;) *</label>
             <input
+              id="budget-amount"
               type="number"
               step="0.01"
               min="1"
@@ -286,8 +289,8 @@
           <!-- Month & Year Row -->
           <div class="form-row-two-col">
             <div class="form-field-group">
-              <label class="field-label">Month *</label>
-              <select [(ngModel)]="formMonth" class="modal-select-input">
+              <label class="field-label" for="budget-month">Month *</label>
+              <select id="budget-month" [(ngModel)]="formMonth" class="modal-select-input">
                 @for (m of months; track m.value) {
                   <option [value]="m.value">{{ m.label }}</option>
                 }
@@ -295,8 +298,8 @@
             </div>
 
             <div class="form-field-group">
-              <label class="field-label">Year *</label>
-              <select [(ngModel)]="formYear" class="modal-select-input">
+              <label class="field-label" for="budget-year">Year *</label>
+              <select id="budget-year" [(ngModel)]="formYear" class="modal-select-input">
                 @for (y of years; track y) {
                   <option [value]="y">{{ y }}</option>
                 }

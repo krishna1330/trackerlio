@@ -174,8 +174,9 @@
         <div class="modal-body-content">
           <!-- Account Name -->
           <div class="form-field-group">
-            <label class="field-label">Account Name *</label>
+            <label class="field-label" for="account-name">Account Name *</label>
             <input
+              id="account-name"
               type="text"
               [(ngModel)]="accountName"
               placeholder="e.g. HDFC Salary Account, SBI Card, Cash"
@@ -185,8 +186,9 @@
 
           <!-- Available Balance -->
           <div class="form-field-group">
-            <label class="field-label">Available Balance (&#8377;) *</label>
+            <label class="field-label" for="account-balance">Available Balance (&#8377;) *</label>
             <input
+              id="account-balance"
               type="number"
               step="0.01"
               [(ngModel)]="availableBalance"
@@ -197,8 +199,8 @@
 
           <!-- Account Type -->
           <div class="form-field-group">
-            <label class="field-label">Account Type</label>
-            <select [(ngModel)]="isCreditCard" class="modal-select-input">
+            <label class="field-label" for="account-type">Account Type</label>
+            <select id="account-type" [(ngModel)]="isCreditCard" class="modal-select-input">
               <option [ngValue]="false">Bank Account / Debit / Cash</option>
               <option [ngValue]="true">Credit Card</option>
             </select>

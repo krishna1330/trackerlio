@@ -434,8 +434,9 @@
         <div class="modal-body-content">
           <!-- Expense Name -->
           <div class="form-field-group">
-            <label class="field-label">Expense Name *</label>
+            <label class="field-label" for="expense-page-name">Expense Name *</label>
             <input
+              id="expense-page-name"
               type="text"
               [(ngModel)]="newExpenseName"
               placeholder="e.g. Grocery, Petrol, Dinner"
@@ -445,8 +446,9 @@
 
           <!-- Amount -->
           <div class="form-field-group">
-            <label class="field-label">Amount (&#8377;) *</label>
+            <label class="field-label" for="expense-page-amount">Amount (&#8377;) *</label>
             <input
+              id="expense-page-amount"
               type="number"
               step="0.01"
               min="0.01"
@@ -458,8 +460,9 @@
 
           <!-- Date -->
           <div class="form-field-group">
-            <label class="field-label">Date *</label>
+            <label class="field-label" for="expense-page-date">Date *</label>
             <input
+              id="expense-page-date"
               type="date"
               [(ngModel)]="newExpenseDate"
               class="modal-text-input date-input"
@@ -468,9 +471,10 @@
 
           <!-- Category -->
           <div class="form-field-group">
-            <label class="field-label">Category *</label>
+            <label class="field-label" for="expense-page-category">Category *</label>
             <div class="custom-select-wrapper">
               <select
+                id="expense-page-category"
                 [(ngModel)]="newExpenseCategoryId"
                 class="modal-select-input"
                 [class.is-placeholder]="!newExpenseCategoryId"
@@ -486,9 +490,10 @@
 
           <!-- Account -->
           <div class="form-field-group">
-            <label class="field-label">Account *</label>
+            <label class="field-label" for="expense-page-account">Account *</label>
             <div class="custom-select-wrapper">
               <select
+                id="expense-page-account"
                 [(ngModel)]="newExpenseAccountId"
                 class="modal-select-input"
                 [class.is-placeholder]="!newExpenseAccountId"
@@ -504,8 +509,9 @@
 
           <!-- Comments -->
           <div class="form-field-group">
-            <label class="field-label">Comments (Optional)</label>
+            <label class="field-label" for="expense-page-comments">Comments (Optional)</label>
             <textarea
+              id="expense-page-comments"
               [(ngModel)]="newExpenseComments"
               placeholder="Add optional notes..."
               rows="2"
@@ -548,7 +554,7 @@
         <div class="modal-body-content">
           <!-- Category Display -->
           <div class="form-field-group">
-            <label class="field-label">Category</label>
+            <span class="field-label">Category</span>
             <div class="modal-static-category">
               <ion-icon name="pricetag-outline"></ion-icon>
               <span>{{ budgetModalCategoryName }}</span>
@@ -557,8 +563,9 @@
 
           <!-- Monthly Limit -->
           <div class="form-field-group">
-            <label class="field-label">Monthly Budget Limit (&#8377;) *</label>
+            <label class="field-label" for="expense-budget-limit">Monthly Budget Limit (&#8377;) *</label>
             <input
+              id="expense-budget-limit"
               type="number"
               step="0.01"
               min="1"
@@ -623,10 +630,10 @@
             </div>
           } @else if (voiceService.isListening()) {
             <div class="voice-listening-state">
-              <div class="mic-wave-container" (click)="stopVoiceAndProcess()">
+              <div class="mic-wave-container">
                 <div class="mic-pulse-ring ring-1"></div>
                 <div class="mic-pulse-ring ring-2"></div>
-                <button type="button" class="mic-main-btn is-active">
+                <button type="button" class="mic-main-btn is-active" (click)="stopVoiceAndProcess()" aria-label="Stop recording">
                   <ion-icon name="mic"></ion-icon>
                 </button>
               </div>
@@ -646,8 +653,8 @@
             </div>
           } @else {
             <div class="voice-ready-state">
-              <div class="mic-wave-container" (click)="startListeningVoice()">
-                <button type="button" class="mic-main-btn">
+              <div class="mic-wave-container">
+                <button type="button" class="mic-main-btn" (click)="startListeningVoice()" aria-label="Start recording">
                   <ion-icon name="mic-outline"></ion-icon>
                 </button>
               </div>
