@@ -25,21 +25,34 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
+  home,
   homeOutline,
   wallet,
   walletOutline,
+  receipt,
   receiptOutline,
+  pricetags,
   pricetagsOutline,
   peopleOutline,
   logOutOutline,
   chevronForwardOutline,
   personCircleOutline,
+  card,
   cardOutline,
+  pieChart,
   pieChartOutline,
+  cash,
   cashOutline,
 } from 'ionicons/icons';
 
 import { SupabaseService } from './services/supabase.service';
+
+export interface MobileNavTab {
+  label: string;
+  route: string;
+  icon: string;
+  activeIcon: string;
+}
 
 @Component({
   selector: 'app-root',
@@ -74,6 +87,15 @@ export class AppComponent implements OnInit {
 
   readonly currentUser = this.supabase.currentUser;
   readonly isAdmin = this.supabase.isAdmin;
+
+  readonly mobileNavTabs: MobileNavTab[] = [
+    { label: 'Home', route: '/home', icon: 'home-outline', activeIcon: 'home' },
+    { label: 'Expenses', route: '/expenses', icon: 'receipt-outline', activeIcon: 'receipt' },
+    { label: 'Incomes', route: '/incomes', icon: 'cash-outline', activeIcon: 'cash' },
+    { label: 'Categories', route: '/categories', icon: 'pricetags-outline', activeIcon: 'pricetags' },
+    { label: 'Accounts', route: '/accounts', icon: 'card-outline', activeIcon: 'card' },
+    { label: 'Budgets', route: '/budgets', icon: 'pie-chart-outline', activeIcon: 'pie-chart' },
+  ];
 
   readonly displayName = computed(() => {
     const profile = this.supabase.currentProfile();
@@ -126,17 +148,23 @@ export class AppComponent implements OnInit {
 
   constructor() {
     addIcons({
+      home,
       homeOutline,
       wallet,
       walletOutline,
+      receipt,
       receiptOutline,
+      pricetags,
       pricetagsOutline,
       peopleOutline,
       logOutOutline,
       chevronForwardOutline,
       personCircleOutline,
+      card,
       cardOutline,
+      pieChart,
       pieChartOutline,
+      cash,
       cashOutline,
     });
   }

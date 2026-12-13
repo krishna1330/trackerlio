@@ -75,6 +75,13 @@
                     <ion-label>Change password</ion-label>
                   </ion-item>
 
+                  @if (isAdmin()) {
+                    <ion-item button routerLink="/users" (click)="closePopover()" class="popover-menu-item">
+                      <ion-icon slot="start" name="people-outline"></ion-icon>
+                      <ion-label>Users (Admin)</ion-label>
+                    </ion-item>
+                  }
+
                   <div class="popover-divider"></div>
 
                   <ion-item button (click)="onSignOut()" class="popover-menu-item logout-action">

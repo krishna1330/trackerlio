@@ -111,6 +111,12 @@ ion-content {
   --padding-bottom: var(--app-safe-area-bottom, env(safe-area-inset-bottom, 0px));
 }
 
+@media (max-width: 991px) {
+  ion-app.has-mobile-dock #main-content ion-content {
+    --padding-bottom: calc(82px + var(--app-safe-area-bottom, env(safe-area-inset-bottom, 0px)));
+  }
+}
+
 /* Global Custom Confirmation Modal Styling */
 ion-modal.confirm-dialog-modal {
   --background: transparent;

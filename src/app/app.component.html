@@ -1,8 +1,8 @@
-<ion-app>
+<ion-app [class.has-mobile-dock]="!!currentUser()">
   <ion-split-pane contentId="main-content" [disabled]="!currentUser()" when="lg">
     <!-- Left Navigation Bar (Visible ONLY to Logged-in Users) -->
     @if (currentUser()) {
-      <ion-menu contentId="main-content" menuId="main-menu" class="app-side-menu">
+      <ion-menu contentId="main-content" menuId="main-menu" class="app-side-menu" [swipeGesture]="false">
         <!-- Menu Header -->
         <ion-header class="ion-no-border">
           <ion-toolbar class="menu-brand-toolbar">
@@ -153,4 +153,26 @@
     <!-- Main Content Area -->
     <ion-router-outlet id="main-content"></ion-router-outlet>
   </ion-split-pane>
+
+  <!-- Instagram-Style Mobile Bottom Navigation Dock (Visible < 992px) -->
+  @if (currentUser()) {
+    <nav class="mobile-bottom-dock" aria-label="Primary Mobile Navigation">
+      @for (tab of mobileNavTabs; track tab.route) {
+        <a
+          class="mobile-dock-tab"
+          [routerLink]="tab.route"
+          routerDirection="root"
+          routerLinkActive="is-active"
+          #rla="routerLinkActive"
+          [attr.aria-current]="rla.isActive ? 'page' : null"
+        >
+          <span class="dock-top-indicator" aria-hidden="true"></span>
+          <div class="dock-icon-pill">
+            <ion-icon [name]="rla.isActive ? tab.activeIcon : tab.icon"></ion-icon>
+          </div>
+          <span class="dock-label">{{ tab.label }}</span>
+        </a>
+      }
+    </nav>
+  }
 </ion-app>

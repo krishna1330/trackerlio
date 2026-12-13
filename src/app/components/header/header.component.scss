@@ -140,7 +140,13 @@
   }
 }
 
-// Mobile responsive header adaptations
+// Mobile responsive header adaptations (bottom dock replaces left drawer below 992px)
+@media (max-width: 991px) {
+  .menu-toggle-btn {
+    display: none;
+  }
+}
+
 @media (max-width: 576px) {
   .page-title-separator,
   .page-sub-title {
