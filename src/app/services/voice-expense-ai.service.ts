@@ -1,6 +1,8 @@
 import { inject, Injectable } from '@angular/core';
+
+import type { Category, Account } from '../models/database.types';
+
 import { SupabaseService } from './supabase.service';
-import { Category, Account } from '../models/database.types';
 
 export interface ParsedVoiceExpense {
   expense_name: string;

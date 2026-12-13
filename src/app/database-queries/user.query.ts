@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
+
+import type { Profile } from '../models/database.types';
 import { SupabaseService } from '../services/supabase.service';
-import { Profile } from '../models/database.types';
 
 export interface CreateUserDTO {
   email: string;

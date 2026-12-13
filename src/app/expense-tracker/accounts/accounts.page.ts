@@ -1,5 +1,6 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import type { OnInit} from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonContent,
@@ -31,9 +32,11 @@ import {
   searchOutline,
   checkmarkCircleOutline,
 } from 'ionicons/icons';
+
 import { HeaderComponent } from '../../components/header/header.component';
-import { AccountQueryService, CreateAccountDTO, UpdateAccountDTO } from '../../database-queries/account.query';
-import { Account } from '../../models/database.types';
+import type { CreateAccountDTO, UpdateAccountDTO } from '../../database-queries/account.query';
+import { AccountQueryService } from '../../database-queries/account.query';
+import type { Account } from '../../models/database.types';
 
 @Component({
   selector: 'app-accounts',
@@ -115,11 +118,11 @@ export class AccountsPage implements OnInit {
     });
   }
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.loadAccounts();
   }
 
-  async loadAccounts() {
+  async loadAccounts(): Promise<void> {
     this.loading.set(true);
     this.errorMessage.set(null);
 
@@ -135,13 +138,13 @@ export class AccountsPage implements OnInit {
     this.loading.set(false);
   }
 
-  async handleRefresh(event: CustomEvent) {
+  async handleRefresh(event: CustomEvent): Promise<void> {
     await this.loadAccounts();
     (event.target as HTMLIonRefresherElement).complete();
   }
 
   // Open modal for Adding
-  openAddModal() {
+  openAddModal(): void {
     this.isEditing.set(false);
     this.editingAccountId = null;
     this.accountName = '';
@@ -152,7 +155,7 @@ export class AccountsPage implements OnInit {
   }
 
   // Open modal for Editing
-  openEditModal(acc: Account, event: Event) {
+  openEditModal(acc: Account, event: Event): void {
     event.stopPropagation();
     this.isEditing.set(true);
     this.editingAccountId = acc.id;
@@ -163,12 +166,12 @@ export class AccountsPage implements OnInit {
     this.isModalOpen.set(true);
   }
 
-  closeModal() {
+  closeModal(): void {
     this.isModalOpen.set(false);
   }
 
   // Save (Create or Update)
-  async onSaveAccount() {
+  async onSaveAccount(): Promise<void> {
     if (!this.accountName.trim()) {
       this.showToast('Please enter an account name', 'warning');
       return;
@@ -190,7 +193,7 @@ export class AccountsPage implements OnInit {
         is_active: this.isActive,
       };
 
-      const { data, error } = await this.accountQuery.updateAccount(this.editingAccountId, updates);
+      const { error } = await this.accountQuery.updateAccount(this.editingAccountId, updates);
       this.isSubmitting.set(false);
 
       if (error) {
@@ -209,7 +212,7 @@ export class AccountsPage implements OnInit {
         is_active: this.isActive,
       };
 
-      const { data, error } = await this.accountQuery.createAccount(payload);
+      const { error } = await this.accountQuery.createAccount(payload);
       this.isSubmitting.set(false);
 
       if (error) {
@@ -223,7 +226,7 @@ export class AccountsPage implements OnInit {
   }
 
   // Delete
-  async onDeleteAccount(acc: Account, event: Event) {
+  async onDeleteAccount(acc: Account, event: Event): Promise<void> {
     event.stopPropagation();
     const confirmed = confirm(`Are you sure you want to delete "${acc.account_name}"?`);
     if (!confirmed) return;

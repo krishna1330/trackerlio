@@ -1,5 +1,6 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import type { OnInit} from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonContent,
@@ -29,9 +30,11 @@ import {
   chevronDownOutline,
   alertOutline,
 } from 'ionicons/icons';
+
 import { HeaderComponent } from '../../components/header/header.component';
-import { BudgetQueryService, CreateBudgetDTO, UpdateBudgetDTO } from '../../database-queries/budget.query';
-import { Budget, Category } from '../../models/database.types';
+import type { CreateBudgetDTO, UpdateBudgetDTO } from '../../database-queries/budget.query';
+import { BudgetQueryService } from '../../database-queries/budget.query';
+import type { Budget, Category } from '../../models/database.types';
 
 export interface MonthOption {
   value: number;
@@ -173,12 +176,12 @@ export class BudgetsPage implements OnInit {
     });
   }
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.loadData();
     this.loadUserCategories();
   }
 
-  async loadUserCategories() {
+  async loadUserCategories(): Promise<void> {
     const { data } = await this.budgetQuery.getUserCategories();
     if (data) {
       this.userCategories.set(data);
@@ -188,7 +191,7 @@ export class BudgetsPage implements OnInit {
     }
   }
 
-  async loadData() {
+  async loadData(): Promise<void> {
     this.loading.set(true);
     this.errorMessage.set(null);
 
@@ -211,19 +214,19 @@ export class BudgetsPage implements OnInit {
     this.loading.set(false);
   }
 
-  async handleRefresh(event: CustomEvent) {
+  async handleRefresh(event: CustomEvent): Promise<void> {
     await Promise.all([this.loadData(), this.loadUserCategories()]);
     (event.target as HTMLIonRefresherElement).complete();
   }
 
-  onYearChange(year: number) {
+  onYearChange(year: number): void {
     if (this.selectedYear() !== year) {
       this.selectedYear.set(year);
       this.loadData();
     }
   }
 
-  onMonthChange(month: number) {
+  onMonthChange(month: number): void {
     if (this.selectedMonth() !== month) {
       this.selectedMonth.set(month);
       this.loadData();
@@ -271,7 +274,7 @@ export class BudgetsPage implements OnInit {
   }
 
   // Open modal for Adding
-  openAddModal() {
+  openAddModal(): void {
     this.isEditing.set(false);
     this.editingBudgetId = null;
     this.formAmount = null;
@@ -287,7 +290,7 @@ export class BudgetsPage implements OnInit {
   }
 
   // Open modal for Editing
-  openEditModal(budget: Budget, event: Event) {
+  openEditModal(budget: Budget, event: Event): void {
     event.stopPropagation();
     this.isEditing.set(true);
     this.editingBudgetId = budget.id;
@@ -299,12 +302,12 @@ export class BudgetsPage implements OnInit {
     this.isModalOpen.set(true);
   }
 
-  closeModal() {
+  closeModal(): void {
     this.isModalOpen.set(false);
   }
 
   // Save (Create or Update)
-  async onSaveBudget() {
+  async onSaveBudget(): Promise<void> {
     if (!this.formCategoryId) {
       this.showToast('Please select a category', 'warning');
       return;
@@ -326,7 +329,7 @@ export class BudgetsPage implements OnInit {
         is_active: this.formIsActive,
       };
 
-      const { data, error } = await this.budgetQuery.updateBudget(this.editingBudgetId, updates);
+      const { error } = await this.budgetQuery.updateBudget(this.editingBudgetId, updates);
       this.isSubmitting.set(false);
 
       if (error) {
@@ -345,7 +348,7 @@ export class BudgetsPage implements OnInit {
         is_active: this.formIsActive,
       };
 
-      const { data, error } = await this.budgetQuery.createBudget(payload);
+      const { error } = await this.budgetQuery.createBudget(payload);
       this.isSubmitting.set(false);
 
       if (error) {
@@ -359,7 +362,7 @@ export class BudgetsPage implements OnInit {
   }
 
   // Delete
-  async onDeleteBudget(budget: Budget, event: Event) {
+  async onDeleteBudget(budget: Budget, event: Event): Promise<void> {
     event.stopPropagation();
     const catName = this.getCategoryName(budget);
     const confirmed = confirm(`Delete budget for "${catName}" (₹${budget.amount})?`);

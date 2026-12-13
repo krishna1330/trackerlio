@@ -1,5 +1,6 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import type { OnInit} from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonContent,
@@ -33,10 +34,12 @@ import {
   checkmarkCircleOutline,
   powerOutline,
 } from 'ionicons/icons';
-import { SupabaseService } from '../services/supabase.service';
-import { Profile } from '../models/database.types';
+
 import { HeaderComponent } from '../components/header/header.component';
-import { UserQueryService, CreateUserDTO } from '../database-queries/user.query';
+import type { CreateUserDTO } from '../database-queries/user.query';
+import { UserQueryService } from '../database-queries/user.query';
+import type { Profile } from '../models/database.types';
+import { SupabaseService } from '../services/supabase.service';
 
 @Component({
   selector: 'app-users',
@@ -137,11 +140,11 @@ export class UsersPage implements OnInit {
     });
   }
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.fetchProfiles();
   }
 
-  async fetchProfiles() {
+  async fetchProfiles(): Promise<void> {
     this.loading.set(true);
     this.errorMessage.set(null);
 
@@ -156,7 +159,7 @@ export class UsersPage implements OnInit {
     }
   }
 
-  async handleRefresh(event: CustomEvent) {
+  async handleRefresh(event: CustomEvent): Promise<void> {
     await this.fetchProfiles();
     (event.target as HTMLIonRefresherElement).complete();
   }
@@ -186,7 +189,7 @@ export class UsersPage implements OnInit {
     );
   }
 
-  async copyUserId(id: string) {
+  async copyUserId(id: string): Promise<void> {
     try {
       await navigator.clipboard.writeText(id);
       this.copiedId.set(id);
@@ -203,7 +206,7 @@ export class UsersPage implements OnInit {
   // -----------------------------------------------------------------
   // Active / Inactive Status Management
   // -----------------------------------------------------------------
-  async onToggleUserStatus(profile: Profile, event?: Event) {
+  async onToggleUserStatus(profile: Profile, event?: Event): Promise<void> {
     if (event) {
       event.stopPropagation();
     }
@@ -246,7 +249,7 @@ export class UsersPage implements OnInit {
   private async applyStatusChange(profile: Profile, newStatus: boolean) {
     this.statusUpdatingId.set(profile.id);
 
-    const { data, error } = await this.userQuery.toggleUserActive(profile.id, newStatus);
+    const { error } = await this.userQuery.toggleUserActive(profile.id, newStatus);
     this.statusUpdatingId.set(null);
 
     if (error) {
@@ -268,7 +271,7 @@ export class UsersPage implements OnInit {
   // -----------------------------------------------------------------
   // Add User Modal Actions
   // -----------------------------------------------------------------
-  openAddUserModal() {
+  openAddUserModal(): void {
     this.newFirstName = '';
     this.newLastName = '';
     this.newEmail = '';
@@ -279,16 +282,16 @@ export class UsersPage implements OnInit {
     this.isAddModalOpen.set(true);
   }
 
-  closeAddUserModal() {
+  closeAddUserModal(): void {
     this.modalErrorMessage.set(null);
     this.isAddModalOpen.set(false);
   }
 
-  toggleShowPassword() {
+  toggleShowPassword(): void {
     this.showPassword = !this.showPassword;
   }
 
-  async onSaveUser() {
+  async onSaveUser(): Promise<void> {
     this.modalErrorMessage.set(null);
     const firstName = this.newFirstName.trim();
     const email = this.newEmail.trim().toLowerCase();
@@ -323,7 +326,7 @@ export class UsersPage implements OnInit {
       is_active: this.newIsActive,
     };
 
-    const { data, error } = await this.userQuery.createUser(payload);
+    const { error } = await this.userQuery.createUser(payload);
     this.isSubmitting.set(false);
 
     if (error) {
@@ -339,7 +342,7 @@ export class UsersPage implements OnInit {
   // -----------------------------------------------------------------
   // Edit User Modal Actions
   // -----------------------------------------------------------------
-  openEditModal(profile: Profile, event?: Event) {
+  openEditModal(profile: Profile, event?: Event): void {
     if (event) event.stopPropagation();
 
     this.editingUserId = profile.id;
@@ -349,11 +352,11 @@ export class UsersPage implements OnInit {
     this.isEditModalOpen.set(true);
   }
 
-  closeEditModal() {
+  closeEditModal(): void {
     this.isEditModalOpen.set(false);
   }
 
-  async onUpdateUser() {
+  async onUpdateUser(): Promise<void> {
     if (!this.editingUserId) return;
 
     const firstName = this.editFirstName.trim();
@@ -370,7 +373,7 @@ export class UsersPage implements OnInit {
     // Safety: Admin is always active
     const finalIsActive = isTargetAdmin ? true : this.editIsActive;
 
-    const { data, error } = await this.userQuery.updateProfile(this.editingUserId, {
+    const { error } = await this.userQuery.updateProfile(this.editingUserId, {
       first_name: firstName,
       last_name: this.editLastName.trim(),
       is_active: finalIsActive,

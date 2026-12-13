@@ -1,5 +1,6 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import type { OnInit} from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
@@ -55,13 +56,15 @@ import {
   mic,
   sparklesOutline,
 } from 'ionicons/icons';
-import { SupabaseService } from '../../services/supabase.service';
-import { ExpenseQueryService, CreateExpenseDTO, UpdateExpenseDTO } from '../../database-queries/expense.query';
-import { BudgetQueryService } from '../../database-queries/budget.query';
-import { VoiceRecognitionService } from '../../services/voice-recognition.service';
-import { VoiceExpenseAiService } from '../../services/voice-expense-ai.service';
-import { Expense, Category, Account, Budget } from '../../models/database.types';
+
 import { HeaderComponent } from '../../components/header/header.component';
+import { BudgetQueryService } from '../../database-queries/budget.query';
+import type { CreateExpenseDTO, UpdateExpenseDTO } from '../../database-queries/expense.query';
+import { ExpenseQueryService } from '../../database-queries/expense.query';
+import type { Expense, Category, Account, Budget } from '../../models/database.types';
+import { SupabaseService } from '../../services/supabase.service';
+import { VoiceExpenseAiService } from '../../services/voice-expense-ai.service';
+import { VoiceRecognitionService } from '../../services/voice-recognition.service';
 
 export interface MonthOption {
   value: number;
@@ -291,11 +294,11 @@ export class ExpensePage implements OnInit {
   // Entire Category View collapsible card state (closed by default)
   readonly isCategoryViewExpanded = signal<boolean>(false);
 
-  toggleCategoryViewExpand() {
+  toggleCategoryViewExpand(): void {
     this.isCategoryViewExpanded.update((v) => !v);
   }
 
-  toggleCategoryExpand(catId: string, event?: Event) {
+  toggleCategoryExpand(catId: string, event?: Event): void {
     if (event) event.stopPropagation();
     const current = new Set(this.expandedCategoryIds());
     if (current.has(catId)) {
@@ -335,7 +338,7 @@ export class ExpensePage implements OnInit {
     });
   }
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.loadExpenses();
     this.loadMeta();
   }
@@ -347,7 +350,7 @@ export class ExpensePage implements OnInit {
     return `${d.getFullYear()}-${month}-${day}`;
   }
 
-  async loadMeta() {
+  async loadMeta(): Promise<void> {
     const [catsRes, accsRes] = await Promise.all([
       this.expenseQuery.getCategories(),
       this.expenseQuery.getAccounts(),
@@ -357,21 +360,21 @@ export class ExpensePage implements OnInit {
     if (accsRes.data) this.accounts.set(accsRes.data);
   }
 
-  onYearChange(year: number) {
+  onYearChange(year: number): void {
     if (this.selectedYear() !== year) {
       this.selectedYear.set(year);
       this.loadExpenses();
     }
   }
 
-  onMonthChange(month: number) {
+  onMonthChange(month: number): void {
     if (this.selectedMonth() !== month) {
       this.selectedMonth.set(month);
       this.loadExpenses();
     }
   }
 
-  async loadExpenses() {
+  async loadExpenses(): Promise<void> {
     this.loading.set(true);
     this.errorMessage.set(null);
 
@@ -403,7 +406,7 @@ export class ExpensePage implements OnInit {
     this.loading.set(false);
   }
 
-  async handleRefresh(event: CustomEvent) {
+  async handleRefresh(event: CustomEvent): Promise<void> {
     await this.loadExpenses();
     (event.target as HTMLIonRefresherElement).complete();
   }
@@ -423,20 +426,20 @@ export class ExpensePage implements OnInit {
   // -----------------------------------------------------------------
   // Voice AI Expense Actions
   // -----------------------------------------------------------------
-  openVoiceModal() {
+  openVoiceModal(): void {
     this.manualVoiceCommand = '';
     this.voiceSpokenText.set('');
     this.isAiProcessing.set(false);
     this.isVoiceModalOpen.set(true);
   }
 
-  closeVoiceModal() {
+  closeVoiceModal(): void {
     this.voiceService.cancelListening();
     this.isVoiceModalOpen.set(false);
     this.isAiProcessing.set(false);
   }
 
-  async startListeningVoice() {
+  async startListeningVoice(): Promise<void> {
     if (this.voiceService.isListening()) return;
     this.voiceSpokenText.set('');
     try {
@@ -447,7 +450,7 @@ export class ExpensePage implements OnInit {
     }
   }
 
-  async stopVoiceAndProcess() {
+  async stopVoiceAndProcess(): Promise<void> {
     if (!this.voiceService.isListening()) return;
     this.isAiProcessing.set(true);
     try {
@@ -459,7 +462,7 @@ export class ExpensePage implements OnInit {
     }
   }
 
-  async processTextCommand() {
+  async processTextCommand(): Promise<void> {
     const text = this.manualVoiceCommand.trim();
     if (!text) return;
     await this.processVoiceResult({
@@ -469,7 +472,7 @@ export class ExpensePage implements OnInit {
     });
   }
 
-  async processVoiceResult(result: { text: string; audioBase64: string; mimeType: string }) {
+  async processVoiceResult(result: { text: string; audioBase64: string; mimeType: string }): Promise<void> {
     this.isAiProcessing.set(true);
     const displayText = result.text || (result.audioBase64 ? 'Processing your voice note...' : '');
     this.voiceSpokenText.set(displayText);
@@ -511,7 +514,7 @@ export class ExpensePage implements OnInit {
   }
 
   // Open modal for Adding
-  openAddExpenseModal() {
+  openAddExpenseModal(): void {
     this.isEditing.set(false);
     this.editingExpenseId = null;
     this.newExpenseName = '';
@@ -525,7 +528,7 @@ export class ExpensePage implements OnInit {
   }
 
   // Open modal for Editing
-  openEditExpenseModal(expense: Expense, event: Event) {
+  openEditExpenseModal(expense: Expense, event: Event): void {
     event.stopPropagation();
     this.isEditing.set(true);
     this.editingExpenseId = expense.id;
@@ -539,11 +542,11 @@ export class ExpensePage implements OnInit {
     this.isAddModalOpen.set(true);
   }
 
-  closeAddExpenseModal() {
+  closeAddExpenseModal(): void {
     this.isAddModalOpen.set(false);
   }
 
-  async onSaveExpense() {
+  async onSaveExpense(): Promise<void> {
     if (!this.newExpenseName.trim()) {
       this.showToast('Please enter an expense name', 'warning');
       return;
@@ -576,7 +579,7 @@ export class ExpensePage implements OnInit {
         comments: this.newExpenseComments.trim() || null,
       };
 
-      const { data, error } = await this.expenseQuery.updateExpense(this.editingExpenseId, updates);
+      const { error } = await this.expenseQuery.updateExpense(this.editingExpenseId, updates);
       this.isSubmitting.set(false);
 
       if (error) {
@@ -597,7 +600,7 @@ export class ExpensePage implements OnInit {
         is_active: true,
       };
 
-      const { data, error } = await this.expenseQuery.createExpense(payload);
+      const { error } = await this.expenseQuery.createExpense(payload);
       this.isSubmitting.set(false);
 
       if (error) {
@@ -610,7 +613,7 @@ export class ExpensePage implements OnInit {
     }
   }
 
-  async onDeleteExpense(expense: Expense, event: Event) {
+  async onDeleteExpense(expense: Expense, event: Event): Promise<void> {
     event.stopPropagation();
     const confirmed = confirm(`Delete "${expense.expense_name}" (${expense.amount})?`);
     if (!confirmed) return;
@@ -627,7 +630,7 @@ export class ExpensePage implements OnInit {
   // -----------------------------------------------------------------
   // Category Budget Actions (Add / Edit directly from Category View)
   // -----------------------------------------------------------------
-  openBudgetModal(cat: CategorySummary, event: Event) {
+  openBudgetModal(cat: CategorySummary, event: Event): void {
     event.stopPropagation();
     this.budgetModalCategoryId = cat.id;
     this.budgetModalCategoryName = cat.name;
@@ -643,11 +646,11 @@ export class ExpensePage implements OnInit {
     this.isBudgetModalOpen.set(true);
   }
 
-  closeBudgetModal() {
+  closeBudgetModal(): void {
     this.isBudgetModalOpen.set(false);
   }
 
-  async onSaveBudgetFromCategoryView() {
+  async onSaveBudgetFromCategoryView(): Promise<void> {
     if (!this.budgetModalAmount || this.budgetModalAmount <= 0) {
       this.showToast('Please enter a valid budget amount (> 0)', 'warning');
       return;
@@ -690,7 +693,7 @@ export class ExpensePage implements OnInit {
     }
   }
 
-  async onDeleteBudgetFromCategoryView() {
+  async onDeleteBudgetFromCategoryView(): Promise<void> {
     if (!this.budgetModalExistingId) return;
     const confirmed = confirm(`Delete budget for "${this.budgetModalCategoryName}"?`);
     if (!confirmed) return;

@@ -1,5 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
@@ -19,8 +19,9 @@ import {
   arrowBackOutline,
   shieldCheckmarkOutline,
 } from 'ionicons/icons';
-import { SupabaseService } from '../services/supabase.service';
+
 import { HeaderComponent } from '../components/header/header.component';
+import { SupabaseService } from '../services/supabase.service';
 
 @Component({
   selector: 'app-change-password',
@@ -70,19 +71,19 @@ export class ChangePasswordPage {
     });
   }
 
-  toggleShowCurrentPassword() {
+  toggleShowCurrentPassword(): void {
     this.showCurrentPassword = !this.showCurrentPassword;
   }
 
-  toggleShowNewPassword() {
+  toggleShowNewPassword(): void {
     this.showNewPassword = !this.showNewPassword;
   }
 
-  toggleShowConfirmPassword() {
+  toggleShowConfirmPassword(): void {
     this.showConfirmPassword = !this.showConfirmPassword;
   }
 
-  async onChangePassword() {
+  async onChangePassword(): Promise<void> {
     this.message.set(null);
 
     const user = this.currentUser();

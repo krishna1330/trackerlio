@@ -1,14 +1,16 @@
 import { Injectable, signal, computed } from '@angular/core';
-import {
-  createClient,
+import type {
   SupabaseClient,
   User,
   Session,
   SignInWithPasswordCredentials,
-  SignUpWithPasswordCredentials,
+  SignUpWithPasswordCredentials} from '@supabase/supabase-js';
+import {
+  createClient
 } from '@supabase/supabase-js';
+
 import { environment } from '../../environments/environment';
-import { Profile } from '../models/database.types';
+import type { Profile } from '../models/database.types';
 
 @Injectable({
   providedIn: 'root',
@@ -165,28 +167,33 @@ export class SupabaseService {
   /**
    * Register a new user with email and password
    */
-  async signUp(credentials: SignUpWithPasswordCredentials) {
+  async signUp(credentials: SignUpWithPasswordCredentials): ReturnType<SupabaseClient['auth']['signUp']> {
     return this.supabase.auth.signUp(credentials);
   }
 
   /**
    * Sign in an existing user with email and password
    */
-  async signInWithPassword(credentials: SignInWithPasswordCredentials) {
+  async signInWithPassword(
+    credentials: SignInWithPasswordCredentials
+  ): ReturnType<SupabaseClient['auth']['signInWithPassword']> {
     return this.supabase.auth.signInWithPassword(credentials);
   }
 
   /**
    * Sign out the current user
    */
-  async signOut() {
+  async signOut(): ReturnType<SupabaseClient['auth']['signOut']> {
     return this.supabase.auth.signOut();
   }
 
   /**
    * Send password reset email
    */
-  async resetPasswordForEmail(email: string, redirectTo?: string) {
+  async resetPasswordForEmail(
+    email: string,
+    redirectTo?: string
+  ): ReturnType<SupabaseClient['auth']['resetPasswordForEmail']> {
     return this.supabase.auth.resetPasswordForEmail(email, {
       redirectTo,
     });

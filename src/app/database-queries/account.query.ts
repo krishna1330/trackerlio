@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
+
+import type { Account } from '../models/database.types';
 import { SupabaseService } from '../services/supabase.service';
-import { Account } from '../models/database.types';
 
 export interface CreateAccountDTO {
   account_name: string;

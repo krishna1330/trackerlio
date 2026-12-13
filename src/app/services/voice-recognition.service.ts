@@ -90,7 +90,9 @@ export class VoiceRecognitionService {
     if (this.recognition) {
       try {
         this.recognition.abort();
-      } catch (_) {}
+      } catch {
+        // Ignore recognition abort errors
+      }
       this.recognition = null;
     }
   }
@@ -190,7 +192,7 @@ export class VoiceRecognitionService {
 
         try {
           this.mediaRecorder.stop();
-        } catch (_) {
+        } catch {
           if (this.mediaStream) {
             this.mediaStream.getTracks().forEach((t) => t.stop());
             this.mediaStream = null;
@@ -220,7 +222,7 @@ export class VoiceRecognitionService {
   /**
    * Cancels any active listening and releases microphone hardware.
    */
-  cancelListening() {
+  cancelListening(): void {
     this.isStarting = false;
     this.isListening.set(false);
     this.stopWebSpeechRecognition();
@@ -228,7 +230,9 @@ export class VoiceRecognitionService {
     if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
       try {
         this.mediaRecorder.stop();
-      } catch (_) {}
+      } catch {
+        // Ignore recorder stop errors during cancel
+      }
     }
     if (this.mediaStream) {
       this.mediaStream.getTracks().forEach((t) => t.stop());

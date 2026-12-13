@@ -1,5 +1,5 @@
-import { Component, Input, inject, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, Input, inject, computed, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
   IonHeader,
@@ -30,6 +30,7 @@ import {
   personOutline,
   keyOutline,
 } from 'ionicons/icons';
+
 import { SupabaseService } from '../../services/supabase.service';
 
 @Component({
@@ -133,7 +134,7 @@ export class HeaderComponent {
   readonly isPopoverOpen = signal<boolean>(false);
   readonly popoverEvent = signal<Event | undefined>(undefined);
 
-  togglePopover(e: Event) {
+  togglePopover(e: Event): void {
     e.stopPropagation();
     if (this.isPopoverOpen()) {
       this.isPopoverOpen.set(false);
@@ -143,11 +144,11 @@ export class HeaderComponent {
     }
   }
 
-  closePopover() {
+  closePopover(): void {
     this.isPopoverOpen.set(false);
   }
 
-  async onSignOut() {
+  async onSignOut(): Promise<void> {
     this.closePopover();
     await this.supabase.signOut();
     this.router.navigate(['/home']);

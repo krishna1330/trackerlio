@@ -1,5 +1,6 @@
-import { Component, OnInit, inject, signal, computed, effect, untracked } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
+import type { OnInit} from '@angular/core';
+import { Component, inject, signal, computed, effect, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
@@ -35,14 +36,16 @@ import {
   mic,
   sparklesOutline,
 } from 'ionicons/icons';
-import { SupabaseService } from '../services/supabase.service';
+
 import { HeaderComponent } from '../components/header/header.component';
-import { ExpenseQueryService, CreateExpenseDTO } from '../database-queries/expense.query';
-import { CategoryQueryService } from '../database-queries/category.query';
 import { AccountQueryService } from '../database-queries/account.query';
-import { VoiceRecognitionService } from '../services/voice-recognition.service';
+import { CategoryQueryService } from '../database-queries/category.query';
+import type { CreateExpenseDTO } from '../database-queries/expense.query';
+import { ExpenseQueryService } from '../database-queries/expense.query';
+import type { Expense, Category, Account } from '../models/database.types';
+import { SupabaseService } from '../services/supabase.service';
 import { VoiceExpenseAiService } from '../services/voice-expense-ai.service';
-import { Expense, Category, Account } from '../models/database.types';
+import { VoiceRecognitionService } from '../services/voice-recognition.service';
 
 export interface MonthlyBarData {
   year: number;
@@ -263,7 +266,7 @@ export class HomePage implements OnInit {
     });
   }
 
-  async ngOnInit() {
+  async ngOnInit(): Promise<void> {
     if (this.supabase.currentUser()) {
       const profile = this.supabase.currentProfile();
       if (profile && profile.is_active === false) {
@@ -309,7 +312,7 @@ export class HomePage implements OnInit {
   // -----------------------------------------------------------------
   // Load Dashboard Data (Last 5 Months Bar History & Current Month Categories)
   // -----------------------------------------------------------------
-  async loadDashboardData() {
+  async loadDashboardData(): Promise<void> {
     this.dashboardLoading.set(true);
 
     try {
@@ -373,31 +376,31 @@ export class HomePage implements OnInit {
   // -----------------------------------------------------------------
   // Interactive Hover Handlers for Graphs
   // -----------------------------------------------------------------
-  onHoverSlice(slice: CategoryPieSlice | null) {
+  onHoverSlice(slice: CategoryPieSlice | null): void {
     this.activeCategorySlice.set(slice);
   }
 
-  onHoverBar(bar: MonthlyBarData | null) {
+  onHoverBar(bar: MonthlyBarData | null): void {
     this.activeBarData.set(bar);
   }
 
   // -----------------------------------------------------------------
   // Voice AI Expense Actions
   // -----------------------------------------------------------------
-  openVoiceModal() {
+  openVoiceModal(): void {
     this.manualVoiceCommand = '';
     this.voiceSpokenText.set('');
     this.isAiProcessing.set(false);
     this.isVoiceModalOpen.set(true);
   }
 
-  closeVoiceModal() {
+  closeVoiceModal(): void {
     this.voiceService.cancelListening();
     this.isVoiceModalOpen.set(false);
     this.isAiProcessing.set(false);
   }
 
-  async startListeningVoice() {
+  async startListeningVoice(): Promise<void> {
     if (this.voiceService.isListening()) return;
     this.voiceSpokenText.set('');
     try {
@@ -408,7 +411,7 @@ export class HomePage implements OnInit {
     }
   }
 
-  async stopVoiceAndProcess() {
+  async stopVoiceAndProcess(): Promise<void> {
     if (!this.voiceService.isListening()) return;
     this.isAiProcessing.set(true);
     try {
@@ -420,7 +423,7 @@ export class HomePage implements OnInit {
     }
   }
 
-  async processTextCommand() {
+  async processTextCommand(): Promise<void> {
     const text = this.manualVoiceCommand.trim();
     if (!text) return;
     await this.processVoiceResult({
@@ -430,7 +433,7 @@ export class HomePage implements OnInit {
     });
   }
 
-  async processVoiceResult(result: { text: string; audioBase64: string; mimeType: string }) {
+  async processVoiceResult(result: { text: string; audioBase64: string; mimeType: string }): Promise<void> {
     this.isAiProcessing.set(true);
     const displayText = result.text || (result.audioBase64 ? 'Processing your voice note...' : '');
     this.voiceSpokenText.set(displayText);
@@ -472,7 +475,7 @@ export class HomePage implements OnInit {
   // -----------------------------------------------------------------
   // Add Expense Modal Actions
   // -----------------------------------------------------------------
-  openAddExpenseModal() {
+  openAddExpenseModal(): void {
     this.newExpenseName = '';
     this.newExpenseAmount = null;
     this.newExpenseDate = this.getTodayDateString();
@@ -483,11 +486,11 @@ export class HomePage implements OnInit {
     this.isAddModalOpen.set(true);
   }
 
-  closeAddExpenseModal() {
+  closeAddExpenseModal(): void {
     this.isAddModalOpen.set(false);
   }
 
-  async onSaveExpense() {
+  async onSaveExpense(): Promise<void> {
     if (!this.newExpenseName.trim()) {
       this.showToast('Please enter an expense name', 'warning');
       return;
@@ -520,7 +523,7 @@ export class HomePage implements OnInit {
       is_active: true,
     };
 
-    const { data, error } = await this.expenseQuery.createExpense(payload);
+    const { error } = await this.expenseQuery.createExpense(payload);
     this.isSubmittingExpense.set(false);
 
     if (error) {
@@ -535,11 +538,11 @@ export class HomePage implements OnInit {
   // -----------------------------------------------------------------
   // Auth Form (Logged Out State)
   // -----------------------------------------------------------------
-  toggleShowPassword() {
+  toggleShowPassword(): void {
     this.showPassword = !this.showPassword;
   }
 
-  async onSignIn() {
+  async onSignIn(): Promise<void> {
     const trimmedEmail = this.email.trim();
     if (!trimmedEmail || !this.password) {
       this.authMessage.set({ type: 'error', text: 'Please enter both your email address and password.' });
@@ -594,7 +597,7 @@ export class HomePage implements OnInit {
     }
   }
 
-  goToExpenses() {
+  goToExpenses(): void {
     this.router.navigate(['/expenses']);
   }
 

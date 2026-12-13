@@ -1,5 +1,6 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import type { OnInit} from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
@@ -23,10 +24,10 @@ import {
   cardOutline,
   calendarOutline,
 } from 'ionicons/icons';
-import { SupabaseService } from '../services/supabase.service';
-import { UserQueryService } from '../database-queries/user.query';
+
 import { HeaderComponent } from '../components/header/header.component';
-import { Profile } from '../models/database.types';
+import { UserQueryService } from '../database-queries/user.query';
+import { SupabaseService } from '../services/supabase.service';
 
 @Component({
   selector: 'app-profile',
@@ -114,11 +115,11 @@ export class ProfilePage implements OnInit {
     });
   }
 
-  async ngOnInit() {
+  async ngOnInit(): Promise<void> {
     await this.loadProfileData();
   }
 
-  async loadProfileData() {
+  async loadProfileData(): Promise<void> {
     this.loading.set(true);
     this.message.set(null);
 
@@ -158,7 +159,7 @@ export class ProfilePage implements OnInit {
     }
   }
 
-  async onSaveProfile() {
+  async onSaveProfile(): Promise<void> {
     const trimmedFirst = this.firstName.trim();
     const trimmedLast = this.lastName.trim();
 
@@ -206,7 +207,7 @@ export class ProfilePage implements OnInit {
     }
   }
 
-  copyUserId() {
+  copyUserId(): void {
     if (!this.userId) return;
     navigator.clipboard.writeText(this.userId);
     this.copiedId.set(true);

@@ -1,5 +1,6 @@
-import { Component, inject, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import type { OnInit } from '@angular/core';
+import { Component, inject, computed } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
 import { StatusBar, Style } from '@capacitor/status-bar';
@@ -36,6 +37,7 @@ import {
   cardOutline,
   pieChartOutline,
 } from 'ionicons/icons';
+
 import { SupabaseService } from './services/supabase.service';
 
 @Component({
@@ -137,7 +139,7 @@ export class AppComponent implements OnInit {
     });
   }
 
-  async ngOnInit() {
+  async ngOnInit(): Promise<void> {
     if (Capacitor.isNativePlatform()) {
       try {
         await StatusBar.setStyle({ style: Style.Dark });
@@ -152,12 +154,12 @@ export class AppComponent implements OnInit {
     }
   }
 
-  async closeMenuOnMobile() {
+  async closeMenuOnMobile(): Promise<void> {
     // Closes the drawer on mobile after clicking a link
     await this.menuCtrl.close();
   }
 
-  async onSignOut() {
+  async onSignOut(): Promise<void> {
     await this.supabase.signOut();
     await this.closeMenuOnMobile();
     this.router.navigate(['/home']);

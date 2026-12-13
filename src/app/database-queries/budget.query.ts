@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
+
+import type { Budget, Category } from '../models/database.types';
 import { SupabaseService } from '../services/supabase.service';
-import { Budget, Category, Expense } from '../models/database.types';
 
 export interface CreateBudgetDTO {
   category_id: string;

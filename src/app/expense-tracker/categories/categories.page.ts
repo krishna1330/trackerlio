@@ -1,5 +1,6 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import type { OnInit} from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonContent,
@@ -23,10 +24,12 @@ import {
   checkmarkCircleOutline,
   chevronDownOutline,
 } from 'ionicons/icons';
+
 import { HeaderComponent } from '../../components/header/header.component';
-import { CategoryQueryService, CreateCategoryDTO, UpdateCategoryDTO } from '../../database-queries/category.query';
+import type { CreateCategoryDTO, UpdateCategoryDTO } from '../../database-queries/category.query';
+import { CategoryQueryService } from '../../database-queries/category.query';
 import { ExpenseQueryService } from '../../database-queries/expense.query';
-import { Category, Expense } from '../../models/database.types';
+import type { Category, Expense } from '../../models/database.types';
 
 @Component({
   selector: 'app-categories',
@@ -97,11 +100,11 @@ export class CategoriesPage implements OnInit {
     });
   }
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.loadCategories();
   }
 
-  async loadCategories() {
+  async loadCategories(): Promise<void> {
     this.loading.set(true);
     this.errorMessage.set(null);
 
@@ -117,14 +120,14 @@ export class CategoriesPage implements OnInit {
     this.loading.set(false);
   }
 
-  async handleRefresh(event: CustomEvent) {
+  async handleRefresh(event: CustomEvent): Promise<void> {
     this.categoryExpenses.set({});
     await this.loadCategories();
     (event.target as HTMLIonRefresherElement).complete();
   }
 
   // Toggle Category Accordion to show all expenses under this category
-  async toggleCategoryExpand(cat: Category, event?: Event) {
+  async toggleCategoryExpand(cat: Category, event?: Event): Promise<void> {
     if (event) event.stopPropagation();
 
     const current = new Set(this.expandedCategoryIds());
@@ -157,7 +160,7 @@ export class CategoriesPage implements OnInit {
   }
 
   // Open modal for Adding
-  openAddModal() {
+  openAddModal(): void {
     this.isEditing.set(false);
     this.editingCategoryId = null;
     this.categoryName = '';
@@ -166,7 +169,7 @@ export class CategoriesPage implements OnInit {
   }
 
   // Open modal for Editing
-  openEditModal(cat: Category, event: Event) {
+  openEditModal(cat: Category, event: Event): void {
     event.stopPropagation();
     this.isEditing.set(true);
     this.editingCategoryId = cat.id;
@@ -175,12 +178,12 @@ export class CategoriesPage implements OnInit {
     this.isModalOpen.set(true);
   }
 
-  closeModal() {
+  closeModal(): void {
     this.isModalOpen.set(false);
   }
 
   // Save (Create or Update)
-  async onSaveCategory() {
+  async onSaveCategory(): Promise<void> {
     if (!this.categoryName.trim()) {
       this.showToast('Please enter a category name', 'warning');
       return;
@@ -195,7 +198,7 @@ export class CategoriesPage implements OnInit {
         is_active: this.isActive,
       };
 
-      const { data, error } = await this.categoryQuery.updateCategory(this.editingCategoryId, updates);
+      const { error } = await this.categoryQuery.updateCategory(this.editingCategoryId, updates);
       this.isSubmitting.set(false);
 
       if (error) {
@@ -212,7 +215,7 @@ export class CategoriesPage implements OnInit {
         is_active: this.isActive,
       };
 
-      const { data, error } = await this.categoryQuery.createCategory(payload);
+      const { error } = await this.categoryQuery.createCategory(payload);
       this.isSubmitting.set(false);
 
       if (error) {
@@ -226,7 +229,7 @@ export class CategoriesPage implements OnInit {
   }
 
   // Delete
-  async onDeleteCategory(cat: Category, event: Event) {
+  async onDeleteCategory(cat: Category, event: Event): Promise<void> {
     event.stopPropagation();
     const confirmed = confirm(`Are you sure you want to delete category "${cat.category_name}"?`);
     if (!confirmed) return;
