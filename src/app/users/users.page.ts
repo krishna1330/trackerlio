@@ -13,7 +13,6 @@ import {
   IonModal,
   IonToggle,
   ToastController,
-  AlertController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
@@ -39,6 +38,7 @@ import { HeaderComponent } from '../components/header/header.component';
 import type { CreateUserDTO } from '../database-queries/user.query';
 import { UserQueryService } from '../database-queries/user.query';
 import type { Profile } from '../models/database.types';
+import { ConfirmDialogService } from '../services/confirm-dialog.service';
 import { SupabaseService } from '../services/supabase.service';
 
 @Component({
@@ -64,7 +64,7 @@ export class UsersPage implements OnInit {
   private readonly supabase = inject(SupabaseService);
   private readonly userQuery = inject(UserQueryService);
   private readonly toastCtrl = inject(ToastController);
-  private readonly alertCtrl = inject(AlertController);
+  private readonly confirmDialog = inject(ConfirmDialogService);
 
   readonly isAdmin = this.supabase.isAdmin;
 
@@ -219,26 +219,18 @@ export class UsersPage implements OnInit {
 
     const newStatus = !profile.is_active;
 
-    // Show quick confirmation alert for deactivation
+    // Show quick confirmation modal for deactivation
     if (!newStatus) {
-      const alert = await this.alertCtrl.create({
-        header: 'Deactivate User',
+      const confirmed = await this.confirmDialog.confirm({
+        eyebrow: 'CONFIRM STATUS',
+        title: 'Deactivate User?',
         message: `Are you sure you want to deactivate "${this.getFullName(profile)}"? Inactive users cannot log in.`,
-        buttons: [
-          {
-            text: 'Cancel',
-            role: 'cancel',
-          },
-          {
-            text: 'Deactivate',
-            role: 'destructive',
-            handler: () => {
-              this.applyStatusChange(profile, newStatus);
-            },
-          },
-        ],
+        confirmText: 'Deactivate',
+        cancelText: 'Cancel',
+        variant: 'warning',
       });
-      await alert.present();
+      if (!confirmed) return;
+      await this.applyStatusChange(profile, newStatus);
       return;
     }
 

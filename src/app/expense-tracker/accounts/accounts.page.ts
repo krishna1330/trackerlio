@@ -29,6 +29,7 @@ import { HeaderComponent } from '../../components/header/header.component';
 import type { CreateAccountDTO, UpdateAccountDTO } from '../../database-queries/account.query';
 import { AccountQueryService } from '../../database-queries/account.query';
 import type { Account } from '../../models/database.types';
+import { ConfirmDialogService } from '../../services/confirm-dialog.service';
 
 @Component({
   selector: 'app-accounts',
@@ -49,6 +50,7 @@ import type { Account } from '../../models/database.types';
 export class AccountsPage implements OnInit {
   private readonly accountQuery = inject(AccountQueryService);
   private readonly toastCtrl = inject(ToastController);
+  private readonly confirmDialog = inject(ConfirmDialogService);
 
   readonly accounts = signal<Account[]>([]);
   readonly loading = signal<boolean>(true);
@@ -212,7 +214,14 @@ export class AccountsPage implements OnInit {
   // Delete
   async onDeleteAccount(acc: Account, event: Event): Promise<void> {
     event.stopPropagation();
-    const confirmed = confirm(`Are you sure you want to delete "${acc.account_name}"?`);
+    const confirmed = await this.confirmDialog.confirm({
+      eyebrow: 'DELETE ACCOUNT',
+      title: 'Delete Account?',
+      message: `Are you sure you want to delete "${acc.account_name}"?`,
+      confirmText: 'Delete',
+      cancelText: 'Cancel',
+      variant: 'danger',
+    });
     if (!confirmed) return;
 
     const { success, error } = await this.accountQuery.deleteAccount(acc.id, true);

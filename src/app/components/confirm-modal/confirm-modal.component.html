@@ -1,0 +1,30 @@
+<div class="confirm-modal-card" [class]="'variant-' + variant">
+  <div class="confirm-header-row">
+    <div class="confirm-icon-badge">
+      <ion-icon [name]="iconName"></ion-icon>
+    </div>
+    <button
+      type="button"
+      class="confirm-close-btn"
+      (click)="onCancel()"
+      aria-label="Close confirmation dialog"
+    >
+      <ion-icon name="close-outline"></ion-icon>
+    </button>
+  </div>
+
+  <div class="confirm-body">
+    <span class="confirm-eyebrow">{{ eyebrow }}</span>
+    <h3 class="confirm-title">{{ title }}</h3>
+    <p class="confirm-message">{{ message }}</p>
+  </div>
+
+  <div class="confirm-actions">
+    <button type="button" class="confirm-cancel-btn" (click)="onCancel()">
+      <span>{{ cancelText }}</span>
+    </button>
+    <button type="button" class="confirm-submit-btn" (click)="onConfirm()">
+      <span>{{ confirmText }}</span>
+    </button>
+  </div>
+</div>

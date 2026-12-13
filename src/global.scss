@@ -111,4 +111,23 @@ ion-content {
   --padding-bottom: var(--app-safe-area-bottom, env(safe-area-inset-bottom, 0px));
 }
 
+/* Global Custom Confirmation Modal Styling */
+ion-modal.confirm-dialog-modal {
+  --background: transparent;
+  --backdrop-opacity: 0.72;
+  --width: 90%;
+  --max-width: 400px;
+  --height: auto;
+  --border-radius: 24px;
+}
+
+ion-modal.confirm-dialog-modal::part(content) {
+  border-radius: 24px;
+  background: transparent;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.72);
+  margin: auto;
+  overflow: hidden;
+}
+
+
 

@@ -30,6 +30,7 @@ import type { CreateCategoryDTO, UpdateCategoryDTO } from '../../database-querie
 import { CategoryQueryService } from '../../database-queries/category.query';
 import { ExpenseQueryService } from '../../database-queries/expense.query';
 import type { Category, Expense } from '../../models/database.types';
+import { ConfirmDialogService } from '../../services/confirm-dialog.service';
 
 @Component({
   selector: 'app-categories',
@@ -51,6 +52,7 @@ export class CategoriesPage implements OnInit {
   private readonly categoryQuery = inject(CategoryQueryService);
   private readonly expenseQuery = inject(ExpenseQueryService);
   private readonly toastCtrl = inject(ToastController);
+  private readonly confirmDialog = inject(ConfirmDialogService);
 
   readonly categories = signal<Category[]>([]);
   readonly loading = signal<boolean>(true);
@@ -231,7 +233,14 @@ export class CategoriesPage implements OnInit {
   // Delete
   async onDeleteCategory(cat: Category, event: Event): Promise<void> {
     event.stopPropagation();
-    const confirmed = confirm(`Are you sure you want to delete category "${cat.category_name}"?`);
+    const confirmed = await this.confirmDialog.confirm({
+      eyebrow: 'DELETE CATEGORY',
+      title: 'Delete Category?',
+      message: `Are you sure you want to delete category "${cat.category_name}"?`,
+      confirmText: 'Delete',
+      cancelText: 'Cancel',
+      variant: 'danger',
+    });
     if (!confirmed) return;
 
     const { success, error } = await this.categoryQuery.deleteCategory(cat.id, true);

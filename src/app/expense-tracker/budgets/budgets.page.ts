@@ -35,6 +35,7 @@ import { HeaderComponent } from '../../components/header/header.component';
 import type { CreateBudgetDTO, UpdateBudgetDTO } from '../../database-queries/budget.query';
 import { BudgetQueryService } from '../../database-queries/budget.query';
 import type { Budget, Category } from '../../models/database.types';
+import { ConfirmDialogService } from '../../services/confirm-dialog.service';
 
 export interface MonthOption {
   value: number;
@@ -62,6 +63,7 @@ export interface MonthOption {
 export class BudgetsPage implements OnInit {
   private readonly budgetQuery = inject(BudgetQueryService);
   private readonly toastCtrl = inject(ToastController);
+  private readonly confirmDialog = inject(ConfirmDialogService);
 
   private readonly today = new Date();
 
@@ -365,7 +367,14 @@ export class BudgetsPage implements OnInit {
   async onDeleteBudget(budget: Budget, event: Event): Promise<void> {
     event.stopPropagation();
     const catName = this.getCategoryName(budget);
-    const confirmed = confirm(`Delete budget for "${catName}" (₹${budget.amount})?`);
+    const confirmed = await this.confirmDialog.confirm({
+      eyebrow: 'DELETE BUDGET',
+      title: 'Delete Budget?',
+      message: `Are you sure you want to delete the budget for "${catName}" (₹${budget.amount})?`,
+      confirmText: 'Delete',
+      cancelText: 'Cancel',
+      variant: 'danger',
+    });
     if (!confirmed) return;
 
     const { success, error } = await this.budgetQuery.deleteBudget(budget.id, true);

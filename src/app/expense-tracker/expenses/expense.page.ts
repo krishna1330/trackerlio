@@ -43,6 +43,7 @@ import { BudgetQueryService } from '../../database-queries/budget.query';
 import type { CreateExpenseDTO, UpdateExpenseDTO } from '../../database-queries/expense.query';
 import { ExpenseQueryService } from '../../database-queries/expense.query';
 import type { Expense, Category, Account, Budget } from '../../models/database.types';
+import { ConfirmDialogService } from '../../services/confirm-dialog.service';
 import { SupabaseService } from '../../services/supabase.service';
 import { VoiceExpenseAiService } from '../../services/voice-expense-ai.service';
 import { VoiceRecognitionService } from '../../services/voice-recognition.service';
@@ -89,6 +90,7 @@ export class ExpensePage implements OnInit {
   private readonly expenseQuery = inject(ExpenseQueryService);
   private readonly budgetQuery = inject(BudgetQueryService);
   private readonly toastCtrl = inject(ToastController);
+  private readonly confirmDialog = inject(ConfirmDialogService);
 
   private readonly today = new Date();
 
@@ -578,7 +580,14 @@ export class ExpensePage implements OnInit {
 
   async onDeleteExpense(expense: Expense, event: Event): Promise<void> {
     event.stopPropagation();
-    const confirmed = confirm(`Delete "${expense.expense_name}" (${expense.amount})?`);
+    const confirmed = await this.confirmDialog.confirm({
+      eyebrow: 'DELETE EXPENSE',
+      title: 'Delete Expense?',
+      message: `Are you sure you want to delete "${expense.expense_name}" (₹${expense.amount})?`,
+      confirmText: 'Delete',
+      cancelText: 'Cancel',
+      variant: 'danger',
+    });
     if (!confirmed) return;
 
     const { success, error } = await this.expenseQuery.deleteExpense(expense.id, true);
@@ -658,7 +667,14 @@ export class ExpensePage implements OnInit {
 
   async onDeleteBudgetFromCategoryView(): Promise<void> {
     if (!this.budgetModalExistingId) return;
-    const confirmed = confirm(`Delete budget for "${this.budgetModalCategoryName}"?`);
+    const confirmed = await this.confirmDialog.confirm({
+      eyebrow: 'REMOVE BUDGET',
+      title: 'Remove Category Budget?',
+      message: `Are you sure you want to remove the budget for "${this.budgetModalCategoryName}"?`,
+      confirmText: 'Remove',
+      cancelText: 'Cancel',
+      variant: 'danger',
+    });
     if (!confirmed) return;
 
     this.isBudgetSubmitting.set(true);
