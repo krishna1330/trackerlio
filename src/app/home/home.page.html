@@ -124,7 +124,6 @@
             <span>Voice</span>
           </button>
           <button type="button" class="dashboard-add-btn" (click)="openAddExpenseModal()">
-            <ion-icon name="add-outline"></ion-icon>
             <span>Add expense</span>
           </button>
         </div>
@@ -247,7 +246,6 @@
                 <h4>No expenses this month yet</h4>
                 <p>Add your first expense to see your category breakdown pie chart.</p>
                 <button type="button" class="btn-primary-action small-btn" (click)="openAddExpenseModal()">
-                  <ion-icon name="add-outline"></ion-icon>
                   <span>Add Expense</span>
                 </button>
               </div>
@@ -355,8 +353,9 @@
           <div class="modal-body-content">
             <!-- Expense Name -->
             <div class="form-field-group">
-              <label class="field-label">Expense Name *</label>
+              <label class="field-label" for="expense-name">Expense Name *</label>
               <input
+                id="expense-name"
                 type="text"
                 [(ngModel)]="newExpenseName"
                 placeholder="e.g. Grocery, Petrol, Dinner"

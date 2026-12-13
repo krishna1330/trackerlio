@@ -20,7 +20,6 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
-  addOutline,
   cardOutline,
   walletOutline,
   businessOutline,
@@ -103,7 +102,6 @@ export class AccountsPage implements OnInit {
 
   constructor() {
     addIcons({
-      addOutline,
       cardOutline,
       walletOutline,
       businessOutline,

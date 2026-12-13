@@ -12,7 +12,6 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
-  addOutline,
   pricetagOutline,
   pricetagsOutline,
   createOutline,
@@ -85,7 +84,6 @@ export class CategoriesPage implements OnInit {
 
   constructor() {
     addIcons({
-      addOutline,
       pricetagOutline,
       pricetagsOutline,
       createOutline,

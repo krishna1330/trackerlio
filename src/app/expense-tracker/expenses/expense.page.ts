@@ -34,7 +34,6 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
-  addOutline,
   calendarOutline,
   calendarNumberOutline,
   walletOutline,
@@ -313,7 +312,6 @@ export class ExpensePage implements OnInit {
 
   constructor() {
     addIcons({
-      addOutline,
       calendarOutline,
       calendarNumberOutline,
       walletOutline,

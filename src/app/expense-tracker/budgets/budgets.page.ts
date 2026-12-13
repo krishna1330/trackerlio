@@ -14,7 +14,6 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
-  addOutline,
   pieChartOutline,
   calendarOutline,
   createOutline,
@@ -157,7 +156,6 @@ export class BudgetsPage implements OnInit {
 
   constructor() {
     addIcons({
-      addOutline,
       pieChartOutline,
       calendarOutline,
       createOutline,
