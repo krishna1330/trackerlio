@@ -4,9 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import {
   IonHeader,
   IonToolbar,
-  IonTitle,
   IonButtons,
-  IonButton,
   IonBackButton,
   IonMenuButton,
   IonIcon,
@@ -14,7 +12,6 @@ import {
   IonList,
   IonItem,
   IonLabel,
-  IonBadge,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
@@ -42,9 +39,7 @@ import { SupabaseService } from '../../services/supabase.service';
     RouterLink,
     IonHeader,
     IonToolbar,
-    IonTitle,
     IonButtons,
-    IonButton,
     IonBackButton,
     IonMenuButton,
     IonIcon,
@@ -52,7 +47,6 @@ import { SupabaseService } from '../../services/supabase.service';
     IonList,
     IonItem,
     IonLabel,
-    IonBadge,
   ],
 })
 export class HeaderComponent {
