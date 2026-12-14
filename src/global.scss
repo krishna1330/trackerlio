@@ -143,17 +143,17 @@ ion-content {
 /* Global Custom Confirmation Modal Styling */
 ion-modal.confirm-dialog-modal {
   --background: transparent;
-  --backdrop-opacity: 0.72;
+  --backdrop-opacity: 0.65;
   --width: 90%;
-  --max-width: 400px;
+  --max-width: 340px;
   --height: auto;
-  --border-radius: 24px;
+  --border-radius: 16px;
 }
 
 ion-modal.confirm-dialog-modal::part(content) {
-  border-radius: 24px;
+  border-radius: 16px;
   background: transparent;
-  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.72);
+  box-shadow: var(--app-shadow-modal, 0 24px 56px rgba(0, 0, 0, 0.72));
   margin: auto;
   overflow: hidden;
 }

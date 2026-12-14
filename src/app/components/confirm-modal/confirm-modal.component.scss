@@ -2,11 +2,11 @@
   width: 100%;
   background: var(--app-surface, #151624);
   border: 1px solid var(--app-border-strong, rgba(255, 255, 255, 0.12));
-  border-radius: 24px;
-  padding: 24px;
+  border-radius: 16px;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   box-shadow: var(--app-shadow-modal, 0 20px 48px rgba(0, 0, 0, 0.65));
 
   &.variant-danger {
@@ -86,28 +86,28 @@
   gap: 12px;
 
   .confirm-icon-badge {
-    width: 46px;
-    height: 46px;
-    border-radius: 14px;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
     border: 1px solid transparent;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.35rem;
+    font-size: 1.15rem;
     flex-shrink: 0;
   }
 
   .confirm-close-btn {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
     background: var(--app-hover-bg, rgba(255, 255, 255, 0.05));
     border: 1px solid var(--app-border, rgba(255, 255, 255, 0.08));
     color: var(--app-text-muted, #9ca3af);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.15rem;
+    font-size: 0.95rem;
     cursor: pointer;
     transition: all 0.2s ease;
 
@@ -132,7 +132,7 @@
 
   .confirm-title {
     margin: 0;
-    font-size: 1.2rem;
+    font-size: 1.05rem;
     font-weight: 700;
     color: var(--app-text, #ffffff);
     letter-spacing: -0.2px;
@@ -140,8 +140,8 @@
 
   .confirm-message {
     margin: 0;
-    font-size: 0.88rem;
-    line-height: 1.5;
+    font-size: 0.82rem;
+    line-height: 1.45;
     color: var(--app-text-muted, #9ca3af);
     word-break: break-word;
   }
@@ -150,14 +150,17 @@
 .confirm-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: flex-end;
+  gap: 8px;
   margin-top: 4px;
 
   button {
-    flex: 1;
-    min-height: 44px;
-    border-radius: 12px;
-    font-size: 0.9rem;
+    min-width: 84px;
+    height: 34px;
+    min-height: 34px;
+    padding: 0 14px;
+    border-radius: 8px;
+    font-size: 0.82rem;
     font-weight: 600;
     font-family: inherit;
     cursor: pointer;

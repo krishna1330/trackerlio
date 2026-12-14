@@ -128,8 +128,8 @@
   gap: 10px;
   background: var(--app-surface, #151624);
   border: 1px solid rgba(139, 92, 246, 0.28);
-  border-radius: 16px;
-  padding: 6px 8px 6px 10px;
+  border-radius: 11px;
+  padding: 4px 5px 4px 7px;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
@@ -184,9 +184,9 @@
   }
 
   .quick-ai-submit-btn {
-    width: 38px;
-    height: 38px;
-    border-radius: 11px;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
     background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%);
     border: none;
     color: #ffffff;
@@ -224,7 +224,7 @@
   background: var(--app-surface, #151624);
   border: 1px solid var(--app-border, rgba(255, 255, 255, 0.08));
   border-radius: 16px;
-  padding: 14px 18px;
+  padding: 10px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -289,16 +289,20 @@
       position: relative;
       background: var(--app-surface-3, #202234);
       border: 1px solid var(--app-border-strong, rgba(255, 255, 255, 0.12));
-      border-radius: 10px;
-      padding: 2px 28px 2px 14px;
-      min-width: 110px;
+      border-radius: 8px;
+      padding: 0 24px 0 10px;
+      height: 32px;
+      min-width: 96px;
       display: flex;
       align-items: center;
 
       .custom-period-select {
         --color: var(--app-text, #ffffff);
         color: var(--app-text, #ffffff);
-        font-size: 0.95rem;
+        min-height: 30px;
+        --padding-top: 0;
+        --padding-bottom: 0;
+        font-size: 0.8rem;
         font-weight: 600;
         width: 100%;
 
@@ -874,8 +878,9 @@
     max-width: 420px;
     background: var(--app-surface, #151624);
     border: 1px solid var(--app-border-strong, rgba(255, 255, 255, 0.12));
-    border-radius: 999px;
-    padding: 8px 16px;
+    border-radius: 9px;
+    padding: 4px 11px;
+    height: 33px;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -891,7 +896,7 @@
       border: none;
       outline: none;
       color: var(--app-text, #ffffff);
-      font-size: 0.9rem;
+      font-size: 0.82rem;
 
       &::placeholder {
         color: var(--app-text-subtle, #6b7280);
@@ -1177,13 +1182,13 @@
 .add-expense-modal {
   --background: transparent;
   --width: 92%;
-  --max-width: 520px;
+  --max-width: 430px;
   --height: auto;
   --max-height: 90vh;
-  --border-radius: 24px;
+  --border-radius: 16px;
 
   &::part(content) {
-    border-radius: 24px;
+    border-radius: 16px;
     background: transparent;
     box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
     max-height: 90vh;
@@ -1194,8 +1199,8 @@
 .modal-wrapper-card {
   background: var(--app-surface-2, #181928);
   border: 1px solid var(--app-border-strong, rgba(255, 255, 255, 0.12));
-  border-radius: 24px;
-  padding: 22px 22px 26px 22px;
+  border-radius: 16px;
+  padding: 16px 18px 18px;
   color: var(--app-text, #ffffff);
   display: flex;
   flex-direction: column;
@@ -1207,7 +1212,7 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
   flex-shrink: 0;
 
   .modal-title-box {
@@ -1216,14 +1221,14 @@
     gap: 2px;
 
     .modal-eyebrow {
-      font-size: 0.7rem;
+      font-size: 0.65rem;
       font-weight: 700;
       color: var(--app-accent-text, #a78bfa);
       letter-spacing: 0.8px;
     }
 
     h3 {
-      font-size: 1.35rem;
+      font-size: 1.08rem;
       font-weight: 700;
       color: var(--app-text, #ffffff);
       margin: 0;
@@ -1420,9 +1425,9 @@
     background: var(--app-border, rgba(255, 255, 255, 0.08));
     border: none;
     color: var(--app-text-muted, #9ca3af);
-    font-size: 1.25rem;
-    width: 34px;
-    height: 34px;
+    font-size: 1rem;
+    width: 28px;
+    height: 28px;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -1484,7 +1489,7 @@
 .modal-body-content {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   overflow-y: auto;
   padding-right: 4px;
   padding-bottom: 8px;
@@ -1493,10 +1498,10 @@
 .form-field-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 
   .field-label {
-    font-size: 0.8rem;
+    font-size: 0.74rem;
     font-weight: 600;
     color: var(--app-text-muted, #9ca3af);
   }
@@ -1504,10 +1509,11 @@
   .modal-text-input {
     background: var(--app-surface-3, #202235);
     border: 1px solid var(--app-border-strong, rgba(255, 255, 255, 0.12));
-    border-radius: 10px;
-    padding: 11px 14px;
+    border-radius: 8px;
+    height: 35px;
+    padding: 6px 10px;
     color: var(--app-text, #ffffff);
-    font-size: 0.92rem;
+    font-size: 0.83rem;
     outline: none;
     font-family: inherit;
     box-sizing: border-box;
@@ -1534,10 +1540,11 @@
       width: 100%;
       background: var(--app-surface-3, #202235);
       border: 1px solid var(--app-border-strong, rgba(255, 255, 255, 0.12));
-      border-radius: 10px;
-      padding: 11px 40px 11px 14px;
+      border-radius: 8px;
+      height: 35px;
+      padding: 6px 32px 6px 10px;
       color: var(--app-text, #ffffff);
-      font-size: 0.92rem;
+      font-size: 0.83rem;
       outline: none;
       font-family: inherit;
       box-sizing: border-box;
@@ -1573,11 +1580,11 @@
 
     .select-chevron-icon {
       position: absolute;
-      right: 14px;
+      right: 10px;
       top: 50%;
       transform: translateY(-50%);
       color: var(--app-accent-text, #a78bfa);
-      font-size: 1.1rem;
+      font-size: 0.95rem;
       pointer-events: none;
       transition: color 0.2s ease;
     }
@@ -1597,7 +1604,7 @@
     border: 1px solid rgba(239, 68, 68, 0.35);
     border-radius: 10px;
     padding: 9px 12px;
-    color: #fca5a5;
+    color: var(--app-danger-text, #fca5a5);
     font-size: 0.79rem;
     line-height: 1.4;
     display: flex;
@@ -1614,16 +1621,20 @@
 }
 
 .modal-submit-btn {
-  margin-top: 10px;
+  margin-top: 8px;
   margin-bottom: 2px;
+  align-self: flex-end;
+  width: auto;
+  min-width: 124px;
+  padding: 0 18px;
   background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%);
   color: #ffffff;
   border: none;
-  min-height: 48px;
-  height: 48px;
-  border-radius: 12px;
-  font-size: 1rem;
-  font-weight: 700;
+  min-height: 34px;
+  height: 34px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
   cursor: pointer;
   box-shadow: 0 4px 16px rgba(139, 92, 246, 0.4);
   display: flex;
@@ -1647,13 +1658,13 @@
 .category-budget-modal {
   --background: transparent;
   --width: 92%;
-  --max-width: 460px;
+  --max-width: 380px;
   --height: auto;
   --max-height: 80vh;
-  --border-radius: 24px;
+  --border-radius: 16px;
 
   &::part(content) {
-    border-radius: 24px;
+    border-radius: 16px;
     background: transparent;
     box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
     max-height: 80vh;
@@ -1681,23 +1692,29 @@
 
 .modal-actions-dual {
   display: flex;
-  flex-direction: column;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: flex-start;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 8px;
 
   .modal-submit-btn {
     margin: 0;
-    width: 100%;
+    width: auto;
+    min-width: 112px;
   }
 
   .modal-delete-budget-btn {
-    width: 100%;
-    min-height: 44px;
+    width: auto;
+    min-width: 108px;
+    height: 34px;
+    min-height: 34px;
+    padding: 0 14px;
     background: transparent;
     border: 1px solid rgba(239, 68, 68, 0.4);
     color: var(--app-danger-text, #f87171);
-    border-radius: 12px;
-    font-size: 0.92rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.15s ease;
@@ -2058,10 +2075,10 @@
   --width: 90%;
   --max-width: 420px;
   --height: auto;
-  --border-radius: 24px;
+  --border-radius: 16px;
 
   &::part(content) {
-    border-radius: 24px;
+    border-radius: 16px;
     background: transparent;
     box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
     margin: auto;
