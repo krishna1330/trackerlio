@@ -35,6 +35,7 @@ import {
   pricetagOutline,
   timeOutline,
   chevronDownOutline,
+  chevronForwardOutline,
   micOutline,
   mic,
   sparklesOutline,
@@ -190,6 +191,8 @@ export class HomePage implements OnInit, ViewWillEnter {
   readonly periodExpenses = signal<Expense[]>([]);
   readonly periodIncomes = signal<Income[]>([]);
   readonly periodBudgets = signal<Budget[]>([]);
+  readonly yearTotalIncome = signal<number>(0);
+  readonly yearTotalExpense = signal<number>(0);
   readonly monthlyComparisonHistory = signal<MonthlyBarData[]>([]);
   readonly activeCategorySlice = signal<CategoryPieSlice | null>(null);
   readonly activeBarData = signal<MonthlyBarData | null>(null);
@@ -258,6 +261,32 @@ export class HomePage implements OnInit, ViewWillEnter {
     const inc = this.totalIncome();
     if (inc <= 0) return 0;
     return Math.round((this.netBalance() / inc) * 100);
+  });
+
+  readonly yearSaved = computed(() => this.yearTotalIncome() - this.yearTotalExpense());
+
+  readonly absYearSaved = computed(() => Math.abs(this.yearSaved()));
+
+  readonly yearSavingsRatePercent = computed(() => {
+    const inc = this.yearTotalIncome();
+    if (inc <= 0) return 0;
+    return Math.round((this.yearSaved() / inc) * 100);
+  });
+
+  readonly chartTotalSaved = computed(() => {
+    return this.monthlyComparisonHistory().reduce((sum, b) => sum + b.netBalance, 0);
+  });
+
+  readonly absChartTotalSaved = computed(() => Math.abs(this.chartTotalSaved()));
+
+  readonly activeMonthsCount = computed(() => {
+    return this.monthlyComparisonHistory().filter((b) => b.incomeTotal > 0 || b.expenseTotal > 0).length;
+  });
+
+  readonly surplusMonthsCount = computed(() => {
+    return this.monthlyComparisonHistory().filter(
+      (b) => (b.incomeTotal > 0 || b.expenseTotal > 0) && b.netBalance > 0
+    ).length;
   });
 
   readonly categoryBudgetBreakdown = computed<CategoryBudgetProgress[]>(() => {
@@ -390,6 +419,7 @@ export class HomePage implements OnInit, ViewWillEnter {
       pricetagOutline,
       timeOutline,
       chevronDownOutline,
+      chevronForwardOutline,
       micOutline,
       mic,
       sparklesOutline,
@@ -529,6 +559,8 @@ export class HomePage implements OnInit, ViewWillEnter {
         this.periodExpenses.set(expenses);
         this.periodIncomes.set(incomes);
         this.periodBudgets.set(budgets);
+        this.yearTotalExpense.set(expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0));
+        this.yearTotalIncome.set(incomes.reduce((sum, i) => sum + Number(i.amount || 0), 0));
 
         const expByMonth = new Map<number, number>();
         for (const e of expenses) {
@@ -603,16 +635,24 @@ export class HomePage implements OnInit, ViewWillEnter {
           });
         }
 
-        const [expResults, incResults, budResults] = await Promise.all([
+        const [expResults, incResults, budResults, yearExpRes, yearIncRes] = await Promise.all([
           Promise.all(monthsList.map((m) => this.expenseQuery.getExpensesByMonth(m.year, m.month))),
           Promise.all(monthsList.map((m) => this.incomeQuery.getIncomesByMonth(m.year, m.month))),
           Promise.all(monthsList.map((m) => this.budgetQuery.getBudgetsByMonth(m.year, m.month))),
+          this.expenseQuery.getExpensesByMonth(year, 0),
+          this.incomeQuery.getIncomesByMonth(year, 0),
         ]);
 
         const activeIdx = monthsList.length - 1;
         this.periodExpenses.set(expResults[activeIdx]?.data || []);
         this.periodIncomes.set(incResults[activeIdx]?.data || []);
         this.periodBudgets.set(budResults[activeIdx]?.data || []);
+        this.yearTotalExpense.set(
+          (yearExpRes.data || []).reduce((sum, e) => sum + Number(e.amount || 0), 0)
+        );
+        this.yearTotalIncome.set(
+          (yearIncRes.data || []).reduce((sum, i) => sum + Number(i.amount || 0), 0)
+        );
 
         const rawMonths = monthsList.map((m, idx) => {
           const incomeTotal = (incResults[idx]?.data || []).reduce(
@@ -1161,6 +1201,10 @@ export class HomePage implements OnInit, ViewWillEnter {
       await this.router.navigate(['/home']);
       await this.loadDashboardData();
     }
+  }
+
+  goToIncomes(): void {
+    this.router.navigate(['/incomes']);
   }
 
   goToExpenses(): void {
