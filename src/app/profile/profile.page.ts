@@ -7,7 +7,6 @@ import {
   IonContent,
   IonSpinner,
   IonIcon,
-  ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
@@ -28,6 +27,7 @@ import {
 import { HeaderComponent } from '../components/header/header.component';
 import { UserQueryService } from '../database-queries/user.query';
 import { SupabaseService } from '../services/supabase.service';
+import { ToastService } from '../services/toast.service';
 
 @Component({
   selector: 'app-profile',
@@ -46,7 +46,7 @@ import { SupabaseService } from '../services/supabase.service';
 export class ProfilePage implements OnInit {
   private readonly supabase = inject(SupabaseService);
   private readonly userQuery = inject(UserQueryService);
-  private readonly toastCtrl = inject(ToastController);
+  private readonly toastService = inject(ToastService);
   private readonly router = inject(Router);
 
   readonly currentUser = this.supabase.currentUser;
@@ -215,13 +215,7 @@ export class ProfilePage implements OnInit {
     setTimeout(() => this.copiedId.set(false), 2000);
   }
 
-  private async showToast(message: string, color: 'success' | 'warning' | 'danger') {
-    const toast = await this.toastCtrl.create({
-      message,
-      duration: 2500,
-      color,
-      position: 'bottom',
-    });
-    await toast.present();
+  private async showToast(message: string, color: 'success' | 'warning' | 'danger'): Promise<void> {
+    await this.toastService.show(message, color);
   }
 }

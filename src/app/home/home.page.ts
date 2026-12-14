@@ -11,7 +11,6 @@ import {
   IonModal,
   IonSelect,
   IonSelectOption,
-  ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
@@ -55,6 +54,7 @@ import { IncomeQueryService } from '../database-queries/income.query';
 import { UserQueryService } from '../database-queries/user.query';
 import type { Expense, Category, Account, Budget, Income } from '../models/database.types';
 import { SupabaseService } from '../services/supabase.service';
+import { ToastService } from '../services/toast.service';
 import { VoiceExpenseAiService } from '../services/voice-expense-ai.service';
 import { VoiceRecognitionService } from '../services/voice-recognition.service';
 
@@ -126,7 +126,7 @@ export class HomePage implements OnInit, ViewWillEnter {
   private readonly categoryQuery = inject(CategoryQueryService);
   private readonly accountQuery = inject(AccountQueryService);
   private readonly userQuery = inject(UserQueryService);
-  private readonly toastCtrl = inject(ToastController);
+  private readonly toastService = inject(ToastService);
 
   // Authentication State (for logged out visitors)
   readonly authMode = signal<'signin' | 'signup'>('signin');
@@ -1223,13 +1223,7 @@ export class HomePage implements OnInit, ViewWillEnter {
     return `${year}-${month}-${day}`;
   }
 
-  private async showToast(message: string, color: 'success' | 'warning' | 'danger') {
-    const toast = await this.toastCtrl.create({
-      message,
-      duration: 2500,
-      color,
-      position: 'bottom',
-    });
-    await toast.present();
+  private async showToast(message: string, color: 'success' | 'warning' | 'danger'): Promise<void> {
+    await this.toastService.show(message, color);
   }
 }

@@ -9,7 +9,6 @@ import {
   IonRefresherContent,
   IonModal,
   IonIcon,
-  ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
@@ -31,6 +30,7 @@ import { CategoryQueryService } from '../../database-queries/category.query';
 import { ExpenseQueryService } from '../../database-queries/expense.query';
 import type { Category, Expense } from '../../models/database.types';
 import { ConfirmDialogService } from '../../services/confirm-dialog.service';
+import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-categories',
@@ -51,7 +51,7 @@ import { ConfirmDialogService } from '../../services/confirm-dialog.service';
 export class CategoriesPage implements OnInit {
   private readonly categoryQuery = inject(CategoryQueryService);
   private readonly expenseQuery = inject(ExpenseQueryService);
-  private readonly toastCtrl = inject(ToastController);
+  private readonly toastService = inject(ToastService);
   private readonly confirmDialog = inject(ConfirmDialogService);
 
   readonly categories = signal<Category[]>([]);
@@ -253,13 +253,7 @@ export class CategoriesPage implements OnInit {
     }
   }
 
-  private async showToast(message: string, color: 'success' | 'warning' | 'danger') {
-    const toast = await this.toastCtrl.create({
-      message,
-      duration: 2500,
-      color,
-      position: 'bottom',
-    });
-    await toast.present();
+  private async showToast(message: string, color: 'success' | 'warning' | 'danger'): Promise<void> {
+    await this.toastService.show(message, color);
   }
 }

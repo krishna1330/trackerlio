@@ -12,7 +12,6 @@ import {
   IonModal,
   IonSelect,
   IonSelectOption,
-  ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
@@ -40,6 +39,7 @@ import { AccountQueryService } from '../../database-queries/account.query';
 import { ExpenseQueryService } from '../../database-queries/expense.query';
 import type { Account, Expense } from '../../models/database.types';
 import { ConfirmDialogService } from '../../services/confirm-dialog.service';
+import { ToastService } from '../../services/toast.service';
 
 export interface AccountMonthOption {
   value: number;
@@ -76,7 +76,7 @@ export interface AccountCategoryBreakdownItem {
 export class AccountsPage implements OnInit, ViewWillEnter {
   private readonly accountQuery = inject(AccountQueryService);
   private readonly expenseQuery = inject(ExpenseQueryService);
-  private readonly toastCtrl = inject(ToastController);
+  private readonly toastService = inject(ToastService);
   private readonly confirmDialog = inject(ConfirmDialogService);
 
   private readonly today = new Date();
@@ -607,13 +607,7 @@ export class AccountsPage implements OnInit, ViewWillEnter {
     await this.loadAccounts(false);
   }
 
-  private async showToast(message: string, color: 'success' | 'warning' | 'danger') {
-    const toast = await this.toastCtrl.create({
-      message,
-      duration: 2500,
-      color,
-      position: 'bottom',
-    });
-    await toast.present();
+  private async showToast(message: string, color: 'success' | 'warning' | 'danger'): Promise<void> {
+    await this.toastService.show(message, color);
   }
 }

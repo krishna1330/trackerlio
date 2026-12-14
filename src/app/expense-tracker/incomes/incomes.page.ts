@@ -11,7 +11,6 @@ import {
   IonSelect,
   IonSelectOption,
   IonSpinner,
-  ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
@@ -34,6 +33,7 @@ import type { CreateIncomeDTO, UpdateIncomeDTO } from '../../database-queries/in
 import { IncomeQueryService } from '../../database-queries/income.query';
 import type { Account, Income } from '../../models/database.types';
 import { ConfirmDialogService } from '../../services/confirm-dialog.service';
+import { ToastService } from '../../services/toast.service';
 
 export interface MonthOption {
   value: number;
@@ -62,7 +62,7 @@ export interface MonthOption {
 })
 export class IncomesPage implements OnInit {
   private readonly incomeQuery = inject(IncomeQueryService);
-  private readonly toastCtrl = inject(ToastController);
+  private readonly toastService = inject(ToastService);
   private readonly confirmDialog = inject(ConfirmDialogService);
 
   private readonly today = new Date();
@@ -363,12 +363,6 @@ export class IncomesPage implements OnInit {
   }
 
   private async showToast(message: string, color: 'success' | 'warning' | 'danger'): Promise<void> {
-    const toast = await this.toastCtrl.create({
-      message,
-      duration: 2500,
-      color,
-      position: 'bottom',
-    });
-    await toast.present();
+    await this.toastService.show(message, color);
   }
 }

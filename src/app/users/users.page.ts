@@ -12,7 +12,6 @@ import {
   IonRefresherContent,
   IonModal,
   IonToggle,
-  ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
@@ -40,6 +39,7 @@ import { UserQueryService } from '../database-queries/user.query';
 import type { Profile } from '../models/database.types';
 import { ConfirmDialogService } from '../services/confirm-dialog.service';
 import { SupabaseService } from '../services/supabase.service';
+import { ToastService } from '../services/toast.service';
 
 @Component({
   selector: 'app-users',
@@ -63,7 +63,7 @@ import { SupabaseService } from '../services/supabase.service';
 export class UsersPage implements OnInit {
   private readonly supabase = inject(SupabaseService);
   private readonly userQuery = inject(UserQueryService);
-  private readonly toastCtrl = inject(ToastController);
+  private readonly toastService = inject(ToastService);
   private readonly confirmDialog = inject(ConfirmDialogService);
 
   readonly isAdmin = this.supabase.isAdmin;
@@ -387,13 +387,7 @@ export class UsersPage implements OnInit {
     }
   }
 
-  private async showToast(message: string, color: 'success' | 'warning' | 'danger') {
-    const toast = await this.toastCtrl.create({
-      message,
-      duration: 2500,
-      color,
-      position: 'bottom',
-    });
-    await toast.present();
+  private async showToast(message: string, color: 'success' | 'warning' | 'danger'): Promise<void> {
+    await this.toastService.show(message, color);
   }
 }
