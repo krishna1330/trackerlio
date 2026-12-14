@@ -1,17 +1,17 @@
 // Split Pane Configuration (ensures seamless fit between sidebar and main content)
 ion-split-pane {
-  --side-width: 260px;
-  --side-min-width: 260px;
-  --side-max-width: 260px;
+  --side-width: 232px;
+  --side-min-width: 232px;
+  --side-max-width: 232px;
   --border: 1px solid var(--app-border, rgba(255, 255, 255, 0.08));
 }
 
 // Left Navigation Bar Styling (Unified Theme)
 .app-side-menu {
-  --width: 260px;
-  --min-width: 260px;
-  --max-width: 260px;
-  width: 260px;
+  --width: 232px;
+  --min-width: 232px;
+  --max-width: 232px;
+  width: 232px;
   --background: var(--app-shell-bg, #0f101a);
   background-color: var(--app-shell-bg, #0f101a);
   border-right: 1px solid var(--app-border, rgba(255, 255, 255, 0.08));
@@ -20,24 +20,24 @@ ion-split-pane {
 .menu-brand-toolbar {
   --background: var(--app-shell-bg, #0f101a);
   background-color: var(--app-shell-bg, #0f101a);
-  --padding-top: calc(16px + var(--app-safe-area-top, env(safe-area-inset-top, 0px)));
-  --padding-bottom: 12px;
-  --padding-start: 18px;
-  --padding-end: 18px;
+  --padding-top: calc(14px + var(--app-safe-area-top, env(safe-area-inset-top, 0px)));
+  --padding-bottom: 10px;
+  --padding-start: 16px;
+  --padding-end: 16px;
 }
 
 .menu-brand-header {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 
   .menu-brand-logo-img {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
     object-fit: cover;
     flex-shrink: 0;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22);
   }
 
   .menu-brand-titles {
@@ -45,18 +45,18 @@ ion-split-pane {
     flex-direction: column;
 
     .brand-name {
-      font-size: 1.22rem;
+      font-size: 1.05rem;
       font-weight: 700;
       color: var(--app-text, #ffffff);
-      letter-spacing: -0.3px;
+      letter-spacing: -0.025em;
     }
 
     .brand-tagline {
-      font-size: 0.7rem;
+      font-size: 0.62rem;
       color: var(--app-accent-text, #a78bfa);
       text-transform: uppercase;
-      letter-spacing: 0.8px;
-      font-weight: 700;
+      letter-spacing: 0.06em;
+      font-weight: 600;
     }
   }
 }
@@ -85,19 +85,19 @@ ion-split-pane {
   --background: transparent;
   --color: var(--app-text-secondary, #d1d5db);
   color: var(--app-text-secondary, #d1d5db);
-  --padding-start: 14px;
-  --inner-padding-end: 14px;
-  --min-height: 44px;
-  border-radius: 10px;
-  margin-bottom: 4px;
+  --padding-start: 12px;
+  --inner-padding-end: 12px;
+  --min-height: 36px;
+  border-radius: 8px;
+  margin-bottom: 3px;
   font-weight: 500;
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   transition: all 0.15s ease;
 
   ion-icon {
-    font-size: 1.2rem;
+    font-size: 1.05rem;
     color: var(--app-text-muted, #9ca3af);
-    margin-right: 14px;
+    margin-right: 11px;
   }
 
   &:hover {
@@ -150,17 +150,17 @@ ion-split-pane {
     --background: transparent;
     --color: var(--app-text-secondary, #d1d5db);
     color: var(--app-text-secondary, #d1d5db);
-    --padding-start: 14px;
-    --inner-padding-end: 14px;
-    --min-height: 44px;
-    border-radius: 10px;
+    --padding-start: 12px;
+    --inner-padding-end: 12px;
+    --min-height: 36px;
+    border-radius: 8px;
     font-weight: 500;
-    font-size: 0.95rem;
+    font-size: 0.85rem;
 
     ion-icon {
-      font-size: 1.2rem;
+      font-size: 1.05rem;
       color: var(--app-text-muted, #9ca3af);
-      margin-right: 14px;
+      margin-right: 11px;
     }
 
     &:hover {
@@ -187,18 +187,18 @@ ion-split-pane {
   --background: transparent;
   --color: var(--app-text-muted, #9ca3af);
   color: var(--app-text-muted, #9ca3af);
-  --padding-start: 12px;
-  --inner-padding-end: 12px;
-  --min-height: 38px;
-  border-radius: 8px;
-  font-size: 0.9rem;
+  --padding-start: 10px;
+  --inner-padding-end: 10px;
+  --min-height: 33px;
+  border-radius: 7px;
+  font-size: 0.82rem;
   font-weight: 500;
   transition: all 0.15s ease;
 
   ion-icon {
-    font-size: 1rem;
+    font-size: 0.94rem;
     color: var(--app-text-subtle, #6b7280);
-    margin-right: 12px;
+    margin-right: 10px;
   }
 
   &:hover {

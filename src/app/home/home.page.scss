@@ -69,8 +69,8 @@
   }
 
   .auth-brand-title {
-    font-size: 2rem;
-    font-weight: 800;
+    font-size: 1.55rem;
+    font-weight: 700;
     letter-spacing: -0.5px;
     color: var(--app-text, #ffffff);
     margin: 0;
@@ -105,7 +105,8 @@
   margin-bottom: 22px;
 
   .form-title {
-    font-size: 1.45rem;
+    font-size: 1.08rem;
+      font-variant-numeric: tabular-nums;
     font-weight: 700;
     color: var(--app-text, #ffffff);
     margin: 0 0 6px 0;
@@ -364,7 +365,7 @@
     gap: 4px;
 
     .intro-eyebrow {
-      font-size: 0.72rem;
+      font-size: 0.65rem;
       font-weight: 700;
       letter-spacing: 1px;
       color: var(--app-accent-text, #a78bfa);
@@ -372,15 +373,15 @@
     }
 
     .intro-title {
-      font-size: 2.1rem;
-      font-weight: 800;
+      font-size: 1.5rem;
+      font-weight: 700;
       letter-spacing: -0.5px;
       color: var(--app-text, #ffffff);
       margin: 0;
     }
 
     .intro-subtitle {
-      font-size: 0.92rem;
+      font-size: 0.81rem;
       color: var(--app-text-muted, #9ca3af);
       margin: 0;
     }
@@ -694,8 +695,8 @@
 .kpi-card {
   background: var(--app-surface, #151624);
   border: 1px solid var(--app-border, rgba(255, 255, 255, 0.07));
-  border-radius: 20px;
-  padding: 20px;
+  border-radius: 15px;
+  padding: 15px 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -768,8 +769,8 @@
   }
 
   .kpi-amount-val {
-    font-size: 1.75rem;
-    font-weight: 800;
+    font-size: 1.34rem;
+    font-weight: 700;
     color: var(--app-text, #ffffff);
     letter-spacing: -0.5px;
     margin: 2px 0;
@@ -842,7 +843,8 @@
         }
 
         .graph-card-title {
-          font-size: 1.2rem;
+          font-size: 0.98rem;
+        letter-spacing: -0.015em;
           font-weight: 700;
           color: var(--app-text, #ffffff);
           margin: 0;
@@ -1421,8 +1423,9 @@
       }
 
       .center-amount-val {
-        font-size: 1.25rem;
-        font-weight: 800;
+        font-size: 1.02rem;
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
         color: var(--app-text, #ffffff);
         margin: 2px 0;
       }
@@ -2338,7 +2341,7 @@
 
     .intro-titles {
       .intro-title {
-        font-size: 1.55rem;
+        font-size: 1.32rem;
       }
       .intro-subtitle {
         font-size: 0.78rem;
@@ -2409,7 +2412,7 @@
         }
 
         .filter-meta-value {
-          font-size: 0.92rem;
+          font-size: 0.81rem;
         }
       }
     }
@@ -2462,7 +2465,8 @@
     }
 
     .kpi-amount-val {
-      font-size: 1.25rem;
+      font-size: 1.08rem;
+      font-variant-numeric: tabular-nums;
       line-height: 1.15;
       margin: 0;
       word-break: break-word;
@@ -2613,15 +2617,61 @@
   }
 
   .voice-expense-modal {
-    --width: 92%;
-    --max-width: 380px;
+    --width: 100%;
+    --max-width: 100%;
 
     &::part(content) {
-      margin: auto;
+      margin: auto 0 0 0;
     }
 
     .voice-modal-card {
-      padding: 22px 18px;
+      position: relative;
+      max-width: 100%;
+      border-radius: 22px 22px 0 0;
+      padding: 24px 18px calc(18px + var(--app-safe-area-bottom, env(safe-area-inset-bottom, 0px))) 18px;
+
+      &::before {
+        content: '';
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 38px;
+        height: 4px;
+        border-radius: 999px;
+        background: var(--app-border-strong, rgba(255, 255, 255, 0.2));
+      }
+    }
+  }
+
+  .home-expense-modal {
+    --width: 100%;
+    --max-width: 100%;
+
+    .modal-wrapper-card {
+      position: relative;
+      border-radius: 22px 22px 0 0;
+      padding: 24px 18px calc(18px + var(--app-safe-area-bottom, env(safe-area-inset-bottom, 0px))) 18px;
+
+      &::before {
+        content: '';
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 38px;
+        height: 4px;
+        border-radius: 999px;
+        background: var(--app-border-strong, rgba(255, 255, 255, 0.2));
+      }
+    }
+
+    .modal-submit-btn {
+      width: 100%;
+      height: 40px;
+      min-height: 40px;
+      border-radius: 10px;
+      font-size: 0.88rem;
     }
   }
 }

@@ -2,9 +2,9 @@
  * Trackerlio Design Tokens (Midnight-Purple Dark & Frost-Lavender Light)
  */
 :root {
-  // Global Typography (Poppins)
-  --ion-font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --ion-default-font: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  // Global Apple Typography Stack (SF Pro natively on macOS/iOS, Inter elsewhere)
+  --ion-font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --ion-default-font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
   // Primary (Electric Violet / Purple)
   --ion-color-primary: #8b5cf6;
@@ -78,9 +78,9 @@
   --app-danger-text: #f87171;
   --app-warning-text: #fbbf24;
   --app-info-text: #22d3ee;
-  --app-shadow-card: 0 10px 30px rgba(0, 0, 0, 0.35);
-  --app-shadow-modal: 0 24px 56px rgba(0, 0, 0, 0.65);
-  --app-shadow-dock: 0 -10px 32px rgba(0, 0, 0, 0.6);
+  --app-shadow-card: 0 4px 16px rgba(0, 0, 0, 0.24);
+  --app-shadow-modal: 0 20px 48px rgba(0, 0, 0, 0.58);
+  --app-shadow-dock: 0 -8px 28px rgba(0, 0, 0, 0.5);
 }
 
 // Frost-Lavender Light Mode Theme
@@ -137,7 +137,7 @@
   --app-danger-text: #dc2626;
   --app-warning-text: #d97706;
   --app-info-text: #0284c7;
-  --app-shadow-card: 0 8px 24px rgba(15, 23, 42, 0.06);
-  --app-shadow-modal: 0 24px 56px rgba(15, 23, 42, 0.18);
-  --app-shadow-dock: 0 -6px 24px rgba(15, 23, 42, 0.08);
+  --app-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 18px rgba(15, 23, 42, 0.04);
+  --app-shadow-modal: 0 18px 48px rgba(15, 23, 42, 0.16);
+  --app-shadow-dock: 0 -4px 20px rgba(15, 23, 42, 0.06);
 }
