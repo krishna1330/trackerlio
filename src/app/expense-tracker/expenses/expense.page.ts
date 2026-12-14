@@ -12,7 +12,6 @@ import {
   IonRefresher,
   IonRefresherContent,
   IonModal,
-  ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
@@ -48,6 +47,7 @@ import { ExpenseQueryService, REPEAT_MONTH_OPTIONS } from '../../database-querie
 import type { Expense, Category, Account, Budget } from '../../models/database.types';
 import { ConfirmDialogService } from '../../services/confirm-dialog.service';
 import { SupabaseService } from '../../services/supabase.service';
+import { ToastService } from '../../services/toast.service';
 import { VoiceExpenseAiService } from '../../services/voice-expense-ai.service';
 import { VoiceRecognitionService } from '../../services/voice-recognition.service';
 
@@ -92,7 +92,7 @@ export class ExpensePage implements OnInit, ViewWillEnter {
   readonly supabase = inject(SupabaseService);
   private readonly expenseQuery = inject(ExpenseQueryService);
   private readonly budgetQuery = inject(BudgetQueryService);
-  private readonly toastCtrl = inject(ToastController);
+  private readonly toastService = inject(ToastService);
   private readonly confirmDialog = inject(ConfirmDialogService);
 
   private readonly today = new Date();
@@ -832,13 +832,7 @@ export class ExpensePage implements OnInit, ViewWillEnter {
     }
   }
 
-  private async showToast(message: string, color: 'success' | 'warning' | 'danger') {
-    const toast = await this.toastCtrl.create({
-      message,
-      duration: 2500,
-      color,
-      position: 'bottom',
-    });
-    await toast.present();
+  private async showToast(message: string, color: 'success' | 'warning' | 'danger'): Promise<void> {
+    await this.toastService.show(message, color);
   }
 }

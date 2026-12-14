@@ -11,7 +11,6 @@ import {
   IonIcon,
   IonSelect,
   IonSelectOption,
-  ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
@@ -39,6 +38,7 @@ import { BudgetQueryService } from '../../database-queries/budget.query';
 import { REPEAT_MONTH_OPTIONS } from '../../database-queries/expense.query';
 import type { Budget, Category } from '../../models/database.types';
 import { ConfirmDialogService } from '../../services/confirm-dialog.service';
+import { ToastService } from '../../services/toast.service';
 
 export interface MonthOption {
   value: number;
@@ -65,7 +65,7 @@ export interface MonthOption {
 })
 export class BudgetsPage implements OnInit {
   private readonly budgetQuery = inject(BudgetQueryService);
-  private readonly toastCtrl = inject(ToastController);
+  private readonly toastService = inject(ToastService);
   private readonly confirmDialog = inject(ConfirmDialogService);
 
   private readonly today = new Date();
@@ -498,13 +498,7 @@ export class BudgetsPage implements OnInit {
     }
   }
 
-  private async showToast(message: string, color: 'success' | 'warning' | 'danger') {
-    const toast = await this.toastCtrl.create({
-      message,
-      duration: 2500,
-      color,
-      position: 'bottom',
-    });
-    await toast.present();
+  private async showToast(message: string, color: 'success' | 'warning' | 'danger'): Promise<void> {
+    await this.toastService.show(message, color);
   }
 }

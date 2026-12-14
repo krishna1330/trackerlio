@@ -6,7 +6,6 @@ import {
   IonContent,
   IonSpinner,
   IonIcon,
-  ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
@@ -22,6 +21,7 @@ import {
 
 import { HeaderComponent } from '../components/header/header.component';
 import { SupabaseService } from '../services/supabase.service';
+import { ToastService } from '../services/toast.service';
 
 @Component({
   selector: 'app-change-password',
@@ -39,7 +39,7 @@ import { SupabaseService } from '../services/supabase.service';
 })
 export class ChangePasswordPage {
   private readonly supabase = inject(SupabaseService);
-  private readonly toastCtrl = inject(ToastController);
+  private readonly toastService = inject(ToastService);
   private readonly router = inject(Router);
 
   readonly currentUser = this.supabase.currentUser;
@@ -195,13 +195,7 @@ export class ChangePasswordPage {
     }
   }
 
-  private async showToast(message: string, color: 'success' | 'warning' | 'danger') {
-    const toast = await this.toastCtrl.create({
-      message,
-      duration: 3000,
-      color,
-      position: 'bottom',
-    });
-    await toast.present();
+  private async showToast(message: string, color: 'success' | 'warning' | 'danger'): Promise<void> {
+    await this.toastService.show(message, color, 3000);
   }
 }
