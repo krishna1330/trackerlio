@@ -10,8 +10,6 @@ import {
   IonRefresher,
   IonRefresherContent,
   IonModal,
-  IonSelect,
-  IonSelectOption,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
@@ -34,9 +32,12 @@ import {
 } from 'ionicons/icons';
 
 import { HeaderComponent } from '../../components/header/header.component';
+import type { PeriodChangeEvent } from '../../components/period-filter/period-filter.component';
+import { PeriodFilterComponent } from '../../components/period-filter/period-filter.component';
 import type { CreateAccountDTO, UpdateAccountDTO } from '../../database-queries/account.query';
 import { AccountQueryService } from '../../database-queries/account.query';
 import { ExpenseQueryService } from '../../database-queries/expense.query';
+import { PeriodSwipeDirective } from '../../directives/period-swipe.directive';
 import type { Account, Expense } from '../../models/database.types';
 import { ConfirmDialogService } from '../../services/confirm-dialog.service';
 import { ToastService } from '../../services/toast.service';
@@ -63,14 +64,14 @@ export interface AccountCategoryBreakdownItem {
     CommonModule,
     FormsModule,
     HeaderComponent,
+    PeriodFilterComponent,
+    PeriodSwipeDirective,
     IonContent,
     IonIcon,
     IonSpinner,
     IonRefresher,
     IonRefresherContent,
     IonModal,
-    IonSelect,
-    IonSelectOption,
   ],
 })
 export class AccountsPage implements OnInit, ViewWillEnter {
@@ -240,17 +241,12 @@ export class AccountsPage implements OnInit, ViewWillEnter {
   // -----------------------------------------------------------------
   // Period Filter & Account Expenses Accordion
   // -----------------------------------------------------------------
-  onYearChange(year: number): void {
-    if (this.selectedYear() !== year) {
-      this.selectedYear.set(year);
-      this.accountExpenses.set({});
-      void this.reloadExpandedAccountExpenses();
-    }
-  }
-
-  onMonthChange(month: number): void {
-    if (this.selectedMonth() !== month) {
-      this.selectedMonth.set(month);
+  onPeriodChange(event: PeriodChangeEvent): void {
+    const yearChanged = this.selectedYear() !== event.year;
+    const monthChanged = this.selectedMonth() !== event.month;
+    if (yearChanged || monthChanged) {
+      this.selectedYear.set(event.year);
+      this.selectedMonth.set(event.month);
       this.accountExpenses.set({});
       void this.reloadExpandedAccountExpenses();
     }

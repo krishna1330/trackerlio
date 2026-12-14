@@ -8,8 +8,6 @@ import {
   IonModal,
   IonRefresher,
   IonRefresherContent,
-  IonSelect,
-  IonSelectOption,
   IonSpinner,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
@@ -29,8 +27,11 @@ import {
 } from 'ionicons/icons';
 
 import { HeaderComponent } from '../../components/header/header.component';
+import type { PeriodChangeEvent } from '../../components/period-filter/period-filter.component';
+import { PeriodFilterComponent } from '../../components/period-filter/period-filter.component';
 import type { CreateIncomeDTO, UpdateIncomeDTO } from '../../database-queries/income.query';
 import { IncomeQueryService } from '../../database-queries/income.query';
+import { PeriodSwipeDirective } from '../../directives/period-swipe.directive';
 import type { Account, Income } from '../../models/database.types';
 import { ConfirmDialogService } from '../../services/confirm-dialog.service';
 import { ToastService } from '../../services/toast.service';
@@ -50,10 +51,10 @@ export interface MonthOption {
     DatePipe,
     FormsModule,
     HeaderComponent,
+    PeriodFilterComponent,
+    PeriodSwipeDirective,
     IonContent,
     IonIcon,
-    IonSelect,
-    IonSelectOption,
     IonSpinner,
     IonRefresher,
     IonRefresherContent,
@@ -186,16 +187,12 @@ export class IncomesPage implements OnInit {
     }
   }
 
-  onYearChange(year: number): void {
-    if (this.selectedYear() !== year) {
-      this.selectedYear.set(year);
-      void this.loadIncomes();
-    }
-  }
-
-  onMonthChange(month: number): void {
-    if (this.selectedMonth() !== month) {
-      this.selectedMonth.set(month);
+  onPeriodChange(event: PeriodChangeEvent): void {
+    const yearChanged = this.selectedYear() !== event.year;
+    const monthChanged = this.selectedMonth() !== event.month;
+    if (yearChanged || monthChanged) {
+      this.selectedYear.set(event.year);
+      this.selectedMonth.set(event.month);
       void this.loadIncomes();
     }
   }
