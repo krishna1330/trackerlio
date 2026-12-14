@@ -163,20 +163,10 @@ ion-modal.confirm-dialog-modal::part(content) {
 
 /* =============================================================
  * Mobile Native Bottom Sheets (<= 640px)
- * Converts centered web popups into slide-up native bottom sheets
+ * Converts centered web popups into native GPU-composited bottom sheets
  * while keeping desktop/web centered macOS dialog popups intact.
+ * Animation is driven by Ionic's modalEnter/modalLeave (no competing CSS keyframes).
  * ============================================================= */
-@keyframes trackerlioBottomSheetUp {
-  from {
-    transform: translateY(100%);
-    opacity: 0.7;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
 @media (max-width: 640px) {
   ion-modal.home-expense-modal,
   ion-modal.voice-expense-modal,
@@ -214,8 +204,8 @@ ion-modal.confirm-dialog-modal::part(content) {
     margin: auto 0 0 0 !important;
     border-radius: 22px 22px 0 0 !important;
     max-height: 92dvh;
-    box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.45);
-    animation: trackerlioBottomSheetUp 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.32) !important;
+    contain: layout style;
   }
 }
 

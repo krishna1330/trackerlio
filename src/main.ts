@@ -8,6 +8,10 @@ import {
 } from '@angular/router';
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
 
+import {
+  appModalEnterAnimation,
+  appModalLeaveAnimation,
+} from './app/animations/modal-sheet.animation';
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
 
@@ -15,7 +19,10 @@ import { routes } from './app/app.routes';
 bootstrapApplication(AppComponent, {
   providers: [
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
-    provideIonicAngular(),
+    provideIonicAngular({
+      modalEnter: appModalEnterAnimation,
+      modalLeave: appModalLeaveAnimation,
+    }),
     provideRouter(routes, withPreloading(PreloadAllModules), withComponentInputBinding()),
   ],
 });
