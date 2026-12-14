@@ -19,6 +19,7 @@ export class SupabaseService {
   private supabase: SupabaseClient;
 
   // Reactive state signals for modern Angular
+  readonly authReady = signal<boolean>(false);
   readonly currentUser = signal<User | null>(null);
   readonly currentSession = signal<Session | null>(null);
   readonly currentProfile = signal<Profile | null>(null);
@@ -64,24 +65,8 @@ export class SupabaseService {
       },
     });
 
-    // Initialize current session, user and profile
-    this.supabase.auth.getSession().then(async ({ data: { session } }) => {
-      if (session?.user?.id) {
-        const profile = await this.loadUserProfile(session.user.id);
-        if (profile && profile.is_active === false) {
-          await this.signOut();
-          this.currentSession.set(null);
-          this.currentUser.set(null);
-          this.currentProfile.set(null);
-          return;
-        }
-        this.currentSession.set(session);
-        this.currentUser.set(session.user);
-      } else {
-        this.currentSession.set(null);
-        this.currentUser.set(null);
-      }
-    });
+    // Initialize current session, user and profile before revealing auth UI
+    void this.initializeAuthSession();
 
     // Listen to authentication changes
     this.supabase.auth.onAuthStateChange(async (_event, session) => {
@@ -92,6 +77,7 @@ export class SupabaseService {
           this.currentSession.set(null);
           this.currentUser.set(null);
           this.currentProfile.set(null);
+          this.authReady.set(true);
           return;
         }
         this.currentSession.set(session);
@@ -101,7 +87,36 @@ export class SupabaseService {
         this.currentUser.set(null);
         this.currentProfile.set(null);
       }
+      this.authReady.set(true);
     });
+  }
+
+  private async initializeAuthSession(): Promise<void> {
+    try {
+      const {
+        data: { session },
+      } = await this.supabase.auth.getSession();
+
+      if (session?.user?.id) {
+        const profile = await this.loadUserProfile(session.user.id);
+        if (profile && profile.is_active === false) {
+          await this.signOut();
+          this.currentSession.set(null);
+          this.currentUser.set(null);
+          this.currentProfile.set(null);
+          return;
+        }
+        this.currentSession.set(session);
+        this.currentUser.set(session.user);
+      } else {
+        this.currentSession.set(null);
+        this.currentUser.set(null);
+      }
+    } catch (err) {
+      console.error('Auth initialization error in SupabaseService:', err);
+    } finally {
+      this.authReady.set(true);
+    }
   }
 
   /**

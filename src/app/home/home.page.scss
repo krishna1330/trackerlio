@@ -11,6 +11,29 @@
   color: var(--app-text, #ffffff);
 }
 
+.auth-boot-splash {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+
+  .boot-splash-logo {
+    width: 68px;
+    height: 68px;
+    border-radius: 18px;
+    object-fit: cover;
+    box-shadow: 0 10px 28px rgba(139, 92, 246, 0.35);
+  }
+
+  ion-spinner {
+    width: 26px;
+    height: 26px;
+    color: #8b5cf6;
+  }
+}
+
 .auth-page-container {
   min-height: 100vh;
   display: flex;

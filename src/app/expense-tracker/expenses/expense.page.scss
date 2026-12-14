@@ -584,7 +584,7 @@
             &.exceeded {
               background: rgba(239, 68, 68, 0.15);
               border-color: rgba(239, 68, 68, 0.35);
-              color: #fca5a5;
+              color: var(--app-danger-text, #fca5a5);
 
               ion-icon {
                 color: var(--app-danger-text, #f87171);
@@ -597,7 +597,7 @@
             align-items: center;
             gap: 4px;
             background: transparent;
-            border: 1px dashed rgba(255, 255, 255, 0.2);
+            border: 1px dashed var(--app-border-strong, rgba(255, 255, 255, 0.2));
             color: var(--app-text-muted, #9ca3af);
             font-size: 0.72rem;
             font-weight: 500;
@@ -1814,24 +1814,28 @@
   }
 
   .category-breakdown-card {
-    padding: 16px 16px;
+    padding: 14px 12px;
+    gap: 12px;
 
     &.is-collapsed {
-      padding: 14px 16px;
+      padding: 12px 14px;
     }
 
     .category-card-header {
+      align-items: center;
+
       .category-card-title {
-        font-size: 1.1rem;
+        font-size: 1.05rem;
       }
 
       .category-header-right {
-        gap: 8px;
+        gap: 6px;
+        flex-shrink: 0;
       }
 
       .category-total-pill {
         padding: 3px 10px;
-        font-size: 0.82rem;
+        font-size: 0.8rem;
       }
 
       .category-view-toggle-btn {
@@ -1839,40 +1843,97 @@
         height: 28px;
 
         .category-view-chevron {
-          font-size: 1rem;
+          font-size: 0.95rem;
         }
       }
     }
-  }
 
-  .category-stat-row {
-    padding: 10px 12px;
-    gap: 10px;
-
-    .category-left-meta {
-      gap: 10px;
-
-      .category-icon-box {
-        width: 32px;
-        height: 32px;
-        font-size: 0.95rem;
-      }
-
-      .cat-name-bar .cat-title-text {
-        font-size: 0.88rem;
-      }
+    .category-rows-container {
+      gap: 8px;
     }
 
-    .category-right-meta {
-      min-width: 90px;
-      gap: 6px;
+    .category-stat-row {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 11px 12px;
+      gap: 9px;
 
-      .cat-tx-count {
-        display: none;
+      .category-left-meta {
+        width: 100%;
+        align-items: flex-start;
+        gap: 10px;
+
+        .category-rupee-icon {
+          width: 30px;
+          height: 30px;
+          border-radius: 9px;
+          font-size: 0.88rem;
+          margin-top: 1px;
+        }
+
+        .category-name-bar-col {
+          min-width: 0;
+          gap: 5px;
+
+          .cat-title-budget-row {
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: nowrap;
+
+            .category-item-name {
+              font-size: 0.92rem;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+            }
+
+            .set-budget-link-btn,
+            .cat-budget-pill {
+              flex-shrink: 0;
+              white-space: nowrap;
+              font-size: 0.7rem;
+              padding: 2px 8px;
+            }
+          }
+
+          .cat-micro-budget-status {
+            font-size: 0.72rem;
+            line-height: 1.35;
+          }
+        }
       }
 
-      .cat-amount-text {
-        font-size: 0.9rem;
+      .category-right-meta {
+        width: 100%;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--app-border-faint, rgba(255, 255, 255, 0.05));
+
+        .cat-count-sub {
+          margin-right: auto;
+          font-size: 0.74rem;
+        }
+
+        .cat-amount-val {
+          font-size: 0.92rem;
+        }
+
+        .cat-pct-sub {
+          min-width: auto;
+          font-size: 0.75rem;
+          text-align: left;
+        }
+
+        .quick-budget-btn {
+          padding: 4px;
+          font-size: 0.88rem;
+        }
+
+        .cat-expand-chevron {
+          font-size: 0.88rem;
+        }
       }
     }
   }

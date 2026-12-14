@@ -1,4 +1,14 @@
-@if (!supabase.currentUser()) {
+@if (!supabase.authReady()) {
+  <!-- ============================================================= -->
+  <!-- 0. SESSION RESTORE SPLASH (Prevents Sign-In flash on launch)  -->
+  <!-- ============================================================= -->
+  <ion-content [fullscreen]="true" class="auth-page-content">
+    <div class="auth-boot-splash">
+      <img src="assets/icon/brand-logo.png" alt="Trackerlio logo" class="boot-splash-logo" />
+      <ion-spinner name="crescent" color="primary"></ion-spinner>
+    </div>
+  </ion-content>
+} @else if (!supabase.currentUser()) {
   <!-- ============================================================= -->
   <!-- 1. SIGN IN SCREEN (When Logged Out)                           -->
   <!-- ============================================================= -->
