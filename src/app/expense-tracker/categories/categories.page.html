@@ -100,14 +100,8 @@
       } @else {
         <div class="categories-grid-list">
           @for (cat of filteredCategories(); track cat.id) {
-            <div class="category-card-wrapper" [class.is-expanded]="isCategoryExpanded(cat.id)">
-              <div
-                class="category-card-item"
-                (click)="toggleCategoryExpand(cat)"
-                role="button"
-                tabindex="0"
-                [attr.aria-expanded]="isCategoryExpanded(cat.id)"
-              >
+            <div class="category-card-wrapper">
+              <div class="category-card-item">
                 <!-- Left: Avatar Icon & Category Details -->
                 <div class="cat-main-left">
                   <div class="cat-icon-avatar">
@@ -124,13 +118,13 @@
                   </div>
                 </div>
 
-                <!-- Right: Actions Group + Chevron -->
+                <!-- Right: Edit & Delete Actions -->
                 <div class="cat-main-right">
                   <div class="cat-actions-group">
                     <button
                       type="button"
                       class="action-btn edit-btn"
-                      (click)="openEditModal(cat, $event)"
+                      (click)="openEditModal(cat)"
                       title="Edit category"
                     >
                       <ion-icon name="create-outline"></ion-icon>
@@ -139,68 +133,14 @@
                     <button
                       type="button"
                       class="action-btn delete-btn"
-                      (click)="onDeleteCategory(cat, $event)"
+                      (click)="onDeleteCategory(cat)"
                       title="Delete category"
                     >
                       <ion-icon name="trash-outline"></ion-icon>
                     </button>
                   </div>
-
-                  <ion-icon
-                    name="chevron-down-outline"
-                    class="cat-expand-chevron"
-                    [class.rotated]="isCategoryExpanded(cat.id)"
-                  ></ion-icon>
                 </div>
               </div>
-
-              <!-- Expanded Expenses under this category -->
-              @if (isCategoryExpanded(cat.id)) {
-                <div class="category-expanded-expenses">
-                  @if (loadingExpenses()[cat.id]) {
-                    <div class="expenses-sub-loading">
-                      <ion-spinner name="crescent" color="primary"></ion-spinner>
-                      <span>Loading expenses...</span>
-                    </div>
-                  } @else {
-                    @if ((categoryExpenses()[cat.id] || []).length === 0) {
-                      <div class="empty-sub-expenses">
-                        <span>No expenses recorded under "{{ cat.category_name }}".</span>
-                      </div>
-                    } @else {
-                      <div class="expanded-header-bar">
-                        <span>All Expenses under {{ cat.category_name }} ({{ categoryExpenses()[cat.id].length }})</span>
-                        <span class="sub-total-pill">Total: &#8377;{{ getCategoryTotal(cat.id) | number:'1.2-2' }}</span>
-                      </div>
-
-                      <div class="expanded-items-list">
-                        @for (exp of categoryExpenses()[cat.id]; track exp.id) {
-                          <div class="cat-expense-subitem">
-                            <div class="subitem-left">
-                              <span class="subitem-name">{{ exp.expense_name }}</span>
-                              <div class="subitem-meta">
-                                <span class="subitem-date">{{ exp.expense_date | date:'EEE, MMM d, y' }}</span>
-                                @if (exp.accounts?.account_name || exp.account?.account_name; as accName) {
-                                  <span class="subitem-sep">&bull;</span>
-                                  <span class="subitem-acc">{{ accName }}</span>
-                                }
-                                @if (exp.comments) {
-                                  <span class="subitem-sep">&bull;</span>
-                                  <span class="subitem-comment">{{ exp.comments }}</span>
-                                }
-                              </div>
-                            </div>
-
-                            <div class="subitem-right">
-                              <span class="subitem-amount">&#8377;{{ exp.amount | number:'1.2-2' }}</span>
-                            </div>
-                          </div>
-                        }
-                      </div>
-                    }
-                  }
-                </div>
-              }
             </div>
           }
         </div>
