@@ -21,14 +21,12 @@ import {
   alertCircleOutline,
   searchOutline,
   checkmarkCircleOutline,
-  chevronDownOutline,
 } from 'ionicons/icons';
 
 import { HeaderComponent } from '../../components/header/header.component';
 import type { CreateCategoryDTO, UpdateCategoryDTO } from '../../database-queries/category.query';
 import { CategoryQueryService } from '../../database-queries/category.query';
-import { ExpenseQueryService } from '../../database-queries/expense.query';
-import type { Category, Expense } from '../../models/database.types';
+import type { Category } from '../../models/database.types';
 import { ConfirmDialogService } from '../../services/confirm-dialog.service';
 import { ToastService } from '../../services/toast.service';
 
@@ -50,7 +48,6 @@ import { ToastService } from '../../services/toast.service';
 })
 export class CategoriesPage implements OnInit {
   private readonly categoryQuery = inject(CategoryQueryService);
-  private readonly expenseQuery = inject(ExpenseQueryService);
   private readonly toastService = inject(ToastService);
   private readonly confirmDialog = inject(ConfirmDialogService);
 
@@ -58,11 +55,6 @@ export class CategoriesPage implements OnInit {
   readonly loading = signal<boolean>(true);
   readonly errorMessage = signal<string | null>(null);
   readonly searchQuery = signal<string>('');
-
-  // Expanded category IDs and their loaded expenses
-  readonly expandedCategoryIds = signal<Set<string>>(new Set<string>());
-  readonly categoryExpenses = signal<Record<string, Expense[]>>({});
-  readonly loadingExpenses = signal<Record<string, boolean>>({});
 
   // Modal State for Add / Edit
   readonly isModalOpen = signal<boolean>(false);
@@ -98,7 +90,6 @@ export class CategoriesPage implements OnInit {
       alertCircleOutline,
       searchOutline,
       checkmarkCircleOutline,
-      chevronDownOutline,
     });
   }
 
@@ -123,42 +114,8 @@ export class CategoriesPage implements OnInit {
   }
 
   async handleRefresh(event: CustomEvent): Promise<void> {
-    this.categoryExpenses.set({});
     await this.loadCategories();
     (event.target as HTMLIonRefresherElement).complete();
-  }
-
-  // Toggle Category Accordion to show all expenses under this category
-  async toggleCategoryExpand(cat: Category, event?: Event): Promise<void> {
-    if (event) event.stopPropagation();
-
-    const current = new Set(this.expandedCategoryIds());
-    const isOpening = !current.has(cat.id);
-
-    if (isOpening) {
-      current.add(cat.id);
-      this.expandedCategoryIds.set(current);
-
-      // Load expenses for this category if not cached yet
-      if (!this.categoryExpenses()[cat.id]) {
-        this.loadingExpenses.update((m) => ({ ...m, [cat.id]: true }));
-        const { data } = await this.expenseQuery.getExpensesByCategory(cat.id);
-        this.categoryExpenses.update((m) => ({ ...m, [cat.id]: data }));
-        this.loadingExpenses.update((m) => ({ ...m, [cat.id]: false }));
-      }
-    } else {
-      current.delete(cat.id);
-      this.expandedCategoryIds.set(current);
-    }
-  }
-
-  isCategoryExpanded(catId: string): boolean {
-    return this.expandedCategoryIds().has(catId);
-  }
-
-  getCategoryTotal(catId: string): number {
-    const list = this.categoryExpenses()[catId] || [];
-    return list.reduce((sum, item) => sum + Number(item.amount || 0), 0);
   }
 
   // Open modal for Adding
@@ -171,8 +128,7 @@ export class CategoriesPage implements OnInit {
   }
 
   // Open modal for Editing
-  openEditModal(cat: Category, event: Event): void {
-    event.stopPropagation();
+  openEditModal(cat: Category): void {
     this.isEditing.set(true);
     this.editingCategoryId = cat.id;
     this.categoryName = cat.category_name;
@@ -231,8 +187,7 @@ export class CategoriesPage implements OnInit {
   }
 
   // Delete
-  async onDeleteCategory(cat: Category, event: Event): Promise<void> {
-    event.stopPropagation();
+  async onDeleteCategory(cat: Category): Promise<void> {
     const confirmed = await this.confirmDialog.confirm({
       eyebrow: 'DELETE CATEGORY',
       title: 'Delete Category?',

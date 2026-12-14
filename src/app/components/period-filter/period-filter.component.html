@@ -1,0 +1,81 @@
+<div class="period-filter-card">
+  <div class="filter-left-section">
+    <div class="filter-calendar-box">
+      <ion-icon name="calendar-outline"></ion-icon>
+    </div>
+    <div class="filter-text-meta">
+      <span class="filter-meta-label">{{ caption() }}</span>
+      <span
+        class="filter-meta-value"
+        [class.slide-prev]="stepDirection() === 'prev'"
+        [class.slide-next]="stepDirection() === 'next'"
+      >
+        {{ periodLabel() }}
+      </span>
+    </div>
+  </div>
+
+  <div class="filter-right-section">
+    <!-- Year Select Pill -->
+    <div class="filter-select-group year-group">
+      <span class="select-micro-label">YEAR</span>
+      <div class="select-pill-wrapper">
+        <ion-select
+          aria-label="Year"
+          interface="popover"
+          [ngModel]="selectedYear()"
+          (ngModelChange)="onYearSelect($event)"
+          class="custom-period-select"
+        >
+          @for (year of years(); track year) {
+            <ion-select-option [value]="year">{{ year }}</ion-select-option>
+          }
+        </ion-select>
+        <ion-icon name="chevron-down-outline" class="select-chevron"></ion-icon>
+      </div>
+    </div>
+
+    <!-- Month Segmented Stepper Pill (< | Month Dropdown | >) -->
+    <div class="filter-select-group month-group">
+      <span class="select-micro-label">MONTH</span>
+      <div class="month-stepper-shell">
+        <button
+          type="button"
+          class="stepper-nav-btn is-prev"
+          [disabled]="!canStepPrev()"
+          (click)="stepPeriod(-1)"
+          [attr.aria-label]="selectedMonth() === 0 ? 'Previous year' : 'Previous month'"
+          [title]="selectedMonth() === 0 ? 'Previous year' : 'Previous month'"
+        >
+          <ion-icon name="chevron-back-outline"></ion-icon>
+        </button>
+
+        <div class="select-pill-wrapper month-center-select">
+          <ion-select
+            aria-label="Month"
+            interface="popover"
+            [ngModel]="selectedMonth()"
+            (ngModelChange)="onMonthSelect($event)"
+            class="custom-period-select"
+          >
+            @for (month of months(); track month.value) {
+              <ion-select-option [value]="month.value">{{ month.label }}</ion-select-option>
+            }
+          </ion-select>
+          <ion-icon name="chevron-down-outline" class="select-chevron"></ion-icon>
+        </div>
+
+        <button
+          type="button"
+          class="stepper-nav-btn is-next"
+          [disabled]="!canStepNext()"
+          (click)="stepPeriod(1)"
+          [attr.aria-label]="selectedMonth() === 0 ? 'Next year' : 'Next month'"
+          [title]="selectedMonth() === 0 ? 'Next year' : 'Next month'"
+        >
+          <ion-icon name="chevron-forward-outline"></ion-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -5,7 +5,12 @@
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
 
-  <div class="expense-page-container">
+  <div
+    class="expense-page-container"
+    appPeriodSwipe
+    (swipePrev)="periodFilter.stepPeriod(-1)"
+    (swipeNext)="periodFilter.stepPeriod(1)"
+  >
     <!-- Top Hero / Page Header Section -->
     <div class="page-intro-header">
       <div class="intro-titles">
@@ -56,58 +61,17 @@
       </button>
     </div>
 
-    <!-- Filter Card: Showing expenses for + Year/Month Dropdowns -->
-    <div class="period-filter-card">
-      <div class="filter-left-section">
-        <div class="filter-calendar-box">
-          <ion-icon name="calendar-outline"></ion-icon>
-        </div>
-        <div class="filter-text-meta">
-          <span class="filter-meta-label">Showing expenses for</span>
-          <span class="filter-meta-value">{{ selectedMonthLabel() }} {{ selectedYear() }}</span>
-        </div>
-      </div>
-
-      <div class="filter-right-section">
-        <!-- Year Select Pill -->
-        <div class="filter-select-group">
-          <span class="select-micro-label">YEAR</span>
-          <div class="select-pill-wrapper">
-            <ion-select
-              interface="popover"
-              [ngModel]="selectedYear()"
-              (ngModelChange)="onYearChange($event)"
-              class="custom-period-select"
-            >
-              @for (year of years; track year) {
-                <ion-select-option [value]="year">{{ year }}</ion-select-option>
-              }
-            </ion-select>
-            <ion-icon name="chevron-down-outline" class="select-chevron"></ion-icon>
-          </div>
-        </div>
-
-        <!-- Month Select Pill -->
-        <div class="filter-select-group">
-          <span class="select-micro-label">MONTH</span>
-          <div class="select-pill-wrapper">
-            <ion-select
-              interface="popover"
-              [ngModel]="selectedMonth()"
-              (ngModelChange)="onMonthChange($event)"
-              class="custom-period-select"
-            >
-              @for (month of months; track month.value) {
-                <ion-select-option [value]="month.value">
-                  {{ month.label }}
-                </ion-select-option>
-              }
-            </ion-select>
-            <ion-icon name="chevron-down-outline" class="select-chevron"></ion-icon>
-          </div>
-        </div>
-      </div>
-    </div>
+    <!-- Period Filter Card with Month Stepper -->
+    <app-period-filter
+      #periodFilter
+      caption="Showing expenses for"
+      [periodLabel]="selectedMonthLabel() + ' ' + selectedYear()"
+      [years]="years"
+      [months]="months"
+      [selectedYear]="selectedYear()"
+      [selectedMonth]="selectedMonth()"
+      (periodChange)="onPeriodChange($event)"
+    ></app-period-filter>
 
     <!-- Total Spent Gradient Summary Card -->
     <div class="total-spent-card">

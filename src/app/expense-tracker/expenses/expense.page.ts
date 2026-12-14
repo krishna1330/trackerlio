@@ -6,8 +6,6 @@ import type { ViewWillEnter } from '@ionic/angular';
 import {
   IonContent,
   IonIcon,
-  IonSelect,
-  IonSelectOption,
   IonSpinner,
   IonRefresher,
   IonRefresherContent,
@@ -41,9 +39,12 @@ import {
 } from 'ionicons/icons';
 
 import { HeaderComponent } from '../../components/header/header.component';
+import type { PeriodChangeEvent } from '../../components/period-filter/period-filter.component';
+import { PeriodFilterComponent } from '../../components/period-filter/period-filter.component';
 import { BudgetQueryService } from '../../database-queries/budget.query';
 import type { CreateExpenseDTO, UpdateExpenseDTO } from '../../database-queries/expense.query';
 import { ExpenseQueryService, REPEAT_MONTH_OPTIONS } from '../../database-queries/expense.query';
+import { PeriodSwipeDirective } from '../../directives/period-swipe.directive';
 import type { Expense, Category, Account, Budget } from '../../models/database.types';
 import { ConfirmDialogService } from '../../services/confirm-dialog.service';
 import { SupabaseService } from '../../services/supabase.service';
@@ -78,10 +79,10 @@ export interface CategorySummary {
     CommonModule,
     FormsModule,
     HeaderComponent,
+    PeriodFilterComponent,
+    PeriodSwipeDirective,
     IonContent,
     IonIcon,
-    IonSelect,
-    IonSelectOption,
     IonSpinner,
     IonRefresher,
     IonRefresherContent,
@@ -346,16 +347,12 @@ export class ExpensePage implements OnInit, ViewWillEnter {
     if (accsRes.data) this.accounts.set(accsRes.data);
   }
 
-  onYearChange(year: number): void {
-    if (this.selectedYear() !== year) {
-      this.selectedYear.set(year);
-      this.loadExpenses();
-    }
-  }
-
-  onMonthChange(month: number): void {
-    if (this.selectedMonth() !== month) {
-      this.selectedMonth.set(month);
+  onPeriodChange(event: PeriodChangeEvent): void {
+    const yearChanged = this.selectedYear() !== event.year;
+    const monthChanged = this.selectedMonth() !== event.month;
+    if (yearChanged || monthChanged) {
+      this.selectedYear.set(event.year);
+      this.selectedMonth.set(event.month);
       this.loadExpenses();
     }
   }

@@ -220,11 +220,6 @@
   border-radius: 16px;
   overflow: hidden;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
-
-  &.is-expanded {
-    border-color: rgba(139, 92, 246, 0.35);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
-  }
 }
 
 .category-card-item {
@@ -234,8 +229,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  cursor: pointer;
-  user-select: none;
   transition: background-color 0.15s ease;
 
   &:hover {
@@ -326,136 +319,6 @@
           color: #ef4444;
           background: rgba(239, 68, 68, 0.15);
         }
-      }
-    }
-
-    .cat-expand-chevron {
-      font-size: 1rem;
-      color: var(--app-text-muted, #9ca3af);
-      transition: transform 0.2s ease, color 0.2s ease;
-
-      &.rotated {
-        transform: rotate(180deg);
-        color: var(--app-accent-text, #a78bfa);
-      }
-    }
-  }
-}
-
-// Expanded Expenses Panel inside Category Card
-.category-expanded-expenses {
-  background: var(--app-surface-2, #181a2c);
-  border-top: 1px solid var(--app-border, rgba(255, 255, 255, 0.06));
-  padding: 14px 18px 16px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-
-  .expenses-sub-loading {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    padding: 16px;
-    color: var(--app-text-muted, #9ca3af);
-    font-size: 0.88rem;
-
-    ion-spinner {
-      width: 22px;
-      height: 22px;
-    }
-  }
-
-  .empty-sub-expenses {
-    padding: 14px;
-    text-align: center;
-    color: var(--app-text-muted, #9ca3af);
-    font-size: 0.88rem;
-    font-style: italic;
-  }
-
-  .expanded-header-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 0.74rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    color: var(--app-accent-text, #a78bfa);
-    padding-bottom: 2px;
-
-    .sub-total-pill {
-      background: rgba(139, 92, 246, 0.18);
-      color: var(--app-accent-soft-text, #c4b5fd);
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-    }
-  }
-
-  .expanded-items-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .cat-expense-subitem {
-    background: var(--app-surface-2, #181a2c);
-    border: 1px solid var(--app-border-faint, rgba(255, 255, 255, 0.04));
-    border-radius: 10px;
-    padding: 10px 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    transition: background-color 0.15s ease;
-
-    &:hover {
-      background: var(--app-surface-3, #202235);
-    }
-
-    .subitem-left {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-
-      .subitem-name {
-        font-size: 0.92rem;
-        font-weight: 600;
-        color: var(--app-text, #ffffff);
-      }
-
-      .subitem-meta {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 0.76rem;
-        color: var(--app-text-muted, #9ca3af);
-        flex-wrap: wrap;
-
-        .subitem-sep {
-          color: var(--app-text-subtle, #6b7280);
-        }
-
-        .subitem-acc {
-          color: var(--app-accent-soft-text, #c4b5fd);
-        }
-
-        .subitem-comment {
-          font-style: italic;
-          color: var(--app-text-subtle, #6b7280);
-        }
-      }
-    }
-
-    .subitem-right {
-      .subitem-amount {
-        font-size: 1rem;
-        font-weight: 700;
-        color: var(--app-text, #ffffff);
-        white-space: nowrap;
       }
     }
   }

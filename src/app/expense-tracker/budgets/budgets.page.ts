@@ -9,8 +9,6 @@ import {
   IonRefresherContent,
   IonModal,
   IonIcon,
-  IonSelect,
-  IonSelectOption,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
@@ -33,9 +31,12 @@ import {
 } from 'ionicons/icons';
 
 import { HeaderComponent } from '../../components/header/header.component';
+import type { PeriodChangeEvent } from '../../components/period-filter/period-filter.component';
+import { PeriodFilterComponent } from '../../components/period-filter/period-filter.component';
 import type { CreateBudgetDTO, UpdateBudgetDTO } from '../../database-queries/budget.query';
 import { BudgetQueryService } from '../../database-queries/budget.query';
 import { REPEAT_MONTH_OPTIONS } from '../../database-queries/expense.query';
+import { PeriodSwipeDirective } from '../../directives/period-swipe.directive';
 import type { Budget, Category } from '../../models/database.types';
 import { ConfirmDialogService } from '../../services/confirm-dialog.service';
 import { ToastService } from '../../services/toast.service';
@@ -53,14 +54,14 @@ export interface MonthOption {
     CommonModule,
     FormsModule,
     HeaderComponent,
+    PeriodFilterComponent,
+    PeriodSwipeDirective,
     IonContent,
     IonSpinner,
     IonRefresher,
     IonRefresherContent,
     IonModal,
     IonIcon,
-    IonSelect,
-    IonSelectOption,
   ],
 })
 export class BudgetsPage implements OnInit {
@@ -254,16 +255,12 @@ export class BudgetsPage implements OnInit {
     (event.target as HTMLIonRefresherElement).complete();
   }
 
-  onYearChange(year: number): void {
-    if (this.selectedYear() !== year) {
-      this.selectedYear.set(year);
-      this.loadData();
-    }
-  }
-
-  onMonthChange(month: number): void {
-    if (this.selectedMonth() !== month) {
-      this.selectedMonth.set(month);
+  onPeriodChange(event: PeriodChangeEvent): void {
+    const yearChanged = this.selectedYear() !== event.year;
+    const monthChanged = this.selectedMonth() !== event.month;
+    if (yearChanged || monthChanged) {
+      this.selectedYear.set(event.year);
+      this.selectedMonth.set(event.month);
       this.loadData();
     }
   }
