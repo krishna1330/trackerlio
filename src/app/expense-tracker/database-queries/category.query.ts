@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 
+import { SupabaseService } from '../../common/services/supabase.service';
 import type { Category } from '../models/database.types';
-import { SupabaseService } from '../services/supabase.service';
 
 export interface CreateCategoryDTO {
   category_name: string;

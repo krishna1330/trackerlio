@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
 import type { OnInit } from '@angular/core';
-import { Component, inject, computed } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
 import { StatusBar } from '@capacitor/status-bar';
 import {
@@ -25,28 +26,39 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
-  home,
-  homeOutline,
-  wallet,
-  walletOutline,
-  receipt,
-  receiptOutline,
-  pricetags,
-  pricetagsOutline,
-  peopleOutline,
-  logOutOutline,
-  chevronForwardOutline,
-  personCircleOutline,
+  calendar,
+  calendarOutline,
   card,
   cardOutline,
-  pieChart,
-  pieChartOutline,
   cash,
   cashOutline,
+  checkmarkDone,
+  checkmarkDoneOutline,
+  chevronForwardOutline,
+  grid,
+  gridOutline,
+  home,
+  homeOutline,
+  layers,
+  layersOutline,
+  logOutOutline,
+  peopleOutline,
+  personCircleOutline,
+  pieChart,
+  pieChartOutline,
+  pricetags,
+  pricetagsOutline,
+  receipt,
+  receiptOutline,
+  statsChart,
+  statsChartOutline,
+  wallet,
+  walletOutline,
 } from 'ionicons/icons';
+import { filter } from 'rxjs';
 
-import { SupabaseService } from './services/supabase.service';
-import { ThemeService } from './services/theme.service';
+import { SupabaseService } from './common/services/supabase.service';
+import { ThemeService } from './common/services/theme.service';
 
 export interface MobileNavTab {
   label: string;
@@ -89,15 +101,57 @@ export class AppComponent implements OnInit {
 
   readonly currentUser = this.supabase.currentUser;
   readonly isAdmin = this.supabase.isAdmin;
+  readonly currentPath = signal<string>(this.router.url || '/home');
 
-  readonly mobileNavTabs: MobileNavTab[] = [
+  readonly dockMode = computed<'common' | 'expense' | 'habit'>(() => {
+    const p = this.currentPath();
+    if (p.startsWith('/habit-tracker') || p.startsWith('/habits')) {
+      return 'habit';
+    }
+    if (
+      p.startsWith('/expense-tracker') ||
+      p.startsWith('/expenses') ||
+      p.startsWith('/incomes') ||
+      p.startsWith('/categories') ||
+      p.startsWith('/accounts') ||
+      p.startsWith('/budgets')
+    ) {
+      return 'expense';
+    }
+    return 'common';
+  });
+
+  readonly commonDockTabs: MobileNavTab[] = [
     { label: 'Home', route: '/home', icon: 'home-outline', activeIcon: 'home' },
+    { label: 'Finance', route: '/expense-tracker/dashboard', icon: 'wallet-outline', activeIcon: 'wallet' },
+    { label: 'Habits', route: '/habit-tracker/dashboard', icon: 'checkmark-done-outline', activeIcon: 'checkmark-done' },
+    { label: 'Plan Day', route: '/habit-tracker/daily', icon: 'calendar-outline', activeIcon: 'calendar' },
+  ];
+
+  readonly financeDockTabs: MobileNavTab[] = [
+    { label: 'Home', route: '/home', icon: 'home-outline', activeIcon: 'home' },
+    { label: 'Dashboard', route: '/expense-tracker/dashboard', icon: 'grid-outline', activeIcon: 'grid' },
     { label: 'Expenses', route: '/expenses', icon: 'receipt-outline', activeIcon: 'receipt' },
     { label: 'Incomes', route: '/incomes', icon: 'cash-outline', activeIcon: 'cash' },
     { label: 'Categories', route: '/categories', icon: 'pricetags-outline', activeIcon: 'pricetags' },
     { label: 'Accounts', route: '/accounts', icon: 'card-outline', activeIcon: 'card' },
     { label: 'Budgets', route: '/budgets', icon: 'pie-chart-outline', activeIcon: 'pie-chart' },
   ];
+
+  readonly habitDockTabs: MobileNavTab[] = [
+    { label: 'Home', route: '/home', icon: 'home-outline', activeIcon: 'home' },
+    { label: 'Dashboard', route: '/habit-tracker/dashboard', icon: 'grid-outline', activeIcon: 'grid' },
+    { label: 'Daily Plan', route: '/habit-tracker/daily', icon: 'calendar-outline', activeIcon: 'calendar' },
+    { label: 'Library', route: '/habit-tracker/habits', icon: 'layers-outline', activeIcon: 'layers' },
+    { label: 'Progress', route: '/habit-tracker/progress', icon: 'stats-chart-outline', activeIcon: 'stats-chart' },
+  ];
+
+  readonly mobileNavTabs = computed(() => {
+    const mode = this.dockMode();
+    if (mode === 'habit') return this.habitDockTabs;
+    if (mode === 'expense') return this.financeDockTabs;
+    return this.commonDockTabs;
+  });
 
   readonly displayName = computed(() => {
     const profile = this.supabase.currentProfile();
@@ -150,25 +204,44 @@ export class AppComponent implements OnInit {
 
   constructor() {
     addIcons({
-      home,
-      homeOutline,
-      wallet,
-      walletOutline,
-      receipt,
-      receiptOutline,
-      pricetags,
-      pricetagsOutline,
-      peopleOutline,
-      logOutOutline,
-      chevronForwardOutline,
-      personCircleOutline,
+      calendar,
+      calendarOutline,
       card,
       cardOutline,
-      pieChart,
-      pieChartOutline,
       cash,
       cashOutline,
+      checkmarkDone,
+      checkmarkDoneOutline,
+      chevronForwardOutline,
+      grid,
+      gridOutline,
+      home,
+      homeOutline,
+      layers,
+      layersOutline,
+      logOutOutline,
+      peopleOutline,
+      personCircleOutline,
+      pieChart,
+      pieChartOutline,
+      pricetags,
+      pricetagsOutline,
+      receipt,
+      receiptOutline,
+      statsChart,
+      statsChartOutline,
+      wallet,
+      walletOutline,
     });
+
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed()
+      )
+      .subscribe((event) => {
+        this.currentPath.set(event.urlAfterRedirects);
+      });
   }
 
   async ngOnInit(): Promise<void> {

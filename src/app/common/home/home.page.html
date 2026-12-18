@@ -1,0 +1,797 @@
+@if (!supabase.authReady()) {
+  <!-- ============================================================= -->
+  <!-- 0. SESSION RESTORE SPLASH                                     -->
+  <!-- ============================================================= -->
+  <ion-content [fullscreen]="true" class="auth-page-content">
+    <div class="auth-boot-splash">
+      <img src="assets/icon/brand-logo.png" alt="Trackerlio logo" class="boot-splash-logo" />
+      <ion-spinner name="crescent" color="primary"></ion-spinner>
+    </div>
+  </ion-content>
+} @else if (!supabase.currentUser()) {
+  <!-- ============================================================= -->
+  <!-- 1. SIGN IN / SIGN UP SCREEN (When Logged Out)                 -->
+  <!-- ============================================================= -->
+  <ion-content [fullscreen]="true" class="auth-page-content">
+    <div class="auth-page-container">
+      <div class="auth-card-wrapper">
+        <div class="auth-brand-box">
+          <img src="assets/icon/brand-logo.png" alt="Trackerlio logo" class="auth-brand-logo-img" />
+          <h1 class="auth-brand-title">Trackerlio</h1>
+          <span class="auth-brand-tagline">Finance &amp; Habit Tracking</span>
+        </div>
+
+        <div class="auth-card">
+          @if (authMode() === 'signin') {
+            <div class="auth-form-header">
+              <h2 class="form-title">Sign In</h2>
+              <p class="form-subtitle">Welcome back! Enter your credentials to continue.</p>
+            </div>
+
+            <form (ngSubmit)="onSignIn()" novalidate class="auth-form">
+              <div class="auth-field-group">
+                <label class="field-label" for="login-email">Email Address</label>
+                <div class="input-icon-wrap">
+                  <ion-icon name="mail-outline" class="leading-icon"></ion-icon>
+                  <input
+                    id="login-email"
+                    type="email"
+                    [(ngModel)]="email"
+                    (ngModelChange)="clearAuthFieldError('email')"
+                    name="email"
+                    placeholder="name@example.com"
+                    autocomplete="email"
+                    class="auth-input"
+                    [class.has-error]="!!authFieldErrors().email"
+                  />
+                </div>
+                @if (authFieldErrors().email; as err) {
+                  <span class="field-error-text">{{ err }}</span>
+                }
+              </div>
+
+              <div class="auth-field-group">
+                <label class="field-label" for="login-password">Password</label>
+                <div class="input-icon-wrap">
+                  <ion-icon name="lock-closed-outline" class="leading-icon"></ion-icon>
+                  <input
+                    id="login-password"
+                    [type]="showPassword ? 'text' : 'password'"
+                    [(ngModel)]="password"
+                    (ngModelChange)="clearAuthFieldError('password')"
+                    name="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    class="auth-input has-trailing-btn"
+                    [class.has-error]="!!authFieldErrors().password"
+                  />
+                  <button
+                    type="button"
+                    class="trailing-toggle-btn"
+                    (click)="toggleShowPassword()"
+                    tabindex="-1"
+                    aria-label="Toggle password visibility"
+                  >
+                    <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+                  </button>
+                </div>
+                @if (authFieldErrors().password; as err) {
+                  <span class="field-error-text">{{ err }}</span>
+                }
+              </div>
+
+              @if (authMessage(); as msg) {
+                <div class="auth-message-banner" [class]="msg.type">
+                  <ion-icon
+                    [name]="msg.type === 'error' ? 'alert-circle-outline' : 'checkmark-circle-outline'"
+                  ></ion-icon>
+                  <span>{{ msg.text }}</span>
+                </div>
+              }
+
+              <button
+                type="submit"
+                class="btn-primary-action auth-submit-btn"
+                [disabled]="loadingAuth()"
+              >
+                @if (loadingAuth()) {
+                  <ion-spinner name="crescent"></ion-spinner>
+                  <span>Signing In...</span>
+                } @else {
+                  <span>Sign In</span>
+                  <ion-icon name="arrow-forward-outline"></ion-icon>
+                }
+              </button>
+            </form>
+
+            <div class="auth-card-footer">
+              <div class="auth-switch-row">
+                <span>New to Trackerlio?</span>
+                <button type="button" class="auth-switch-link" (click)="setAuthMode('signup')">
+                  Create an account
+                </button>
+              </div>
+            </div>
+          } @else {
+            <div class="auth-form-header">
+              <h2 class="form-title">Create Account</h2>
+              <p class="form-subtitle">Track expenses, savings, and daily habits in one place.</p>
+            </div>
+
+            <form (ngSubmit)="onSignUp()" novalidate class="auth-form">
+              <div class="auth-name-row">
+                <div class="auth-field-group">
+                  <label class="field-label" for="signup-first-name">First Name *</label>
+                  <div class="input-icon-wrap">
+                    <ion-icon name="person-outline" class="leading-icon"></ion-icon>
+                    <input
+                      id="signup-first-name"
+                      type="text"
+                      [(ngModel)]="firstName"
+                      (ngModelChange)="clearAuthFieldError('firstName')"
+                      name="firstName"
+                      placeholder="First name"
+                      autocomplete="given-name"
+                      class="auth-input"
+                      [class.has-error]="!!authFieldErrors().firstName"
+                    />
+                  </div>
+                  @if (authFieldErrors().firstName; as err) {
+                    <span class="field-error-text">{{ err }}</span>
+                  }
+                </div>
+
+                <div class="auth-field-group">
+                  <label class="field-label" for="signup-last-name">Last Name</label>
+                  <div class="input-icon-wrap">
+                    <ion-icon name="person-outline" class="leading-icon"></ion-icon>
+                    <input
+                      id="signup-last-name"
+                      type="text"
+                      [(ngModel)]="lastName"
+                      name="lastName"
+                      placeholder="Last name"
+                      autocomplete="family-name"
+                      class="auth-input"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div class="auth-field-group">
+                <label class="field-label" for="signup-email">Email Address *</label>
+                <div class="input-icon-wrap">
+                  <ion-icon name="mail-outline" class="leading-icon"></ion-icon>
+                  <input
+                    id="signup-email"
+                    type="email"
+                    [(ngModel)]="email"
+                    (ngModelChange)="clearAuthFieldError('email')"
+                    name="signupEmail"
+                    placeholder="name@example.com"
+                    autocomplete="email"
+                    class="auth-input"
+                    [class.has-error]="!!authFieldErrors().email"
+                  />
+                </div>
+                @if (authFieldErrors().email; as err) {
+                  <span class="field-error-text">{{ err }}</span>
+                }
+              </div>
+
+              <div class="auth-field-group">
+                <label class="field-label" for="signup-password">Password * (min 6 chars)</label>
+                <div class="input-icon-wrap">
+                  <ion-icon name="lock-closed-outline" class="leading-icon"></ion-icon>
+                  <input
+                    id="signup-password"
+                    [type]="showPassword ? 'text' : 'password'"
+                    [(ngModel)]="password"
+                    (ngModelChange)="clearAuthFieldError('password')"
+                    name="signupPassword"
+                    placeholder="Create a strong password"
+                    autocomplete="new-password"
+                    class="auth-input has-trailing-btn"
+                    [class.has-error]="!!authFieldErrors().password"
+                  />
+                  <button
+                    type="button"
+                    class="trailing-toggle-btn"
+                    (click)="toggleShowPassword()"
+                    tabindex="-1"
+                    aria-label="Toggle password visibility"
+                  >
+                    <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+                  </button>
+                </div>
+                @if (authFieldErrors().password; as err) {
+                  <span class="field-error-text">{{ err }}</span>
+                }
+              </div>
+
+              <div class="auth-field-group">
+                <label class="field-label" for="signup-confirm-password">Confirm Password *</label>
+                <div class="input-icon-wrap">
+                  <ion-icon name="lock-closed-outline" class="leading-icon"></ion-icon>
+                  <input
+                    id="signup-confirm-password"
+                    [type]="showConfirmPassword ? 'text' : 'password'"
+                    [(ngModel)]="confirmPassword"
+                    (ngModelChange)="clearAuthFieldError('confirmPassword')"
+                    name="confirmPassword"
+                    placeholder="Re-enter your password"
+                    autocomplete="new-password"
+                    class="auth-input has-trailing-btn"
+                    [class.has-error]="!!authFieldErrors().confirmPassword"
+                  />
+                  <button
+                    type="button"
+                    class="trailing-toggle-btn"
+                    (click)="toggleShowConfirmPassword()"
+                    tabindex="-1"
+                    aria-label="Toggle confirm password visibility"
+                  >
+                    <ion-icon [name]="showConfirmPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+                  </button>
+                </div>
+                @if (authFieldErrors().confirmPassword; as err) {
+                  <span class="field-error-text">{{ err }}</span>
+                }
+              </div>
+
+              @if (authMessage(); as msg) {
+                <div class="auth-message-banner" [class]="msg.type">
+                  <ion-icon
+                    [name]="msg.type === 'error' ? 'alert-circle-outline' : 'checkmark-circle-outline'"
+                  ></ion-icon>
+                  <span>{{ msg.text }}</span>
+                </div>
+              }
+
+              <button
+                type="submit"
+                class="btn-primary-action auth-submit-btn"
+                [disabled]="loadingAuth()"
+              >
+                @if (loadingAuth()) {
+                  <ion-spinner name="crescent"></ion-spinner>
+                  <span>Creating Account...</span>
+                } @else {
+                  <span>Create Account</span>
+                  <ion-icon name="arrow-forward-outline"></ion-icon>
+                }
+              </button>
+            </form>
+
+            <div class="auth-card-footer">
+              <div class="auth-switch-row">
+                <span>Already have an account?</span>
+                <button type="button" class="auth-switch-link" (click)="setAuthMode('signin')">
+                  Sign in
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </ion-content>
+} @else {
+  <!-- ============================================================= -->
+  <!-- 2. COMMON EXECUTIVE PULSE (Graphs Only: Finance & Habits)     -->
+  <!-- ============================================================= -->
+  <app-header pageTitle="Home"></app-header>
+
+  <ion-content [fullscreen]="true" class="common-home-content">
+    <div class="common-home-container">
+      <!-- Calm Greeting + Timeframe Switcher + Module Links -->
+      <div class="home-greeting-header">
+        <div class="greeting-titles">
+          <h1 class="greeting-heading">{{ greetingTitle() }}</h1>
+          <p class="greeting-date-sub">{{ todayFullDateLabel }}</p>
+        </div>
+
+        <div class="home-header-controls">
+          <div class="horizon-segmented-pills" role="tablist" aria-label="Dashboard timeframe">
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="horizonMode() === 'daily'"
+              class="horizon-pill-btn"
+              [class.is-active]="horizonMode() === 'daily'"
+              (click)="setHorizonMode('daily')"
+            >
+              Daily
+            </button>
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="horizonMode() === 'monthly'"
+              class="horizon-pill-btn"
+              [class.is-active]="horizonMode() === 'monthly'"
+              (click)="setHorizonMode('monthly')"
+            >
+              Monthly
+            </button>
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="horizonMode() === 'yearly'"
+              class="horizon-pill-btn"
+              [class.is-active]="horizonMode() === 'yearly'"
+              (click)="setHorizonMode('yearly')"
+            >
+              Yearly
+            </button>
+          </div>
+
+          <div class="quick-module-pills">
+            <button type="button" class="module-pill-btn" (click)="goToExpenseDashboard()">
+              <ion-icon name="wallet-outline"></ion-icon>
+              <span>Expenses</span>
+            </button>
+            <button type="button" class="module-pill-btn is-primary" (click)="goToHabitDashboard()">
+              <ion-icon name="checkmark-done-outline"></ion-icon>
+              <span>Habits</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      @if (loadingOverview()) {
+        <div class="overview-loading-state">
+          <ion-spinner name="crescent" color="primary"></ion-spinner>
+          <p>Loading your trends...</p>
+        </div>
+      } @else {
+        <!-- Dual Graphs Grid (Only Graphs) -->
+        <div class="home-graphs-grid">
+          <!-- GRAPH 1: Expenses vs Savings Trajectory -->
+          <section class="graph-pulse-card" aria-label="Expenses and savings graph">
+            <div class="graph-card-header">
+              <div class="graph-title-group">
+                <div class="graph-icon-box is-finance">
+                  <ion-icon name="wallet-outline"></ion-icon>
+                </div>
+                <div class="graph-label-stack">
+                  <span class="graph-eyebrow">
+                    FINANCE &bull; {{ horizonDateBounds().subtitle.toUpperCase() }}
+                  </span>
+                  <h2 class="graph-card-title">Expenses &amp; Savings</h2>
+                </div>
+              </div>
+
+              <button type="button" class="graph-open-link" (click)="goToExpenseDashboard()">
+                <span>Full Dashboard</span>
+                <ion-icon name="chevron-forward-outline"></ion-icon>
+              </button>
+            </div>
+
+            <!-- Live Trend Direction Indicators -->
+            <div class="graph-trend-badges">
+              <span
+                class="trend-badge"
+                [class.is-expense-up]="financeChartModel().expenseTrendDirection === 'up'"
+                [class.is-positive]="financeChartModel().expenseTrendDirection === 'down'"
+              >
+                @if (financeChartModel().expenseTrendDirection === 'up') {
+                  <ion-icon name="trending-up-outline"></ion-icon>
+                } @else if (financeChartModel().expenseTrendDirection === 'down') {
+                  <ion-icon name="trending-down-outline"></ion-icon>
+                } @else {
+                  <ion-icon name="pulse-outline"></ion-icon>
+                }
+                <span>{{ financeChartModel().expenseTrendLabel }}</span>
+              </span>
+
+              <span
+                class="trend-badge"
+                [class.is-positive]="financeChartModel().savingsTrendDirection === 'up'"
+                [class.is-negative]="financeChartModel().savingsTrendDirection === 'down'"
+              >
+                @if (financeChartModel().savingsTrendDirection === 'up') {
+                  <ion-icon name="trending-up-outline"></ion-icon>
+                } @else if (financeChartModel().savingsTrendDirection === 'down') {
+                  <ion-icon name="trending-down-outline"></ion-icon>
+                } @else {
+                  <ion-icon name="pulse-outline"></ion-icon>
+                }
+                <span>{{ financeChartModel().savingsTrendLabel }}</span>
+              </span>
+            </div>
+
+            <!-- Fixed-Height Inspection Strip (Zero Layout Shift on Hover) -->
+            @if (activeFinancePoint(); as fPt) {
+              <div class="graph-inspect-strip">
+                <span class="inspect-period">{{ fPt.fullLabel }}</span>
+                <div class="inspect-values">
+                  <span class="inspect-chip is-expense">
+                    Spent &#8377;{{ fPt.expenses | number:'1.0-0' }}
+                  </span>
+                  <span
+                    class="inspect-chip is-savings"
+                    [class.is-negative]="fPt.savings < 0"
+                  >
+                    {{ fPt.savings < 0 ? 'Deficit' : 'Saved' }}
+                    {{ fPt.savings < 0 ? '-' : '+' }}&#8377;{{
+                      (fPt.savings < 0 ? -fPt.savings : fPt.savings) | number:'1.0-0'
+                    }}
+                  </span>
+                </div>
+              </div>
+            }
+
+            <!-- Interactive Dual-Line SVG Area Graph -->
+            @if (
+              financeChartModel().totalExpenses === 0 &&
+              financeChartModel().totalIncome === 0
+            ) {
+              <div class="empty-graph-state">
+                <ion-icon name="wallet-outline"></ion-icon>
+                <p>No expenses or income logged in {{ horizonDateBounds().subtitle }} yet.</p>
+              </div>
+            } @else {
+              <div
+                class="pulse-svg-stage"
+                (mouseleave)="inspectFinancePoint(null)"
+              >
+                <svg
+                  viewBox="0 0 600 220"
+                  class="pulse-svg-canvas"
+                  aria-label="Expenses and savings trajectory line chart"
+                >
+                  <defs>
+                    <linearGradient id="homeExpenseGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28" />
+                      <stop offset="100%" stop-color="#f43f5e" stop-opacity="0" />
+                    </linearGradient>
+                    <linearGradient id="homeSavingsGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#10b981" stop-opacity="0.26" />
+                      <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
+                    </linearGradient>
+                  </defs>
+
+                  <!-- Y-Axis Gridlines & Labels -->
+                  @for (tick of financeChartModel().yTicks; track tick.y) {
+                    <line x1="56" [attr.y1]="tick.y" x2="580" [attr.y2]="tick.y" class="svg-grid" />
+                    <text x="50" [attr.y]="tick.y + 3" text-anchor="end" class="svg-y-text">
+                      {{ tick.label }}
+                    </text>
+                  }
+
+                  @if (financeChartModel().hasNegativeSavings) {
+                    <line
+                      x1="56"
+                      [attr.y1]="financeChartModel().zeroY"
+                      x2="580"
+                      [attr.y2]="financeChartModel().zeroY"
+                      class="svg-zero-line"
+                    />
+                  }
+
+                  <!-- Area Fills -->
+                  @if (financeChartModel().savingsAreaPath) {
+                    <path
+                      [attr.d]="financeChartModel().savingsAreaPath"
+                      fill="url(#homeSavingsGrad)"
+                    ></path>
+                  }
+                  @if (financeChartModel().expenseAreaPath) {
+                    <path
+                      [attr.d]="financeChartModel().expenseAreaPath"
+                      fill="url(#homeExpenseGrad)"
+                    ></path>
+                  }
+
+                  <!-- Trend Lines -->
+                  @if (financeChartModel().savingsLinePath) {
+                    <path
+                      [attr.d]="financeChartModel().savingsLinePath"
+                      fill="none"
+                      stroke="#10b981"
+                      stroke-width="2.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    ></path>
+                  }
+                  @if (financeChartModel().expenseLinePath) {
+                    <path
+                      [attr.d]="financeChartModel().expenseLinePath"
+                      fill="none"
+                      stroke="#f43f5e"
+                      stroke-width="2.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    ></path>
+                  }
+
+                  <!-- Hover Guide + Active Nodes -->
+                  @for (pt of financeChartModel().points; track pt.key) {
+                    @if (pt.showAxisLabel) {
+                      <text
+                        [attr.x]="pt.x"
+                        y="206"
+                        text-anchor="middle"
+                        class="svg-x-text"
+                      >
+                        {{ pt.label }}
+                      </text>
+                    }
+
+                    @if (activeFinancePoint()?.key === pt.key) {
+                      <line
+                        [attr.x1]="pt.x"
+                        y1="22"
+                        [attr.x2]="pt.x"
+                        y2="182"
+                        class="svg-hover-guide"
+                      />
+                    }
+
+                    <circle
+                      [attr.cx]="pt.x"
+                      [attr.cy]="pt.savingsY"
+                      [attr.r]="activeFinancePoint()?.key === pt.key ? 5.2 : 3.2"
+                      class="svg-node is-savings"
+                    ></circle>
+                    <circle
+                      [attr.cx]="pt.x"
+                      [attr.cy]="pt.expenseY"
+                      [attr.r]="activeFinancePoint()?.key === pt.key ? 5.2 : 3.2"
+                      class="svg-node is-expense"
+                    ></circle>
+
+                    <rect
+                      [attr.x]="pt.x - 14"
+                      y="16"
+                      width="28"
+                      height="176"
+                      fill="transparent"
+                      class="svg-hit-band"
+                      role="button"
+                      tabindex="0"
+                      [attr.aria-label]="pt.fullLabel"
+                      (mouseenter)="inspectFinancePoint(pt.key)"
+                      (focus)="inspectFinancePoint(pt.key)"
+                      (click)="inspectFinancePoint(pt.key)"
+                      (keyup.enter)="inspectFinancePoint(pt.key)"
+                    ></rect>
+                  }
+                </svg>
+              </div>
+            }
+
+            <!-- Legend + Totals -->
+            <div class="graph-footer-legend">
+              <span class="legend-item">
+                <span class="legend-dot is-expense"></span>
+                Expenses: <strong>&#8377;{{ financeChartModel().totalExpenses | number:'1.0-0' }}</strong>
+              </span>
+              <span class="legend-item">
+                <span class="legend-dot is-savings"></span>
+                Savings:
+                <strong>
+                  {{ financeChartModel().totalSavings < 0 ? '-' : '+' }}&#8377;{{
+                    (financeChartModel().totalSavings < 0
+                      ? -financeChartModel().totalSavings
+                      : financeChartModel().totalSavings) | number:'1.0-0'
+                  }}
+                </strong>
+              </span>
+              <span class="legend-item is-muted">
+                Income: &#8377;{{ financeChartModel().totalIncome | number:'1.0-0' }}
+              </span>
+            </div>
+          </section>
+
+          <!-- GRAPH 2: Habit Consistency Trajectory -->
+          <section class="graph-pulse-card" aria-label="Habit consistency graph">
+            <div class="graph-card-header">
+              <div class="graph-title-group">
+                <div class="graph-icon-box is-habits">
+                  <ion-icon name="analytics-outline"></ion-icon>
+                </div>
+                <div class="graph-label-stack">
+                  <span class="graph-eyebrow">
+                    HABITS &bull; {{ horizonDateBounds().subtitle.toUpperCase() }}
+                  </span>
+                  <h2 class="graph-card-title">Consistency Curve</h2>
+                </div>
+              </div>
+
+              <button type="button" class="graph-open-link" (click)="goToHabitDashboard()">
+                <span>Full Dashboard</span>
+                <ion-icon name="chevron-forward-outline"></ion-icon>
+              </button>
+            </div>
+
+            <!-- Live Consistency Direction Indicator -->
+            <div class="graph-trend-badges">
+              <span
+                class="trend-badge"
+                [class.is-positive]="habitConsistencyModel().trendDirection === 'up'"
+                [class.is-negative]="habitConsistencyModel().trendDirection === 'down'"
+                [class.is-steady]="habitConsistencyModel().trendDirection === 'steady'"
+              >
+                @if (habitConsistencyModel().trendDirection === 'up') {
+                  <ion-icon name="trending-up-outline"></ion-icon>
+                } @else if (habitConsistencyModel().trendDirection === 'down') {
+                  <ion-icon name="trending-down-outline"></ion-icon>
+                } @else {
+                  <ion-icon name="pulse-outline"></ion-icon>
+                }
+                <span>{{ habitConsistencyModel().trendLabel }}</span>
+              </span>
+
+              <span class="trend-badge is-neutral">
+                Overall: <strong>{{ habitConsistencyModel().overallRatePercent }}%</strong>
+                ({{ habitConsistencyModel().totalCompleted }}/{{ habitConsistencyModel().totalScheduled }})
+              </span>
+            </div>
+
+            <!-- Fixed-Height Inspection Strip -->
+            @if (activeHabitPoint(); as hPt) {
+              <div class="graph-inspect-strip">
+                <span class="inspect-period">{{ hPt.fullLabel }}</span>
+                <div class="inspect-values">
+                  <span class="inspect-chip is-habit" [class.is-perfect]="hPt.ratePercent === 100 && hPt.hasData">
+                    @if (hPt.hasData) {
+                      {{ hPt.completedCount }}/{{ hPt.scheduledCount }} done ({{ hPt.ratePercent }}%)
+                    } @else {
+                      No habits scheduled
+                    }
+                  </span>
+                </div>
+              </div>
+            }
+
+            <!-- Interactive Habit Consistency SVG Graph -->
+            @if (habitConsistencyModel().totalScheduled === 0) {
+              <div class="empty-graph-state">
+                <ion-icon name="checkmark-done-outline"></ion-icon>
+                <p>No habits scheduled in {{ horizonDateBounds().subtitle }} yet.</p>
+              </div>
+            } @else {
+              <div
+                class="pulse-svg-stage"
+                (mouseleave)="inspectHabitPoint(null)"
+              >
+                <svg
+                  viewBox="0 0 600 220"
+                  class="pulse-svg-canvas"
+                  aria-label="Habit consistency percentage line chart"
+                >
+                  <defs>
+                    <linearGradient id="homeHabitAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.34" />
+                      <stop offset="65%" stop-color="#8b5cf6" stop-opacity="0.08" />
+                      <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0" />
+                    </linearGradient>
+                    <linearGradient id="homeHabitStrokeGrad" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#a78bfa" />
+                      <stop offset="100%" stop-color="#34d399" />
+                    </linearGradient>
+                  </defs>
+
+                  <!-- Y Gridlines (100%, 75%, 50%, 25%, 0%) -->
+                  <line x1="48" y1="22" x2="580" y2="22" class="svg-grid" />
+                  <line x1="48" y1="62" x2="580" y2="62" class="svg-grid" />
+                  <line x1="48" y1="102" x2="580" y2="102" class="svg-grid" />
+                  <line x1="48" y1="142" x2="580" y2="142" class="svg-grid" />
+                  <line x1="48" y1="182" x2="580" y2="182" class="svg-grid is-base" />
+
+                  <!-- 80% Consistency Target Reference Line -->
+                  <line x1="48" y1="54" x2="580" y2="54" class="svg-target-line" />
+
+                  <text x="42" y="25" text-anchor="end" class="svg-y-text">100%</text>
+                  <text x="42" y="105" text-anchor="end" class="svg-y-text">50%</text>
+                  <text x="42" y="185" text-anchor="end" class="svg-y-text">0%</text>
+
+                  @if (habitConsistencyModel().areaPath) {
+                    <path
+                      [attr.d]="habitConsistencyModel().areaPath"
+                      fill="url(#homeHabitAreaGrad)"
+                    ></path>
+                  }
+
+                  @if (habitConsistencyModel().linePath) {
+                    <path
+                      [attr.d]="habitConsistencyModel().linePath"
+                      fill="none"
+                      stroke="url(#homeHabitStrokeGrad)"
+                      stroke-width="2.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    ></path>
+                  }
+
+                  @for (pt of habitConsistencyModel().points; track pt.key) {
+                    @if (pt.showAxisLabel) {
+                      <text
+                        [attr.x]="pt.x"
+                        y="206"
+                        text-anchor="middle"
+                        class="svg-x-text"
+                        [class.is-current]="pt.isCurrent"
+                      >
+                        {{ pt.label }}
+                      </text>
+                    }
+
+                    @if (pt.hasData) {
+                      @if (activeHabitPoint()?.key === pt.key) {
+                        <line
+                          [attr.x1]="pt.x"
+                          y1="22"
+                          [attr.x2]="pt.x"
+                          y2="182"
+                          class="svg-hover-guide"
+                        />
+                        <text
+                          [attr.x]="pt.x"
+                          [attr.y]="pt.y - 10"
+                          text-anchor="middle"
+                          class="svg-point-label"
+                        >
+                          {{ pt.ratePercent }}%
+                        </text>
+                      }
+
+                      <circle
+                        [attr.cx]="pt.x"
+                        [attr.cy]="pt.y"
+                        [attr.r]="activeHabitPoint()?.key === pt.key ? 5.5 : 3.8"
+                        class="svg-node"
+                        [class.is-habit]="pt.ratePercent < 100"
+                        [class.is-savings]="pt.ratePercent === 100"
+                      ></circle>
+
+                      <rect
+                        [attr.x]="pt.x - 14"
+                        y="16"
+                        width="28"
+                        height="176"
+                        fill="transparent"
+                        class="svg-hit-band"
+                        role="button"
+                        tabindex="0"
+                        [attr.aria-label]="pt.fullLabel + ': ' + pt.ratePercent + '%'"
+                        (mouseenter)="inspectHabitPoint(pt.key)"
+                        (focus)="inspectHabitPoint(pt.key)"
+                        (click)="inspectHabitPoint(pt.key)"
+                        (keyup.enter)="inspectHabitPoint(pt.key)"
+                      ></rect>
+                    } @else {
+                      <circle
+                        [attr.cx]="pt.x"
+                        cy="182"
+                        r="2.2"
+                        class="svg-node is-empty"
+                      ></circle>
+                    }
+                  }
+                </svg>
+              </div>
+            }
+
+            <!-- Footer Legend -->
+            <div class="graph-footer-legend">
+              <span class="legend-item">
+                <span class="legend-dot is-habit"></span>
+                Consistency Curve
+              </span>
+              <span class="legend-item">
+                <span class="legend-dot is-savings"></span>
+                100% Perfect
+              </span>
+              <span class="legend-item is-muted">
+                <span class="legend-dash"></span>
+                80% Target Zone
+              </span>
+            </div>
+          </section>
+        </div>
+      }
+    </div>
+  </ion-content>
+}

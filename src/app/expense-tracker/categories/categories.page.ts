@@ -23,12 +23,12 @@ import {
   checkmarkCircleOutline,
 } from 'ionicons/icons';
 
-import { HeaderComponent } from '../../components/header/header.component';
-import type { CreateCategoryDTO, UpdateCategoryDTO } from '../../database-queries/category.query';
-import { CategoryQueryService } from '../../database-queries/category.query';
-import type { Category } from '../../models/database.types';
-import { ConfirmDialogService } from '../../services/confirm-dialog.service';
-import { ToastService } from '../../services/toast.service';
+import { HeaderComponent } from '../../common/components/header/header.component';
+import { ConfirmDialogService } from '../../common/services/confirm-dialog.service';
+import { ToastService } from '../../common/services/toast.service';
+import type { CreateCategoryDTO, UpdateCategoryDTO } from '../database-queries/category.query';
+import { CategoryQueryService } from '../database-queries/category.query';
+import type { Category } from '../models/database.types';
 
 @Component({
   selector: 'app-categories',

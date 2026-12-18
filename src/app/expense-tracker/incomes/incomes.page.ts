@@ -26,15 +26,15 @@ import {
   walletOutline,
 } from 'ionicons/icons';
 
-import { HeaderComponent } from '../../components/header/header.component';
-import type { PeriodChangeEvent } from '../../components/period-filter/period-filter.component';
-import { PeriodFilterComponent } from '../../components/period-filter/period-filter.component';
-import type { CreateIncomeDTO, UpdateIncomeDTO } from '../../database-queries/income.query';
-import { IncomeQueryService } from '../../database-queries/income.query';
-import { PeriodSwipeDirective } from '../../directives/period-swipe.directive';
-import type { Account, Income } from '../../models/database.types';
-import { ConfirmDialogService } from '../../services/confirm-dialog.service';
-import { ToastService } from '../../services/toast.service';
+import { HeaderComponent } from '../../common/components/header/header.component';
+import type { PeriodChangeEvent } from '../../common/components/period-filter/period-filter.component';
+import { PeriodFilterComponent } from '../../common/components/period-filter/period-filter.component';
+import { PeriodSwipeDirective } from '../../common/directives/period-swipe.directive';
+import { ConfirmDialogService } from '../../common/services/confirm-dialog.service';
+import { ToastService } from '../../common/services/toast.service';
+import type { CreateIncomeDTO, UpdateIncomeDTO } from '../database-queries/income.query';
+import { IncomeQueryService } from '../database-queries/income.query';
+import type { Account, Income } from '../models/database.types';
 
 export interface MonthOption {
   value: number;

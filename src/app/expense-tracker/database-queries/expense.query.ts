@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 
+import { SupabaseService } from '../../common/services/supabase.service';
 import type { Expense, Category, Account } from '../models/database.types';
-import { SupabaseService } from '../services/supabase.service';
 
 export interface CreateExpenseDTO {
   expense_name: string;
@@ -666,6 +666,51 @@ export class ExpenseQueryService {
       return { data: list, count: list.length, error: null };
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Failed to fetch categories';
+      return { data: [], count: 0, error: message };
+    }
+  }
+
+  /**
+   * Fetch lightweight amount + date entries across an arbitrary date window for graphs
+   */
+  async getExpenseTrendEntries(
+    startDate: string,
+    endDate: string
+  ): Promise<QueryListResult<{ amount: number; date: string }>> {
+    try {
+      const pageSize = 1000;
+      const rows: { amount: number; date: string }[] = [];
+      let offset = 0;
+
+      while (true) {
+        const { data, error } = await this.supabase.client
+          .from('expenses')
+          .select('amount, expense_date')
+          .gte('expense_date', startDate)
+          .lte('expense_date', endDate)
+          .or('is_active.is.null,is_active.eq.true')
+          .order('expense_date', { ascending: true })
+          .range(offset, offset + pageSize - 1);
+
+        if (error) {
+          return { data: [], count: 0, error: error.message };
+        }
+
+        const batch = (data || []) as { amount: number; expense_date: string }[];
+        for (const item of batch) {
+          rows.push({
+            amount: Number(item.amount || 0),
+            date: item.expense_date,
+          });
+        }
+
+        if (batch.length < pageSize) break;
+        offset += pageSize;
+      }
+
+      return { data: rows, count: rows.length, error: null };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to load expense trends';
       return { data: [], count: 0, error: message };
     }
   }

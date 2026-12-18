@@ -178,7 +178,9 @@ ion-modal.confirm-dialog-modal::part(content) {
   ion-modal.category-modal,
   ion-modal.add-income-modal,
   ion-modal.user-management-modal,
-  ion-modal.confirm-dialog-modal {
+  ion-modal.confirm-dialog-modal,
+  ion-modal.habit-library-modal,
+  ion-modal.plan-day-modal {
     --width: 100% !important;
     --max-width: 100% !important;
     --height: auto;
@@ -198,7 +200,9 @@ ion-modal.confirm-dialog-modal::part(content) {
   ion-modal.category-modal::part(content),
   ion-modal.add-income-modal::part(content),
   ion-modal.user-management-modal::part(content),
-  ion-modal.confirm-dialog-modal::part(content) {
+  ion-modal.confirm-dialog-modal::part(content),
+  ion-modal.habit-library-modal::part(content),
+  ion-modal.plan-day-modal::part(content) {
     width: 100% !important;
     max-width: 100% !important;
     margin: auto 0 0 0 !important;
