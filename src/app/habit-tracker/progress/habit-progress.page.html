@@ -1,0 +1,355 @@
+<app-header pageTitle="Habit Progress"></app-header>
+
+<ion-content [fullscreen]="true" class="habit-progress-content">
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div
+    class="habit-progress-container"
+    appPeriodSwipe
+    (swipePrev)="stepRange(-1)"
+    (swipeNext)="stepRange(1)"
+  >
+    <!-- Header -->
+    <div class="page-intro-header">
+      <div class="intro-titles">
+        <span class="intro-eyebrow">CONSISTENCY & STREAKS</span>
+        <h1 class="intro-title">Habit Progress</h1>
+        <p class="intro-subtitle">
+          Clear consistency bars, period targets, and zero-scroll calendar history.
+        </p>
+      </div>
+
+      <div class="intro-actions">
+        <a routerLink="/habit-tracker/daily" class="secondary-nav-btn">
+          <ion-icon name="calendar-outline"></ion-icon>
+          <span>Daily Plan</span>
+        </a>
+        <a routerLink="/habit-tracker/habits" class="secondary-nav-btn">
+          <ion-icon name="layers-outline"></ion-icon>
+          <span>Library</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Range Controls Card -->
+    <div class="range-controls-card">
+      <div class="range-mode-pills" role="tablist" aria-label="Progress time window">
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="rangeMode() === 'week'"
+          class="mode-pill-btn"
+          [class.is-active]="rangeMode() === 'week'"
+          (click)="setRangeMode('week')"
+        >
+          Week
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="rangeMode() === 'twoWeeks'"
+          class="mode-pill-btn"
+          [class.is-active]="rangeMode() === 'twoWeeks'"
+          (click)="setRangeMode('twoWeeks')"
+        >
+          14 Days
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="rangeMode() === 'month'"
+          class="mode-pill-btn"
+          [class.is-active]="rangeMode() === 'month'"
+          (click)="setRangeMode('month')"
+        >
+          Month
+        </button>
+      </div>
+
+      <div class="range-stepper-shell">
+        <button
+          type="button"
+          class="stepper-nav-btn is-prev"
+          (click)="stepRange(-1)"
+          aria-label="Previous range"
+          title="Previous range"
+        >
+          <ion-icon name="chevron-back-outline"></ion-icon>
+        </button>
+
+        <span class="range-period-label">{{ rangeLabel() }}</span>
+
+        <button
+          type="button"
+          class="stepper-nav-btn is-next"
+          (click)="stepRange(1)"
+          aria-label="Next range"
+          title="Next range"
+        >
+          <ion-icon name="chevron-forward-outline"></ion-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Compact Top Summary Strip + Overall Consistency Bar -->
+    <div class="progress-summary-card">
+      <div class="summary-kpis-row">
+        <div class="summary-metric-box">
+          <span class="metric-eyebrow">COMPLETION</span>
+          <span class="metric-hero-val">{{ overallCompletionRate() }}%</span>
+          <span class="metric-sub-text">
+            {{ totalDoneInRange() }}/{{ totalScheduledInRange() }} done
+          </span>
+        </div>
+
+        <div class="summary-divider"></div>
+
+        <div class="summary-metric-box">
+          <span class="metric-eyebrow">
+            {{ rangeMode() === 'week' ? 'WEEKLY GOALS' : 'PERIOD GOALS' }}
+          </span>
+          <span class="metric-hero-val">{{ goalsMetCount() }}/{{ matrixRows().length }}</span>
+          <span class="metric-sub-text">Targets met</span>
+        </div>
+
+        <div class="summary-divider"></div>
+
+        <div class="summary-metric-box">
+          <span class="metric-eyebrow">BEST STREAK</span>
+          <span class="metric-hero-val">{{ bestStreakDays() }}d</span>
+          <span class="metric-sub-text">In window</span>
+        </div>
+      </div>
+
+      <div class="overall-progress-block">
+        <div class="overall-progress-track" aria-hidden="true">
+          <div
+            class="overall-progress-fill"
+            [style.width.%]="overallCompletionRate()"
+          ></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error State -->
+    @if (errorMessage()) {
+      <div class="error-banner-box">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+
+    <!-- Loading State -->
+    @if (loading()) {
+      <div class="state-container">
+        <ion-spinner name="crescent" color="primary"></ion-spinner>
+        <p>Computing your habit history...</p>
+      </div>
+    }
+
+    <!-- Per-Habit Zero-Scroll Progress Cards -->
+    @if (!loading() && !errorMessage()) {
+      @if (matrixRows().length === 0) {
+        <div class="state-container empty-state-box">
+          <ion-icon name="stats-chart-outline" class="empty-icon"></ion-icon>
+          <h4>No Active Habits Yet</h4>
+          <p>Create habits in your Habit Library and schedule them daily to track progress here.</p>
+          <a routerLink="/habit-tracker/habits" class="empty-cta-btn">
+            <span>Go to Habit Library</span>
+          </a>
+        </div>
+      } @else {
+        <div class="breakdown-section-header">
+          <div class="breakdown-title-col">
+            <h3>Habit Breakdown</h3>
+            <span class="breakdown-sub">Tap any highlighted day to toggle completion</span>
+          </div>
+
+          <div class="legend-items-row">
+            <span class="legend-item">
+              <span class="legend-dot is-done"></span>
+              Done
+            </span>
+            <span class="legend-item">
+              <span class="legend-dot is-pending"></span>
+              Pending
+            </span>
+            <span class="legend-item">
+              <span class="legend-dot is-missed"></span>
+              Missed
+            </span>
+            <span class="legend-item">
+              <span class="legend-dot is-none"></span>
+              Off
+            </span>
+          </div>
+        </div>
+
+        <div class="habits-progress-grid">
+          @for (row of matrixRows(); track row.habit.id) {
+            <article class="habit-progress-card">
+              <!-- Card Header -->
+              <div class="habit-card-top">
+                <div class="habit-identity">
+                  <span
+                    class="habit-color-dot"
+                    [style.background-color]="row.habit.color"
+                  ></span>
+                  <div class="habit-title-stack">
+                    <h4 class="habit-card-title">{{ row.habit.habit_name }}</h4>
+                    <span class="habit-card-meta">
+                      @if (row.habit.habit_type === 'target') {
+                        Target {{ row.habit.default_target_value }} {{ row.habit.unit }}
+                      } @else {
+                        Check-off
+                      }
+                      &middot; {{ row.habit.weekly_goal_days }}d/wk
+                    </span>
+                  </div>
+                </div>
+
+                <div class="goal-pill-badge" [class.is-met]="row.goalMet">
+                  @if (row.goalMet) {
+                    <ion-icon name="trophy-outline"></ion-icon>
+                    <span>Goal Met</span>
+                  } @else {
+                    <span>{{ row.doneCount }}/{{ row.periodGoalDays }}d goal</span>
+                  }
+                </div>
+              </div>
+
+              <!-- Rich Progress Bar & Breakdown -->
+              <div class="habit-progress-section">
+                <div class="progress-stats-headline">
+                  <div class="rate-primary">
+                    <span class="rate-percent">{{ row.completionRate }}%</span>
+                    <span class="rate-detail">
+                      @if (row.scheduledCount > 0) {
+                        {{ row.doneCount }} of {{ row.scheduledCount }} scheduled
+                      } @else {
+                        Not scheduled
+                      }
+                    </span>
+                  </div>
+
+                  <div class="rate-badges">
+                    @if (row.streakInPeriod > 0) {
+                      <span class="mini-pill is-streak">
+                        <ion-icon name="flame-outline"></ion-icon>
+                        {{ row.streakInPeriod }}d
+                      </span>
+                    }
+                    @if (row.avgTargetPercent !== null) {
+                      <span class="mini-pill is-target">
+                        {{ row.avgTargetPercent }}% avg target
+                      </span>
+                    }
+                  </div>
+                </div>
+
+                <!-- Stacked Segmented Track (Done + Missed + Pending) -->
+                <div class="segmented-progress-track" aria-hidden="true">
+                  @if (row.doneBarPercent > 0) {
+                    <div
+                      class="segment-fill is-done"
+                      [style.width.%]="row.doneBarPercent"
+                      [style.background]="row.habit.color"
+                    ></div>
+                  }
+                  @if (row.missedBarPercent > 0) {
+                    <div
+                      class="segment-fill is-missed"
+                      [style.width.%]="row.missedBarPercent"
+                    ></div>
+                  }
+                </div>
+
+                <!-- Clear Status Counts Row -->
+                <div class="status-breakdown-row">
+                  <span class="status-stat is-done">
+                    <span class="stat-dot" [style.background]="row.habit.color"></span>
+                    {{ row.doneCount }} Done
+                  </span>
+                  <span class="status-stat is-pending">
+                    <span class="stat-dot"></span>
+                    {{ row.pendingCount }} Pending
+                  </span>
+                  @if (row.missedCount > 0) {
+                    <span class="status-stat is-missed">
+                      <span class="stat-dot"></span>
+                      {{ row.missedCount }} Missed
+                    </span>
+                  }
+                  <span class="goal-percent-label">
+                    Goal {{ row.goalProgressPercent }}%
+                  </span>
+                </div>
+              </div>
+
+              <!-- 7-Column Zero-Overflow Calendar Grid -->
+              <div class="habit-calendar-block">
+                @if (rangeMode() === 'week' || rangeMode() === 'month') {
+                  <div class="calendar-weekdays-row" aria-hidden="true">
+                    @for (wd of weekdayHeaders; track $index) {
+                      <span class="weekday-col-label">{{ wd }}</span>
+                    }
+                  </div>
+                }
+
+                <div class="calendar-grid-7">
+                  @for (slot of leadingOffsetSlots(); track slot) {
+                    <div class="cal-day-spacer" aria-hidden="true"></div>
+                  }
+
+                  @for (cell of row.cells; track cell.dateStr) {
+                    @if (cell.schedule) {
+                      <button
+                        type="button"
+                        class="cal-day-tile is-interactive"
+                        [class.is-done]="cell.status === 'done'"
+                        [class.is-pending]="cell.status === 'pending'"
+                        [class.is-missed]="cell.status === 'missed'"
+                        [class.is-today]="cell.isToday"
+                        [title]="cell.tooltip"
+                        [attr.aria-label]="cell.tooltip"
+                        [attr.aria-pressed]="cell.status === 'done'"
+                        (click)="onToggleCell(row.habit, cell)"
+                      >
+                        @if (rangeMode() === 'twoWeeks') {
+                          <span class="tile-weekday">{{ cell.shortDay }}</span>
+                        }
+                        <span class="tile-day-num">{{ cell.dayNum }}</span>
+                        <span class="tile-state-mark">
+                          @if (cell.status === 'done') {
+                            <ion-icon name="checkmark-outline"></ion-icon>
+                          } @else if (cell.status === 'missed') {
+                            <ion-icon name="close-outline"></ion-icon>
+                          } @else {
+                            <span class="pending-dot"></span>
+                          }
+                        </span>
+                      </button>
+                    } @else {
+                      <div
+                        class="cal-day-tile is-none"
+                        [class.is-today]="cell.isToday"
+                        [title]="cell.tooltip"
+                      >
+                        @if (rangeMode() === 'twoWeeks') {
+                          <span class="tile-weekday">{{ cell.shortDay }}</span>
+                        }
+                        <span class="tile-day-num">{{ cell.dayNum }}</span>
+                      </div>
+                    }
+                  }
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    }
+  </div>
+</ion-content>

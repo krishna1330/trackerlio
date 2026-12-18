@@ -1,0 +1,1033 @@
+<app-header pageTitle="Habit Dashboard"></app-header>
+
+<ion-content [fullscreen]="true" class="habit-dashboard-content">
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div
+    class="habit-dashboard-container"
+    appPeriodSwipe
+    (swipePrev)="stepPeriod(-1)"
+    (swipeNext)="stepPeriod(1)"
+  >
+    <!-- 1. Calm Header + Inline Period Controls + Quick Actions -->
+    <div class="dashboard-intro-header">
+      <div class="intro-titles">
+        <h1 class="intro-title">Habit Dashboard</h1>
+        <p class="intro-subtitle">
+          Overview for <strong>{{ periodLabel() }}</strong>
+        </p>
+      </div>
+
+      <div class="dashboard-header-controls">
+        <div class="inline-mode-pills" role="tablist" aria-label="Dashboard timeframe">
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="periodMode() === 'week'"
+            class="mode-pill-btn"
+            [class.is-active]="periodMode() === 'week'"
+            (click)="setPeriodMode('week')"
+          >
+            Week
+          </button>
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="periodMode() === 'month'"
+            class="mode-pill-btn"
+            [class.is-active]="periodMode() === 'month'"
+            (click)="setPeriodMode('month')"
+          >
+            Month
+          </button>
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="periodMode() === 'year'"
+            class="mode-pill-btn"
+            [class.is-active]="periodMode() === 'year'"
+            (click)="setPeriodMode('year')"
+          >
+            Year
+          </button>
+        </div>
+
+        <div class="inline-period-stepper">
+          <button
+            type="button"
+            class="stepper-btn is-prev"
+            (click)="stepPeriod(-1)"
+            aria-label="Previous period"
+            title="Previous period"
+          >
+            <ion-icon name="chevron-back-outline"></ion-icon>
+          </button>
+          <span class="stepper-period-text">{{ periodLabel() }}</span>
+          <button
+            type="button"
+            class="stepper-btn is-next"
+            (click)="stepPeriod(1)"
+            aria-label="Next period"
+            title="Next period"
+          >
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </button>
+        </div>
+
+        <div class="dashboard-actions-group">
+          <button type="button" class="dashboard-secondary-btn" (click)="goToHabitLibrary()">
+            <ion-icon name="layers-outline"></ion-icon>
+            <span>Library</span>
+          </button>
+          <button type="button" class="dashboard-primary-btn" (click)="goToDailyPlanner()">
+            <span>Plan today</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error Banner -->
+    @if (errorMessage()) {
+      <div class="error-banner-box">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+
+    <!-- Loading State -->
+    @if (loading()) {
+      <div class="dashboard-loading-state">
+        <ion-spinner name="crescent" color="primary"></ion-spinner>
+        <p>Loading your habit overview...</p>
+      </div>
+    } @else {
+      <!-- 2. Unified Apple Activity Hero Card -->
+      <section
+        class="apple-habit-hero-card"
+        [class.is-perfect]="totalScheduledInPeriod() > 0 && consistencyRate() === 100"
+        aria-label="Habit consistency summary"
+      >
+        <div class="hero-left-column">
+          <div class="hero-ring-header">
+            <div class="activity-ring-wrap">
+              <svg viewBox="0 0 42 42" class="activity-ring-svg">
+                <circle
+                  class="ring-track"
+                  cx="21"
+                  cy="21"
+                  r="15.91549430918954"
+                  fill="transparent"
+                  stroke-width="4.2"
+                ></circle>
+                <circle
+                  class="ring-fill"
+                  [class.is-complete]="consistencyRate() === 100 && totalScheduledInPeriod() > 0"
+                  cx="21"
+                  cy="21"
+                  r="15.91549430918954"
+                  fill="transparent"
+                  stroke-width="4.2"
+                  stroke-linecap="round"
+                  [attr.stroke-dasharray]="ringDashArray()"
+                  stroke-dashoffset="25"
+                ></circle>
+              </svg>
+              <span class="ring-center-pct">{{ consistencyRate() }}%</span>
+            </div>
+
+            <div class="hero-headline-meta">
+              <div class="eyebrow-row">
+                <span class="hero-eyebrow">
+                  ADHERENCE &bull;
+                  {{
+                    periodMode() === 'week'
+                      ? 'THIS WEEK'
+                      : periodMode() === 'month'
+                        ? 'MONTHLY'
+                        : 'YEARLY'
+                  }}
+                </span>
+                <span
+                  class="hero-status-pill"
+                  [class.is-positive]="consistencyRate() >= 75"
+                  [class.is-warning]="consistencyRate() > 0 && consistencyRate() < 50"
+                >
+                  @if (totalScheduledInPeriod() === 0) {
+                    No plans yet
+                  } @else if (consistencyRate() === 100) {
+                    Perfect score
+                  } @else if (consistencyRate() >= 75) {
+                    On track
+                  } @else {
+                    Keep building
+                  }
+                </span>
+              </div>
+
+              <div class="hero-primary-stat">
+                {{ totalCompletedInPeriod() }}
+                <span class="hero-stat-denom">/ {{ totalScheduledInPeriod() }} completed</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hairline Utilization Meters -->
+          <div class="hero-hairline-meters">
+            <div class="hairline-meter-item">
+              <div class="hairline-meter-meta">
+                <span>Today's completion</span>
+                <span class="meter-pct-text">
+                  {{ todayCompletedCount() }} / {{ todayScheduledCount() }} ({{ todayCompletionPercent() }}%)
+                </span>
+              </div>
+              <div class="meter-track">
+                <div
+                  class="meter-fill is-today"
+                  [style.width.%]="todayCompletionPercent()"
+                ></div>
+              </div>
+            </div>
+
+            <div class="hairline-meter-item">
+              <div class="hairline-meter-meta">
+                <span>{{ periodMode() === 'week' ? 'Weekly' : 'Period' }} goals achieved</span>
+                <span class="meter-pct-text">
+                  {{ goalsMetCount() }} of {{ habits().length }} habits
+                </span>
+              </div>
+              <div class="meter-track">
+                <div
+                  class="meter-fill is-goals"
+                  [style.width.%]="habits().length > 0 ? (goalsMetCount() / habits().length) * 100 : 0"
+                ></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Continuous Today Logging & Streak Footer -->
+          <div class="hero-streak-strip">
+            <span class="streak-strip-label">
+              Best streak: <strong>{{ bestStreakDays() }}d</strong>
+              &bull;
+              {{ totalLoggedInPeriod() }} logged
+              @if (missedInPeriod() > 0) {
+                &bull; {{ missedInPeriod() }} missed
+              }
+            </span>
+
+            @if (todayNotLoggedCount() > 0) {
+              <button type="button" class="strip-action-link" (click)="setTab('today')">
+                {{ todayNotLoggedCount() }} unlogged today &rarr;
+              </button>
+            } @else if (todayScheduledCount() > 0) {
+              <span class="strip-done-label">All logged today</span>
+            }
+          </div>
+        </div>
+
+        <!-- Right 3 Tappable Pillars -->
+        <div class="hero-pillars-grid">
+          <button type="button" class="hero-pillar-btn" (click)="goToDailyPlanner()">
+            <div class="pillar-top">
+              <span class="pillar-label">Today's Plan</span>
+              <ion-icon name="chevron-forward-outline" class="pillar-chevron"></ion-icon>
+            </div>
+            <div class="pillar-amount">
+              {{ todayCompletedCount() }}/{{ todayScheduledCount() }}
+            </div>
+            <span class="pillar-sub">
+              @if (todayScheduledCount() === 0) {
+                Tap to plan today
+              } @else if (todayNotLoggedCount() > 0) {
+                {{ todayNotLoggedCount() }} awaiting log
+              } @else {
+                All habits logged
+              }
+            </span>
+          </button>
+
+          <button type="button" class="hero-pillar-btn" (click)="goToProgressMatrix()">
+            <div class="pillar-top">
+              <span class="pillar-label">Frequency Goals</span>
+              <ion-icon name="chevron-forward-outline" class="pillar-chevron"></ion-icon>
+            </div>
+            <div class="pillar-amount is-emerald">
+              {{ goalsMetCount() }}/{{ habits().length }}
+            </div>
+            <span class="pillar-sub">
+              {{ periodMode() === 'week' ? 'Weekly targets met' : 'Period targets met' }}
+            </span>
+          </button>
+
+          <button type="button" class="hero-pillar-btn" (click)="goToHabitLibrary()">
+            <div class="pillar-top">
+              <span class="pillar-label">Active Habits</span>
+              <ion-icon name="chevron-forward-outline" class="pillar-chevron"></ion-icon>
+            </div>
+            <div class="pillar-amount">{{ habits().length }}</div>
+            <span class="pillar-sub">
+              Avg {{ avgWeeklyGoalDays() }} days / wk
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. Focused Apple Segmented Insights Stage -->
+      <section class="habit-insights-section" aria-label="Habit analytics">
+        <div class="insights-toolbar">
+          <div class="insights-title-wrap">
+            <h2 class="insights-heading">Insights</h2>
+            <span class="insights-subheading">{{ periodLabel() }}</span>
+          </div>
+
+          <div class="analytics-segmented-control" role="tablist" aria-label="Habit insights view">
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="activeTab() === 'consistency'"
+              class="segmented-tab-btn"
+              [class.is-active]="activeTab() === 'consistency'"
+              (click)="setTab('consistency')"
+            >
+              <ion-icon name="analytics-outline"></ion-icon>
+              <span>Consistency</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="activeTab() === 'goals'"
+              class="segmented-tab-btn"
+              [class.is-active]="activeTab() === 'goals'"
+              (click)="setTab('goals')"
+            >
+              <ion-icon name="trophy-outline"></ion-icon>
+              <span>{{ periodMode() === 'week' ? 'Weekly Goals' : 'Period Goals' }}</span>
+              @if (habits().length > 0) {
+                <span class="tab-count-pill">{{ habits().length }}</span>
+              }
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="activeTab() === 'today'"
+              class="segmented-tab-btn"
+              [class.is-active]="activeTab() === 'today'"
+              (click)="setTab('today')"
+            >
+              <ion-icon name="checkmark-circle-outline"></ion-icon>
+              <span>Today's Log</span>
+              @if (todayNotLoggedCount() > 0) {
+                <span class="tab-count-pill">{{ todayNotLoggedCount() }}</span>
+              }
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 1: Consistency Trajectory Graph + Chronological Daily Percentage Log -->
+        @if (activeTab() === 'consistency') {
+          <div class="consistency-stage-grid">
+            <!-- Graph Card -->
+            <div class="insight-card">
+              <div class="insight-card-header">
+                <div class="header-left">
+                  <div class="header-title-with-trend">
+                    <h3>
+                      {{
+                        periodMode() === 'week'
+                          ? 'Weekly Completion Trajectory'
+                          : periodMode() === 'month'
+                            ? 'Monthly Daily Trend'
+                            : 'Yearly Monthly Momentum'
+                      }}
+                    </h3>
+
+                    @if (totalScheduledInPeriod() > 0) {
+                      <span
+                        class="trend-direction-pill"
+                        [class.is-up]="trendGraphModel().direction === 'up'"
+                        [class.is-down]="trendGraphModel().direction === 'down'"
+                        [class.is-steady]="trendGraphModel().direction === 'steady'"
+                      >
+                        @if (trendGraphModel().direction === 'up') {
+                          <ion-icon name="trending-up-outline"></ion-icon>
+                        } @else if (trendGraphModel().direction === 'down') {
+                          <ion-icon name="trending-down-outline"></ion-icon>
+                        } @else {
+                          <ion-icon name="pulse-outline"></ion-icon>
+                        }
+                        <span>{{ trendGraphModel().statusLabel }}</span>
+                      </span>
+                    }
+                  </div>
+                  <span>
+                    {{
+                      periodMode() === 'week'
+                        ? 'Track day-by-day percentage momentum across the week'
+                        : periodMode() === 'month'
+                          ? 'Daily completion percentage curve across ' + periodLabel()
+                          : 'Month-by-month habit completion over the past year'
+                    }}
+                  </span>
+                </div>
+
+                <div class="chart-controls-right">
+                  <div class="chart-style-toggle" role="group" aria-label="Chart display mode">
+                    <button
+                      type="button"
+                      class="chart-style-btn"
+                      [class.is-active]="chartStyle() === 'line'"
+                      (click)="setChartStyle('line')"
+                    >
+                      <ion-icon name="analytics-outline"></ion-icon>
+                      <span>Trend</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="chart-style-btn"
+                      [class.is-active]="chartStyle() === 'bar'"
+                      (click)="setChartStyle('bar')"
+                    >
+                      <ion-icon name="bar-chart-outline"></ion-icon>
+                      <span>Bars</span>
+                    </button>
+                  </div>
+
+                  <div class="graph-badge-pill">
+                    @if (activeBar(); as bar) {
+                      <span>
+                        {{ bar.fullLabel }} &bull;
+                        <strong>{{ bar.completedCount }}/{{ bar.scheduledCount }} ({{ bar.ratePercent }}%)</strong>
+                      </span>
+                    } @else {
+                      <span>
+                        Completed <strong>{{ totalCompletedInPeriod() }}/{{ totalScheduledInPeriod() }}</strong>
+                        ({{ consistencyRate() }}%)
+                      </span>
+                    }
+                  </div>
+                </div>
+              </div>
+
+              @if (totalScheduledInPeriod() === 0) {
+                <div class="empty-insight-state">
+                  <ion-icon name="calendar-outline"></ion-icon>
+                  <h4>No habits scheduled in {{ periodLabel() }}</h4>
+                  <p>Plan habits for today or this period to visualize your trajectory graph.</p>
+                  <button type="button" class="empty-cta-btn" (click)="goToDailyPlanner()">
+                    <span>Open Daily Planner</span>
+                  </button>
+                </div>
+              } @else {
+                @if (chartStyle() === 'line') {
+                  <!-- Smooth Apple Trajectory Line & Area Chart -->
+                  <div class="trend-svg-wrapper">
+                    <svg
+                      viewBox="0 0 600 182"
+                      class="trend-svg-canvas"
+                      aria-label="Completion percentage trend line chart"
+                    >
+                      <defs>
+                        <linearGradient id="habitTrendAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.34" />
+                          <stop offset="65%" stop-color="#8b5cf6" stop-opacity="0.08" />
+                          <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0" />
+                        </linearGradient>
+                        <linearGradient id="habitTrendStrokeGrad" x1="0" y1="0" x2="1" y2="0">
+                          <stop offset="0%" stop-color="#a78bfa" />
+                          <stop offset="100%" stop-color="#34d399" />
+                        </linearGradient>
+                      </defs>
+
+                      <!-- Percentage Horizontal Gridlines (100, 75, 50, 25, 0) -->
+                      <line x1="28" y1="18" x2="576" y2="18" class="svg-grid-line" />
+                      <line x1="28" y1="50.5" x2="576" y2="50.5" class="svg-grid-line" />
+                      <line x1="28" y1="83" x2="576" y2="83" class="svg-grid-line" />
+                      <line x1="28" y1="115.5" x2="576" y2="115.5" class="svg-grid-line" />
+                      <line x1="28" y1="148" x2="576" y2="148" class="svg-grid-line is-base" />
+
+                      <text x="4" y="21" class="svg-axis-y-label">100%</text>
+                      <text x="8" y="86" class="svg-axis-y-label">50%</text>
+                      <text x="12" y="151" class="svg-axis-y-label">0%</text>
+
+                      <!-- Area Fill -->
+                      @if (trendGraphModel().areaPath) {
+                        <path
+                          [attr.d]="trendGraphModel().areaPath"
+                          fill="url(#habitTrendAreaGrad)"
+                        ></path>
+                      }
+
+                      <!-- Smooth Trend Line -->
+                      @if (trendGraphModel().linePath) {
+                        <path
+                          [attr.d]="trendGraphModel().linePath"
+                          fill="none"
+                          stroke="url(#habitTrendStrokeGrad)"
+                          stroke-width="2.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        ></path>
+                      }
+
+                      <!-- Interactive Points & X Labels -->
+                      @for (pt of trendGraphModel().points; track pt.bar.key) {
+                        @if (pt.bar.showAxisLabel) {
+                          <text
+                            [attr.x]="pt.x"
+                            y="171"
+                            text-anchor="middle"
+                            class="svg-axis-x-label"
+                            [class.is-current]="pt.bar.isCurrent"
+                          >
+                            {{ pt.bar.label }}
+                          </text>
+                        }
+
+                        @if (pt.hasData) {
+                          @if (
+                            periodMode() !== 'month' ||
+                            activeBar()?.key === pt.bar.key ||
+                            pt.bar.isCurrent
+                          ) {
+                            <text
+                              [attr.x]="pt.x"
+                              [attr.y]="pt.y - 10"
+                              text-anchor="middle"
+                              class="svg-point-pct"
+                            >
+                              {{ pt.bar.ratePercent }}%
+                            </text>
+                          }
+
+                          <g
+                            class="svg-point-hit"
+                            role="button"
+                            tabindex="0"
+                            [attr.aria-label]="pt.bar.fullLabel + ': ' + pt.bar.ratePercent + '%'"
+                            (mouseenter)="onHoverBar(pt.bar)"
+                            (mouseleave)="onHoverBar(null)"
+                            (click)="toggleBarInspect(pt.bar)"
+                            (keyup.enter)="toggleBarInspect(pt.bar)"
+                          >
+                            <circle
+                              [attr.cx]="pt.x"
+                              [attr.cy]="pt.y"
+                              r="13"
+                              fill="transparent"
+                            ></circle>
+                            <circle
+                              [attr.cx]="pt.x"
+                              [attr.cy]="pt.y"
+                              [attr.r]="activeBar()?.key === pt.bar.key || pt.bar.isCurrent ? 5.5 : 4"
+                              class="svg-point-dot"
+                              [class.is-all-done]="pt.bar.isAllDone"
+                              [class.is-selected]="activeBar()?.key === pt.bar.key"
+                            ></circle>
+                          </g>
+                        } @else {
+                          <circle
+                            [attr.cx]="pt.x"
+                            cy="148"
+                            r="2.2"
+                            class="svg-empty-dot"
+                          ></circle>
+                        }
+                      }
+                    </svg>
+                  </div>
+                } @else {
+                  <!-- Tubeless Bar Chart -->
+                  <div class="bar-chart-wrapper" [class.is-dense]="consistencyBars().length > 14">
+                    <div class="chart-horizontal-guides">
+                      <div class="guide-line"></div>
+                      <div class="guide-line"></div>
+                      <div class="guide-line"></div>
+                      <div class="guide-line"></div>
+                    </div>
+
+                    <div class="bars-flex-container">
+                      @for (bar of consistencyBars(); track bar.key) {
+                        <div
+                          class="bar-column-wrap"
+                          role="button"
+                          tabindex="0"
+                          [class.is-current]="bar.isCurrent"
+                          (mouseenter)="onHoverBar(bar)"
+                          (mouseleave)="onHoverBar(null)"
+                          (click)="toggleBarInspect(bar)"
+                          (keyup.enter)="toggleBarInspect(bar)"
+                        >
+                          <div class="bar-pct-readout">
+                            @if (consistencyBars().length <= 14 || activeBar()?.key === bar.key) {
+                              {{ bar.scheduledCount > 0 ? bar.ratePercent + '%' : '—' }}
+                            }
+                          </div>
+
+                          <div class="bar-track-area">
+                            <div
+                              class="bar-fill-elem"
+                              [class.is-empty]="bar.scheduledCount === 0"
+                              [class.is-all-done]="bar.isAllDone"
+                              [style.height.%]="bar.heightPercent"
+                            ></div>
+                          </div>
+
+                          <div class="bar-bottom-label">
+                            @if (bar.showAxisLabel) {
+                              <span>{{ bar.label }}</span>
+                            }
+                            @if (bar.isCurrent) {
+                              <span class="current-dot" title="Current"></span>
+                            }
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+
+                <div class="chart-footer-legend">
+                  <span class="legend-item">
+                    <span class="legend-dot is-violet"></span>
+                    Scheduled Progress
+                  </span>
+                  <span class="legend-item">
+                    <span class="legend-dot is-emerald"></span>
+                    100% Completed
+                  </span>
+                  <span class="legend-item">
+                    <span class="legend-dot is-muted"></span>
+                    No Plans
+                  </span>
+                </div>
+              }
+            </div>
+
+            <!-- LeetCode-style Percentage Contribution Heatmap -->
+            <div class="insight-card heatmap-insight-card">
+              <div class="heatmap-header-row">
+                <div class="heatmap-headline-col">
+                  <div class="heatmap-title-line">
+                    <span class="heatmap-hero-count">{{ heatmapStats().totalCompletions }}</span>
+                    <span class="heatmap-hero-text">
+                      habit completions in
+                      {{
+                        periodMode() === 'week'
+                          ? 'this week'
+                          : periodMode() === 'month'
+                            ? periodLabel()
+                            : 'the past year'
+                      }}
+                    </span>
+                  </div>
+                  <div class="heatmap-substats-line">
+                    <span>Total active days: <strong>{{ heatmapStats().activeDays }}</strong></span>
+                    <span class="substat-sep">&bull;</span>
+                    <span>Max streak: <strong>{{ heatmapStats().maxStreak }}d</strong></span>
+                  </div>
+                </div>
+
+                <div class="heatmap-scale-legend" aria-label="Completion percentage color scale">
+                  <span class="scale-word">0%</span>
+                  <span class="legend-sq is-none" title="No habits scheduled"></span>
+                  <span class="legend-sq is-zero" title="0% completed"></span>
+                  <span class="legend-sq is-l1" title="1–39% completed"></span>
+                  <span class="legend-sq is-l2" title="40–69% completed"></span>
+                  <span class="legend-sq is-l3" title="70–99% completed"></span>
+                  <span class="legend-sq is-l4" title="100% completed"></span>
+                  <span class="scale-word">100%</span>
+                </div>
+              </div>
+
+              <div class="heatmap-relative-stage" #heatmapStage (mouseleave)="onHeatmapLeave()">
+                <!-- Floating Hover Tooltip -->
+                @if (hoveredHeatmap(); as tip) {
+                  <div
+                    class="heatmap-floating-tooltip"
+                    [class.is-below]="tip.placeBelow"
+                    [style.left.px]="tip.left"
+                    [style.top.px]="tip.top"
+                    role="status"
+                  >
+                    <div class="tooltip-top-row">
+                      <span
+                        class="tooltip-pct-badge"
+                        [class.is-zero]="tip.cell.scheduledCount > 0 && tip.cell.ratePercent === 0"
+                        [class.is-empty]="tip.cell.scheduledCount === 0"
+                      >
+                        @if (tip.cell.scheduledCount > 0) {
+                          {{ tip.cell.ratePercent }}% achieved
+                        } @else {
+                          No habits scheduled
+                        }
+                      </span>
+                      @if (tip.cell.scheduledCount > 0) {
+                        <span class="tooltip-fraction">
+                          {{ tip.cell.completedCount }}/{{ tip.cell.scheduledCount }}
+                        </span>
+                      }
+                    </div>
+
+                    <div class="tooltip-date-line">
+                      @if (tip.cell.relativeLabel) {
+                        <strong>{{ tip.cell.relativeLabel }}</strong> &bull;
+                      }
+                      {{ tip.cell.formattedDate }}
+                    </div>
+
+                    @if (tip.cell.items.length > 0) {
+                      <div class="tooltip-items-preview">
+                        @for (item of tip.cell.items.slice(0, 4); track item.id) {
+                          <span class="tooltip-habit-line" [class.is-done]="item.isCompleted">
+                            <span class="mini-dot" [style.background-color]="item.color"></span>
+                            <span class="mini-name">{{ item.habitName }}</span>
+                            <span class="mini-mark">{{ item.isCompleted ? '✓' : '○' }}</span>
+                          </span>
+                        }
+                        @if (tip.cell.items.length > 4) {
+                          <span class="tooltip-more-hint">
+                            +{{ tip.cell.items.length - 4 }} more
+                          </span>
+                        }
+                      </div>
+                    }
+                  </div>
+                }
+
+                @if (periodMode() === 'year') {
+                  <!-- Year View: Exact LeetCode staggered month clusters -->
+                  <div class="leetcode-clusters-wrap">
+                    @for (cluster of heatmapMonthClusters(); track cluster.key) {
+                      <div class="month-cluster-col">
+                        <div class="month-columns-grid">
+                          @for (col of cluster.columns; track $index) {
+                            <div class="week-col-7">
+                              @for (cell of col; track cell.dateStr) {
+                                @if (cell.isSpacer) {
+                                  <span class="heatmap-spacer" aria-hidden="true"></span>
+                                } @else {
+                                  <button
+                                    type="button"
+                                    class="heatmap-sq is-{{ cell.level }}"
+                                    [class.is-today]="cell.isToday"
+                                    [class.is-selected]="pinnedHeatmapDate() === cell.dateStr"
+                                    [attr.aria-label]="
+                                      cell.formattedDate +
+                                      ': ' +
+                                      (cell.scheduledCount > 0 ? cell.ratePercent + '%' : 'No habits')
+                                    "
+                                    (mouseenter)="onHeatmapHover(cell, $event, heatmapStage)"
+                                    (focus)="onHeatmapHover(cell, $event, heatmapStage)"
+                                    (blur)="onHeatmapLeave()"
+                                    (click)="onHeatmapSelect(cell)"
+                                  ></button>
+                                }
+                              }
+                            </div>
+                          }
+                        </div>
+                        <span class="month-cluster-name">{{ cluster.label }}</span>
+                      </div>
+                    }
+                  </div>
+                } @else if (periodMode() === 'month') {
+                  <!-- Month View: Crisp 7-Column Percentage Calendar Heatmap -->
+                  @if (monthCalendarGrid().cells.length > 0) {
+                    <div class="month-heatmap-calendar">
+                      <div class="month-weekdays-header" aria-hidden="true">
+                        <span>Sun</span>
+                        <span>Mon</span>
+                        <span>Tue</span>
+                        <span>Wed</span>
+                        <span>Thu</span>
+                        <span>Fri</span>
+                        <span>Sat</span>
+                      </div>
+
+                      <div class="month-heatmap-grid">
+                        @for (slot of monthCalendarGrid().leadingSpacers; track slot) {
+                          <div class="month-tile-spacer" aria-hidden="true"></div>
+                        }
+
+                        @for (cell of monthCalendarGrid().cells; track cell.dateStr) {
+                          <button
+                            type="button"
+                            class="month-heatmap-tile is-{{ cell.level }}"
+                            [class.is-today]="cell.isToday"
+                            [class.is-selected]="pinnedHeatmapDate() === cell.dateStr"
+                            [attr.aria-label]="
+                              cell.formattedDate +
+                              ': ' +
+                              (cell.scheduledCount > 0 ? cell.ratePercent + '%' : 'No habits')
+                            "
+                            (mouseenter)="onHeatmapHover(cell, $event, heatmapStage)"
+                            (focus)="onHeatmapHover(cell, $event, heatmapStage)"
+                            (blur)="onHeatmapLeave()"
+                            (click)="onHeatmapSelect(cell)"
+                          >
+                            <span class="tile-date-num">{{ cell.dayNum }}</span>
+                            <span class="tile-pct-num">
+                              {{ cell.scheduledCount > 0 ? cell.ratePercent + '%' : '—' }}
+                            </span>
+                          </button>
+                        }
+                      </div>
+                    </div>
+                  }
+                } @else {
+                  <!-- Week View: 7 Interactive Percentage Tiles -->
+                  <div class="week-heatmap-strip">
+                    @for (cell of weekHeatmapCells(); track cell.dateStr) {
+                      <button
+                        type="button"
+                        class="week-heatmap-tile is-{{ cell.level }}"
+                        [class.is-today]="cell.isToday"
+                        [class.is-selected]="pinnedHeatmapDate() === cell.dateStr"
+                        [attr.aria-label]="
+                          cell.formattedDate +
+                          ': ' +
+                          (cell.scheduledCount > 0 ? cell.ratePercent + '%' : 'No habits')
+                        "
+                        (mouseenter)="onHeatmapHover(cell, $event, heatmapStage)"
+                        (focus)="onHeatmapHover(cell, $event, heatmapStage)"
+                        (blur)="onHeatmapLeave()"
+                        (click)="onHeatmapSelect(cell)"
+                      >
+                        <span class="wk-day-name">{{ cell.shortWeekday }}</span>
+                        <span class="wk-day-num">{{ cell.dayNum }}</span>
+                        <span class="wk-day-pct">
+                          {{ cell.scheduledCount > 0 ? cell.ratePercent + '%' : '—' }}
+                        </span>
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+
+              <!-- Live Selected / Hovered Day Breakdown Bar -->
+              @if (inspectedHeatmapDay(); as activeDay) {
+                <div class="heatmap-inspector-bar">
+                  <div class="inspector-summary-row">
+                    <div class="inspector-date-col">
+                      <span class="inspector-date-title">
+                        @if (activeDay.relativeLabel) {
+                          {{ activeDay.relativeLabel }} &middot;
+                        }
+                        {{ activeDay.formattedDate }}
+                      </span>
+                      <span class="inspector-hint-text">
+                        Tap any square to pin its breakdown
+                      </span>
+                    </div>
+
+                    <div class="inspector-pct-pill is-{{ activeDay.level }}">
+                      @if (activeDay.scheduledCount > 0) {
+                        <strong>{{ activeDay.ratePercent }}%</strong>
+                        <span>({{ activeDay.completedCount }}/{{ activeDay.scheduledCount }} done)</span>
+                      } @else {
+                        <span>No habits scheduled</span>
+                      }
+                    </div>
+                  </div>
+
+                  @if (activeDay.items.length > 0) {
+                    <div class="inspector-habits-chips">
+                      @for (item of activeDay.items; track item.id) {
+                        <span class="inspector-habit-chip" [class.is-done]="item.isCompleted">
+                          <span class="chip-color-dot" [style.background-color]="item.color"></span>
+                          <span class="chip-name">{{ item.habitName }}</span>
+                          @if (item.isTarget && item.targetValue > 0) {
+                            <span class="chip-target-val">
+                              {{ item.loggedValue }}/{{ item.targetValue }} {{ item.unit }}
+                            </span>
+                          }
+                          <span class="chip-status-mark">
+                            {{ item.isCompleted ? '✓' : '○' }}
+                          </span>
+                        </span>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        } @else if (activeTab() === 'goals') {
+          <!-- TAB 2: Frequency vs Achievement (Target X days/wk vs Actual Done) -->
+          <div class="insight-card">
+            <div class="insight-card-header">
+              <div class="header-left">
+                <h3>Frequency & Target Goals</h3>
+                <span>Planned days/week vs actual completions in {{ periodLabel() }}</span>
+              </div>
+
+              <button type="button" class="drill-link-btn" (click)="goToProgressMatrix()">
+                <span>Full Progress</span>
+                <ion-icon name="chevron-forward-outline"></ion-icon>
+              </button>
+            </div>
+
+            @if (habitGoalRows().length === 0) {
+              <div class="empty-insight-state">
+                <ion-icon name="layers-outline"></ion-icon>
+                <h4>No Active Habits</h4>
+                <p>Add habits in your Habit Library with weekly targets (e.g., 4 days/week).</p>
+                <button type="button" class="empty-cta-btn" (click)="goToHabitLibrary()">
+                  <span>Create Habit</span>
+                </button>
+              </div>
+            } @else {
+              <div class="goals-list-stack">
+                @for (row of habitGoalRows(); track row.habit.id) {
+                  <div class="goal-progress-row">
+                    <div class="goal-row-top">
+                      <div class="goal-title-group">
+                        <span class="habit-dot" [style.background-color]="row.habit.color"></span>
+                        <span class="goal-habit-name">{{ row.habit.habit_name }}</span>
+                        @if (row.habit.habit_type === 'target') {
+                          <span class="goal-type-badge">
+                            {{ row.habit.default_target_value }} {{ row.habit.unit }}
+                          </span>
+                        }
+                      </div>
+
+                      <div class="goal-stats-right">
+                        <span class="goal-fraction">
+                          <strong>{{ row.doneCount }}</strong> / {{ row.targetDaysInPeriod }} days
+                        </span>
+                        <span class="goal-status-pill" [class.is-met]="row.goalMet">
+                          {{ row.goalMet ? 'Achieved' : row.goalPercent + '%' }}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="goal-bar-track">
+                      <div
+                        class="goal-bar-fill"
+                        [style.width.%]="row.goalPercent"
+                        [style.background-color]="row.goalMet ? '#10b981' : row.habit.color"
+                      ></div>
+                    </div>
+
+                    <div class="goal-row-bottom">
+                      <div class="goal-sub-metrics">
+                        <span>Target: {{ row.habit.weekly_goal_days }}d/wk</span>
+                        <span>&bull; Scheduled {{ row.scheduledCount }}d</span>
+                        @if (row.avgTargetAchievement !== null) {
+                          <span>&bull; Avg daily target: {{ row.avgTargetAchievement }}%</span>
+                        }
+                      </div>
+
+                      <!-- 7-day M T W T F S S mini indicator -->
+                      <div class="mini-week-dots" aria-label="Week activity">
+                        @for (dot of row.miniWeekDots; track dot.dateStr) {
+                          <span
+                            class="mini-dot"
+                            [class.is-done]="dot.state === 'done'"
+                            [class.is-missed]="dot.state === 'missed'"
+                            [class.is-pending]="dot.state === 'pending'"
+                            [style.background-color]="dot.state === 'done' ? row.habit.color : ''"
+                            [title]="dot.dateStr"
+                          >
+                            {{ dot.dayLetter }}
+                          </span>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        } @else {
+          <!-- TAB 3: Today's Live Log Status (Logged vs Not Logged vs Unscheduled) -->
+          <div class="insight-card">
+            <div class="insight-card-header">
+              <div class="header-left">
+                <h3>Today's Check-In Status</h3>
+                <span>Whether each habit is logged, completed, or unscheduled today</span>
+              </div>
+
+              <button type="button" class="drill-link-btn" (click)="goToDailyPlanner()">
+                <span>Daily Planner</span>
+                <ion-icon name="chevron-forward-outline"></ion-icon>
+              </button>
+            </div>
+
+            @if (todayChecklistRows().length === 0) {
+              <div class="empty-insight-state">
+                <ion-icon name="layers-outline"></ion-icon>
+                <h4>No Habits Configured</h4>
+                <p>Create habits in your Habit Library to track daily completions here.</p>
+                <button type="button" class="empty-cta-btn" (click)="goToHabitLibrary()">
+                  <span>Create Habit</span>
+                </button>
+              </div>
+            } @else {
+              <div class="today-status-list">
+                @for (row of todayChecklistRows(); track row.habit.id) {
+                  <div class="today-status-row" [class.is-unscheduled]="row.status === 'unscheduled'">
+                    <div class="today-row-left">
+                      <button
+                        type="button"
+                        class="today-check-circle"
+                        [class.is-done]="row.status === 'completed'"
+                        [class.is-unscheduled]="row.status === 'unscheduled'"
+                        [style.border-color]="row.status === 'completed' ? row.habit.color : ''"
+                        [style.background-color]="row.status === 'completed' ? row.habit.color : ''"
+                        (click)="onToggleTodayRow(row)"
+                        [attr.aria-label]="row.status === 'unscheduled' ? 'Schedule ' + row.habit.habit_name + ' for today' : 'Toggle ' + row.habit.habit_name"
+                      >
+                        @if (row.status === 'completed') {
+                          <ion-icon name="checkmark-outline"></ion-icon>
+                        } @else if (row.status === 'unscheduled') {
+                          <ion-icon name="add-outline"></ion-icon>
+                        }
+                      </button>
+
+                      <div class="today-habit-meta">
+                        <span class="today-habit-title">{{ row.habit.habit_name }}</span>
+                        <span class="today-habit-sub">
+                          @if (row.status === 'unscheduled') {
+                            Not scheduled for today
+                          } @else if (row.habit.habit_type === 'target') {
+                            {{ row.loggedValue }} / {{ row.targetValue }} {{ row.habit.unit || '' }}
+                            ({{ row.progressPercent }}%)
+                          } @else {
+                            {{ row.status === 'completed' ? 'Logged & completed' : 'Scheduled • Not logged yet' }}
+                          }
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="today-row-right">
+                      @if (row.status === 'completed') {
+                        <span class="log-badge is-done">Completed</span>
+                      } @else if (row.status === 'in_progress') {
+                        <span class="log-badge is-progress">In Progress</span>
+                      } @else if (row.status === 'not_logged') {
+                        <span class="log-badge is-not-logged">Not Logged</span>
+                      } @else {
+                        <button
+                          type="button"
+                          class="schedule-today-chip"
+                          (click)="onAddHabitToToday(row.habit)"
+                        >
+                          + Add to Today
+                        </button>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </section>
+    }
+  </div>
+</ion-content>

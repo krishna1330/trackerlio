@@ -1,0 +1,446 @@
+<app-header pageTitle="Daily Habits"></app-header>
+
+<ion-content [fullscreen]="true" class="daily-habits-content">
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div
+    class="daily-habits-container"
+    appPeriodSwipe
+    (swipePrev)="stepDate(-1)"
+    (swipeNext)="stepDate(1)"
+  >
+    <!-- Header -->
+    <div class="page-intro-header">
+      <div class="intro-titles">
+        <span class="intro-eyebrow">HABIT PLANNER</span>
+        <h1 class="intro-title">Daily Habits</h1>
+        <p class="intro-subtitle">
+          Schedule habits for today or tomorrow and log progress inline in one tap.
+        </p>
+      </div>
+
+      <div class="intro-actions">
+        <a routerLink="/habit-tracker/habits" class="secondary-nav-btn">
+          <ion-icon name="layers-outline"></ion-icon>
+          <span>Library</span>
+        </a>
+        <a routerLink="/habit-tracker/progress" class="secondary-nav-btn">
+          <ion-icon name="stats-chart-outline"></ion-icon>
+          <span>Progress</span>
+        </a>
+        <button type="button" class="primary-plan-btn" (click)="openPlanModal()">
+          <span>Plan day</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Date Selector & Quick Day Stepper Card -->
+    <div class="date-planner-card">
+      <div class="date-left-meta">
+        <div class="date-icon-badge">
+          <ion-icon name="calendar-outline"></ion-icon>
+        </div>
+        <div class="date-label-stack">
+          <span class="date-primary-title">{{ selectedDateDisplay() }}</span>
+          <span class="date-full-sub">{{ selectedDateFullSub() }}</span>
+        </div>
+      </div>
+
+      <div class="date-controls-right">
+        <div class="quick-day-pills">
+          <button
+            type="button"
+            class="day-pill-btn"
+            [class.is-active]="selectedDate() === yesterdayDate"
+            (click)="setDate(yesterdayDate)"
+          >
+            Yesterday
+          </button>
+          <button
+            type="button"
+            class="day-pill-btn"
+            [class.is-active]="selectedDate() === todayDate"
+            (click)="setDate(todayDate)"
+          >
+            Today
+          </button>
+          <button
+            type="button"
+            class="day-pill-btn"
+            [class.is-active]="selectedDate() === tomorrowDate"
+            (click)="setDate(tomorrowDate)"
+          >
+            Tomorrow
+          </button>
+        </div>
+
+        <div class="date-stepper-shell">
+          <button
+            type="button"
+            class="stepper-nav-btn is-prev"
+            (click)="stepDate(-1)"
+            aria-label="Previous day"
+            title="Previous day"
+          >
+            <ion-icon name="chevron-back-outline"></ion-icon>
+          </button>
+
+          <input
+            type="date"
+            aria-label="Select schedule date"
+            [ngModel]="selectedDate()"
+            (ngModelChange)="setDate($event)"
+            class="stepper-date-input"
+          />
+
+          <button
+            type="button"
+            class="stepper-nav-btn is-next"
+            (click)="stepDate(1)"
+            aria-label="Next day"
+            title="Next day"
+          >
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Daily Completion Summary Card -->
+    <div class="daily-progress-card" [class.is-all-done]="totalScheduled() > 0 && pendingCount() === 0">
+      <div class="progress-card-top">
+        <div class="progress-hero-left">
+          <span class="progress-eyebrow">DAILY COMPLETION &bull; {{ selectedDateDisplay().toUpperCase() }}</span>
+          <div class="progress-main-figures">
+            <span class="progress-pct-val">{{ completionPercent() }}%</span>
+            <span class="progress-ratio-text">
+              {{ completedCount() }} of {{ totalScheduled() }}
+              {{ totalScheduled() === 1 ? 'habit' : 'habits' }} completed
+            </span>
+          </div>
+        </div>
+
+        @if (totalScheduled() > 0 && pendingCount() === 0) {
+          <div class="all-done-pill">
+            <ion-icon name="sparkles-outline"></ion-icon>
+            <span>All Done!</span>
+          </div>
+        } @else {
+          <div class="pending-badge-pill">
+            <span>{{ pendingCount() }} remaining</span>
+          </div>
+        }
+      </div>
+
+      <div class="daily-meter-track">
+        <div class="daily-meter-fill" [style.width.%]="completionPercent()"></div>
+      </div>
+    </div>
+
+    <!-- Error State -->
+    @if (errorMessage()) {
+      <div class="error-banner-box">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+
+    <!-- Loading State -->
+    @if (loading()) {
+      <div class="state-container">
+        <ion-spinner name="crescent" color="primary"></ion-spinner>
+        <p>Loading habits for {{ selectedDateDisplay() }}...</p>
+      </div>
+    }
+
+    <!-- Clean Tabular Daily Tracker -->
+    @if (!loading() && !errorMessage()) {
+      @if (schedules().length === 0) {
+        <div class="state-container empty-state-box">
+          <ion-icon name="calendar-outline" class="empty-icon"></ion-icon>
+          <h4>No Habits Planned for {{ selectedDateDisplay() }}</h4>
+          <p>
+            Pick habits from your library (like Gym, 3 L Water, 4000 Steps, or DSA) or copy yesterday's plan in one tap.
+          </p>
+          <div class="empty-actions-row">
+            <button type="button" class="empty-primary-btn" (click)="openPlanModal()">
+              <span>Plan {{ selectedDateDisplay() }}</span>
+            </button>
+            <button
+              type="button"
+              class="empty-secondary-btn"
+              [disabled]="busyCopy()"
+              (click)="onCopyPreviousDayPlan()"
+            >
+              <ion-icon name="copy-outline"></ion-icon>
+              <span>{{ busyCopy() ? 'Copying...' : 'Copy Previous Day' }}</span>
+            </button>
+          </div>
+        </div>
+      } @else {
+        <div class="schedule-list-header">
+          <span class="list-count-text">
+            {{ schedules().length }} scheduled &bull; Click numbers to edit inline
+          </span>
+          <button
+            type="button"
+            class="copy-prev-inline-btn"
+            [disabled]="busyCopy()"
+            (click)="onCopyPreviousDayPlan()"
+          >
+            <ion-icon name="copy-outline"></ion-icon>
+            <span>{{ busyCopy() ? 'Copying...' : 'Copy previous day' }}</span>
+          </button>
+        </div>
+
+        <div class="habits-sheet-card">
+          <!-- Column Header (Desktop / Tablet) -->
+          <div class="habit-table-header" aria-hidden="true">
+            <span class="col-done">DONE</span>
+            <span class="col-name">HABIT NAME</span>
+            <span class="col-type">TYPE</span>
+            <span class="col-progress">PROGRESS / TARGET</span>
+            <span class="col-goal">WEEKLY GOAL</span>
+            <span class="col-plan">PLAN</span>
+          </div>
+
+          <!-- Habit Rows -->
+          @for (item of schedules(); track item.id) {
+            @if (getHabit(item); as habit) {
+              <div class="habit-table-row" [class.is-completed]="item.is_completed">
+                <!-- 1. DONE Checkbox -->
+                <div class="col-done">
+                  <button
+                    type="button"
+                    class="done-checkbox-btn"
+                    [class.is-checked]="item.is_completed"
+                    (click)="onToggleComplete(item)"
+                    [attr.aria-label]="item.is_completed ? 'Mark ' + habit.habit_name + ' incomplete' : 'Mark ' + habit.habit_name + ' complete'"
+                    [title]="item.is_completed ? 'Mark incomplete' : 'Mark complete'"
+                  >
+                    @if (item.is_completed) {
+                      <ion-icon name="checkmark-outline"></ion-icon>
+                    }
+                  </button>
+                </div>
+
+                <!-- 2. HABIT NAME -->
+                <div class="col-name">
+                  <span class="habit-color-dot" [style.background-color]="habit.color"></span>
+                  <div class="name-text-stack">
+                    <span class="habit-name-text" [class.is-done-text]="item.is_completed">
+                      {{ habit.habit_name }}
+                    </span>
+                    @if (habit.description) {
+                      <span class="habit-desc-sub">{{ habit.description }}</span>
+                    }
+                  </div>
+                </div>
+
+                <!-- 3. TYPE Badge -->
+                <div class="col-type">
+                  <span class="type-pill">
+                    {{ habit.habit_type === 'target' ? 'Target' : 'Check-off' }}
+                  </span>
+                </div>
+
+                <!-- 4. PROGRESS / TARGET Inline Controls -->
+                <div class="col-progress">
+                  @if (habit.habit_type === 'target') {
+                    <div class="inline-stepper-group">
+                      <button
+                        type="button"
+                        class="step-square-btn"
+                        [disabled]="(item.logged_value || 0) <= 0"
+                        (click)="onStepLoggedValue(item, -1)"
+                        [attr.aria-label]="'Decrease ' + habit.habit_name"
+                        [title]="'Decrease by ' + getStepDelta(item)"
+                      >
+                        <ion-icon name="remove-outline"></ion-icon>
+                      </button>
+
+                      <div class="inline-ratio-editor">
+                        <input
+                          type="number"
+                          step="any"
+                          min="0"
+                          [value]="item.logged_value || 0"
+                          (blur)="onInlineLoggedBlur(item, $event)"
+                          (keydown)="onInlineKeydown($event)"
+                          [attr.aria-label]="'Logged ' + habit.habit_name"
+                          title="Click to edit logged progress"
+                          class="inline-num-input is-logged"
+                        />
+                        <span class="ratio-slash">/</span>
+                        <input
+                          type="number"
+                          step="any"
+                          min="0.1"
+                          [value]="getTargetValue(item)"
+                          (blur)="onInlineTargetBlur(item, $event)"
+                          (keydown)="onInlineKeydown($event)"
+                          [attr.aria-label]="'Target for ' + habit.habit_name"
+                          title="Click to edit today's target"
+                          class="inline-num-input is-target"
+                        />
+                        @if (habit.unit) {
+                          <span class="ratio-unit">{{ habit.unit }}</span>
+                        }
+                      </div>
+
+                      <button
+                        type="button"
+                        class="step-square-btn"
+                        (click)="onStepLoggedValue(item, 1)"
+                        [attr.aria-label]="'Increase ' + habit.habit_name"
+                        [title]="'Increase by ' + getStepDelta(item)"
+                      >
+                        <ion-icon name="add-outline"></ion-icon>
+                      </button>
+                    </div>
+                  } @else {
+                    <span class="boolean-status-text" [class.is-done]="item.is_completed">
+                      {{ item.is_completed ? 'Completed' : 'Pending' }}
+                    </span>
+                  }
+                </div>
+
+                <!-- 5. WEEKLY GOAL Pill -->
+                <div class="col-goal">
+                  <span class="weekly-goal-pill" [class.is-met]="isWeeklyGoalMet(habit)">
+                    {{ getWeeklyDoneCount(habit.id) }} / {{ habit.weekly_goal_days }} wk
+                  </span>
+                </div>
+
+                <!-- 6. PLAN Remove Button -->
+                <div class="col-plan">
+                  <button
+                    type="button"
+                    class="remove-row-btn"
+                    (click)="onRemoveFromDay(item)"
+                    title="Remove from this day"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            }
+          }
+        </div>
+      }
+    }
+  </div>
+
+  <!-- Plan Day Modal: Select Habits from Library for Selected Date -->
+  <ion-modal [isOpen]="isPlanModalOpen()" (didDismiss)="closePlanModal()" class="plan-day-modal">
+    <ng-template>
+      <div class="modal-wrapper-card">
+        <div class="modal-header-bar">
+          <div class="modal-title-box">
+            <span class="modal-eyebrow">PLAN {{ selectedDateDisplay().toUpperCase() }}</span>
+            <h3>Add Habits to Day</h3>
+          </div>
+          <button type="button" class="modal-close-btn" (click)="closePlanModal()" aria-label="Close modal">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </div>
+
+        @if (activeHabits().length === 0) {
+          <div class="modal-empty-library">
+            <ion-icon name="layers-outline"></ion-icon>
+            <p>Your Habit Library is empty. Create habits like Gym, Water, Steps, or DSA first.</p>
+            <a routerLink="/habit-tracker/habits" (click)="closePlanModal()" class="go-library-btn">
+              <span>Open Habit Library</span>
+            </a>
+          </div>
+        } @else {
+          <div class="plan-toolbar-strip">
+            <button type="button" class="select-all-btn" (click)="selectAllUnscheduled()">
+              Toggle all available
+            </button>
+            <a routerLink="/habit-tracker/habits" (click)="closePlanModal()" class="create-habit-link">
+              Manage library
+            </a>
+          </div>
+
+          <div class="plan-options-scroll">
+            @for (opt of planOptions(); track opt.habit.id) {
+              <div
+                class="plan-option-card"
+                [class.is-selected]="opt.selected"
+                [class.is-already]="opt.alreadyScheduled"
+              >
+                <button
+                  type="button"
+                  class="plan-option-toggle"
+                  [disabled]="opt.alreadyScheduled"
+                  (click)="togglePlanOption(opt.habit.id)"
+                >
+                  <span
+                    class="plan-checkbox-box"
+                    [class.is-checked]="opt.selected || opt.alreadyScheduled"
+                    [style.background-color]="opt.selected ? opt.habit.color : ''"
+                    [style.border-color]="opt.selected ? opt.habit.color : ''"
+                  >
+                    @if (opt.selected || opt.alreadyScheduled) {
+                      <ion-icon name="checkmark-outline"></ion-icon>
+                    }
+                  </span>
+
+                  <div class="plan-option-info">
+                    <span class="plan-habit-name">{{ opt.habit.habit_name }}</span>
+                    <span class="plan-habit-sub">
+                      @if (opt.alreadyScheduled) {
+                        Already scheduled on {{ selectedDateDisplay() }}
+                      } @else if (opt.habit.habit_type === 'target') {
+                        Daily target ({{ opt.habit.unit || 'units' }})
+                      } @else {
+                        Check-off habit
+                      }
+                    </span>
+                  </div>
+                </button>
+
+                @if (opt.habit.habit_type === 'target' && !opt.alreadyScheduled) {
+                  <div class="plan-target-editor">
+                    <input
+                      type="number"
+                      step="any"
+                      min="0.1"
+                      aria-label="Day target for {{ opt.habit.habit_name }}"
+                      [(ngModel)]="opt.targetValue"
+                      [name]="'planTarget_' + opt.habit.id"
+                      class="plan-target-input"
+                    />
+                    @if (opt.habit.unit) {
+                      <span class="plan-target-unit">{{ opt.habit.unit }}</span>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+          <button
+            type="button"
+            class="modal-submit-btn"
+            [disabled]="isSubmittingPlan() || selectedPlanCount() === 0"
+            (click)="onSubmitPlan()"
+          >
+            @if (isSubmittingPlan()) {
+              <ion-spinner name="crescent"></ion-spinner>
+              <span>Scheduling...</span>
+            } @else {
+              <span>
+                Schedule {{ selectedPlanCount() }}
+                {{ selectedPlanCount() === 1 ? 'Habit' : 'Habits' }}
+              </span>
+            }
+          </button>
+        }
+      </div>
+    </ng-template>
+  </ion-modal>
+</ion-content>

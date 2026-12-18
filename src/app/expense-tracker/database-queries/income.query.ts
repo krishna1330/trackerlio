@@ -310,6 +310,51 @@ export class IncomeQueryService {
   }
 
   /**
+   * Fetch lightweight amount + date entries across an arbitrary date window for graphs
+   */
+  async getIncomeTrendEntries(
+    startDate: string,
+    endDate: string
+  ): Promise<IncomeQueryListResult<{ amount: number; date: string }>> {
+    try {
+      const pageSize = 1000;
+      const rows: { amount: number; date: string }[] = [];
+      let offset = 0;
+
+      while (true) {
+        const { data, error } = await this.supabase.client
+          .from('incomes')
+          .select('amount, income_date')
+          .gte('income_date', startDate)
+          .lte('income_date', endDate)
+          .or('is_active.is.null,is_active.eq.true')
+          .order('income_date', { ascending: true })
+          .range(offset, offset + pageSize - 1);
+
+        if (error) {
+          return { data: [], count: 0, error: error.message };
+        }
+
+        const batch = (data || []) as { amount: number; income_date: string }[];
+        for (const item of batch) {
+          rows.push({
+            amount: Number(item.amount || 0),
+            date: item.income_date,
+          });
+        }
+
+        if (batch.length < pageSize) break;
+        offset += pageSize;
+      }
+
+      return { data: rows, count: rows.length, error: null };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to load income trends';
+      return { data: [], count: 0, error: message };
+    }
+  }
+
+  /**
    * Get all active accounts for account dropdown & name resolution
    */
   async getAccounts(): Promise<IncomeQueryListResult<Account>> {

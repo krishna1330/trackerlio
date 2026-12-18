@@ -1,0 +1,396 @@
+<app-header pageTitle="Habit Library"></app-header>
+
+<ion-content [fullscreen]="true" class="habit-library-content">
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="habit-library-container">
+    <!-- Top Header -->
+    <div class="page-intro-header">
+      <div class="intro-titles">
+        <span class="intro-eyebrow">HABIT POOL</span>
+        <h1 class="intro-title">Habit Library</h1>
+        <p class="intro-subtitle">
+          Create your master habits once, then schedule them on any day.
+        </p>
+      </div>
+
+      <div class="intro-actions">
+        <a routerLink="/habit-tracker/daily" class="secondary-nav-btn">
+          <ion-icon name="calendar-outline"></ion-icon>
+          <span>Daily Plan</span>
+        </a>
+        <button type="button" class="primary-add-btn" (click)="openAddModal()">
+          <span>Add habit</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Summary Gradient Card -->
+    <div class="habit-summary-card">
+      <div class="summary-left-col">
+        <span class="summary-subtitle">TOTAL MASTER HABITS</span>
+        <h2 class="summary-count-display">{{ totalCount() }}</h2>
+      </div>
+
+      <div class="summary-right-col">
+        <div class="metric-item">
+          <span class="metric-val">{{ activeCount() }}</span>
+          <span class="metric-lbl">Active</span>
+        </div>
+        <div class="metric-divider"></div>
+        <div class="metric-item">
+          <span class="metric-val">{{ targetCount() }}</span>
+          <span class="metric-lbl">Target-Based</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search + Status Filter -->
+    <div class="controls-toolbar-row">
+      <div class="search-pill-box">
+        <ion-icon name="search-outline" class="search-icon"></ion-icon>
+        <input
+          type="text"
+          placeholder="Search habits by name or unit..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+          class="custom-search-input"
+        />
+        @if (searchQuery()) {
+          <button type="button" class="clear-search-btn" (click)="searchQuery.set('')">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        }
+      </div>
+
+      <div class="status-segmented-tabs" role="tablist" aria-label="Filter habits by status">
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="statusFilter() === 'all'"
+          class="status-tab-btn"
+          [class.is-active]="statusFilter() === 'all'"
+          (click)="statusFilter.set('all')"
+        >
+          All
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="statusFilter() === 'active'"
+          class="status-tab-btn"
+          [class.is-active]="statusFilter() === 'active'"
+          (click)="statusFilter.set('active')"
+        >
+          Active
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="statusFilter() === 'paused'"
+          class="status-tab-btn"
+          [class.is-active]="statusFilter() === 'paused'"
+          (click)="statusFilter.set('paused')"
+        >
+          Paused
+        </button>
+      </div>
+    </div>
+
+    <!-- Error State -->
+    @if (errorMessage()) {
+      <div class="error-banner-box">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+
+    <!-- Loading State -->
+    @if (loading()) {
+      <div class="state-container">
+        <ion-spinner name="crescent" color="primary"></ion-spinner>
+        <p>Loading your habit library...</p>
+      </div>
+    }
+
+    <!-- Habit Cards -->
+    @if (!loading() && !errorMessage()) {
+      @if (filteredHabits().length === 0) {
+        <div class="state-container empty-state-box">
+          <ion-icon name="layers-outline" class="empty-icon"></ion-icon>
+          <h4>No Habits Found</h4>
+          <p>
+            @if (searchQuery() || statusFilter() !== 'all') {
+              Try adjusting your search or filter.
+            } @else {
+              Create your first habit like Gym, Drink 3 L Water, 4000 Steps, or DSA Practice.
+            }
+          </p>
+          <button type="button" class="empty-add-btn" (click)="openAddModal()">
+            <span>Create First Habit</span>
+          </button>
+        </div>
+      } @else {
+        <div class="habits-grid-list">
+          @for (habit of filteredHabits(); track habit.id) {
+            <div class="habit-card-item" [class.is-paused]="!habit.is_active">
+              <div class="habit-color-rail" [style.background-color]="habit.color"></div>
+
+              <div class="habit-card-body">
+                <div class="habit-main-left">
+                  <div
+                    class="habit-icon-badge"
+                    [style.background-color]="habit.color + '22'"
+                    [style.color]="habit.color"
+                  >
+                    <ion-icon
+                      [name]="habit.habit_type === 'target' ? 'flame-outline' : 'checkmark-circle-outline'"
+                    ></ion-icon>
+                  </div>
+
+                  <div class="habit-meta-column">
+                    <div class="habit-title-row">
+                      <h3 class="habit-title">{{ habit.habit_name }}</h3>
+                      <span class="status-pill" [class.paused]="!habit.is_active">
+                        {{ habit.is_active ? 'Active' : 'Paused' }}
+                      </span>
+                    </div>
+
+                    @if (habit.description) {
+                      <p class="habit-description">{{ habit.description }}</p>
+                    }
+
+                    <div class="habit-badges-row">
+                      @if (habit.habit_type === 'target') {
+                        <span class="meta-chip is-target">
+                          Target: {{ habit.default_target_value }} {{ habit.unit || '' }}
+                        </span>
+                      } @else {
+                        <span class="meta-chip">Check-off (Done / Not Done)</span>
+                      }
+
+                      <span class="meta-chip">
+                        Goal: {{ habit.weekly_goal_days }}
+                        {{ habit.weekly_goal_days === 1 ? 'day' : 'days' }} / week
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="habit-actions-group">
+                  <button
+                    type="button"
+                    class="action-btn pause-btn"
+                    (click)="onToggleHabitActive(habit)"
+                    [title]="habit.is_active ? 'Pause habit' : 'Resume habit'"
+                    [attr.aria-label]="habit.is_active ? 'Pause habit' : 'Resume habit'"
+                  >
+                    <ion-icon
+                      [name]="habit.is_active ? 'pause-circle-outline' : 'play-circle-outline'"
+                    ></ion-icon>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="action-btn edit-btn"
+                    (click)="openEditModal(habit)"
+                    title="Edit habit"
+                    aria-label="Edit habit"
+                  >
+                    <ion-icon name="create-outline"></ion-icon>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="action-btn delete-btn"
+                    (click)="onDeleteHabit(habit)"
+                    title="Delete habit"
+                    aria-label="Delete habit"
+                  >
+                    <ion-icon name="trash-outline"></ion-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
+
+  <!-- Add / Edit Habit Modal -->
+  <ion-modal [isOpen]="isModalOpen()" (didDismiss)="closeModal()" class="habit-library-modal">
+    <ng-template>
+      <div class="modal-wrapper-card">
+        <div class="modal-header-bar">
+          <div class="modal-title-box">
+            <span class="modal-eyebrow">
+              {{ isEditing() ? 'MODIFY HABIT' : 'NEW MASTER HABIT' }}
+            </span>
+            <h3>{{ isEditing() ? 'Edit Habit' : 'Add Habit' }}</h3>
+          </div>
+          <button type="button" class="modal-close-btn" (click)="closeModal()" aria-label="Close modal">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </div>
+
+        <form (ngSubmit)="onSaveHabit()" class="modal-form-body">
+          <!-- Habit Name -->
+          <div class="form-field-box">
+            <label for="habit-name-input">Habit Name *</label>
+            <input
+              id="habit-name-input"
+              type="text"
+              [(ngModel)]="habitName"
+              name="habitName"
+              placeholder="e.g. Gym, Drink Water, No Junk Food, DSA"
+              class="modal-text-input"
+              required
+            />
+          </div>
+
+          <!-- Tracking Type -->
+          <div class="form-field-box">
+            <span class="field-group-label">Tracking Style</span>
+            <div class="type-segmented-switch">
+              <button
+                type="button"
+                class="type-switch-btn"
+                [class.is-active]="habitType === 'boolean'"
+                (click)="setHabitType('boolean')"
+              >
+                Check-off (Yes / No)
+              </button>
+              <button
+                type="button"
+                class="type-switch-btn"
+                [class.is-active]="habitType === 'target'"
+                (click)="setHabitType('target')"
+              >
+                Daily Target (Value)
+              </button>
+            </div>
+          </div>
+
+          <!-- Target & Unit (when target type) -->
+          @if (habitType === 'target') {
+            <div class="target-two-col-row">
+              <div class="form-field-box">
+                <label for="habit-target-input">Default Target *</label>
+                <input
+                  id="habit-target-input"
+                  type="number"
+                  step="any"
+                  min="0.1"
+                  [(ngModel)]="defaultTargetValue"
+                  name="defaultTargetValue"
+                  placeholder="e.g. 3 or 4000"
+                  class="modal-text-input"
+                  required
+                />
+              </div>
+
+              <div class="form-field-box">
+                <label for="habit-unit-input">Unit</label>
+                <input
+                  id="habit-unit-input"
+                  type="text"
+                  [(ngModel)]="unit"
+                  name="unit"
+                  placeholder="e.g. L, steps, mins"
+                  class="modal-text-input"
+                />
+              </div>
+            </div>
+
+            <div class="unit-presets-row" aria-label="Unit suggestions">
+              @for (preset of unitPresets; track preset) {
+                <button
+                  type="button"
+                  class="unit-chip-btn"
+                  [class.is-selected]="unit === preset"
+                  (click)="selectUnitPreset(preset)"
+                >
+                  {{ preset }}
+                </button>
+              }
+            </div>
+          }
+
+          <!-- Weekly Goal Days -->
+          <div class="form-field-box">
+            <span class="field-group-label">
+              Weekly Goal ({{ weeklyGoalDays }} {{ weeklyGoalDays === 1 ? 'day' : 'days' }} / week)
+            </span>
+            <div class="week-days-selector">
+              @for (day of weekDays; track day) {
+                <button
+                  type="button"
+                  class="day-goal-btn"
+                  [class.is-selected]="weeklyGoalDays === day"
+                  (click)="weeklyGoalDays = day"
+                >
+                  {{ day }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Accent Color -->
+          <div class="form-field-box">
+            <span class="field-group-label">Color Tag</span>
+            <div class="color-swatches-row">
+              @for (c of colorOptions; track c.value) {
+                <button
+                  type="button"
+                  class="color-swatch-btn"
+                  [style.background-color]="c.value"
+                  [class.is-selected]="color === c.value"
+                  (click)="color = c.value"
+                  [attr.aria-label]="c.label"
+                  [title]="c.label"
+                ></button>
+              }
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="form-field-box">
+            <label for="habit-desc-input">Description (Optional)</label>
+            <input
+              id="habit-desc-input"
+              type="text"
+              [(ngModel)]="description"
+              name="description"
+              placeholder="e.g. Solve 2 LeetCode problems before dinner"
+              class="modal-text-input"
+            />
+          </div>
+
+          <!-- Active Checkbox -->
+          <div class="checkbox-row-item">
+            <input
+              id="habit-is-active"
+              type="checkbox"
+              [(ngModel)]="isActive"
+              name="isActive"
+              class="custom-checkbox"
+            />
+            <label for="habit-is-active">Habit is Active</label>
+          </div>
+
+          <button type="submit" class="modal-submit-btn" [disabled]="isSubmitting()">
+            @if (isSubmitting()) {
+              <ion-spinner name="crescent"></ion-spinner>
+              <span>Saving...</span>
+            } @else {
+              <span>{{ isEditing() ? 'Save Changes' : 'Save Habit' }}</span>
+            }
+          </button>
+        </form>
+      </div>
+    </ng-template>
+  </ion-modal>
+</ion-content>
