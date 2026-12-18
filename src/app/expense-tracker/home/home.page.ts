@@ -44,19 +44,19 @@ import {
   personOutline,
 } from 'ionicons/icons';
 
-import { HeaderComponent } from '../components/header/header.component';
+import { HeaderComponent } from '../../common/components/header/header.component';
+import { UserQueryService } from '../../common/database-queries/user.query';
+import { SupabaseService } from '../../common/services/supabase.service';
+import { ToastService } from '../../common/services/toast.service';
+import { VoiceRecognitionService } from '../../common/services/voice-recognition.service';
 import { AccountQueryService } from '../database-queries/account.query';
 import { BudgetQueryService } from '../database-queries/budget.query';
 import { CategoryQueryService } from '../database-queries/category.query';
 import type { CreateExpenseDTO } from '../database-queries/expense.query';
 import { ExpenseQueryService, REPEAT_MONTH_OPTIONS } from '../database-queries/expense.query';
 import { IncomeQueryService } from '../database-queries/income.query';
-import { UserQueryService } from '../database-queries/user.query';
 import type { Expense, Category, Account, Budget, Income } from '../models/database.types';
-import { SupabaseService } from '../services/supabase.service';
-import { ToastService } from '../services/toast.service';
 import { VoiceExpenseAiService } from '../services/voice-expense-ai.service';
-import { VoiceRecognitionService } from '../services/voice-recognition.service';
 
 export interface MonthlyBarData {
   year: number;

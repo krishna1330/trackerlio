@@ -38,19 +38,19 @@ import {
   checkmarkOutline,
 } from 'ionicons/icons';
 
-import { HeaderComponent } from '../../components/header/header.component';
-import type { PeriodChangeEvent } from '../../components/period-filter/period-filter.component';
-import { PeriodFilterComponent } from '../../components/period-filter/period-filter.component';
-import { BudgetQueryService } from '../../database-queries/budget.query';
-import type { CreateExpenseDTO, UpdateExpenseDTO } from '../../database-queries/expense.query';
-import { ExpenseQueryService, REPEAT_MONTH_OPTIONS } from '../../database-queries/expense.query';
-import { PeriodSwipeDirective } from '../../directives/period-swipe.directive';
-import type { Expense, Category, Account, Budget } from '../../models/database.types';
-import { ConfirmDialogService } from '../../services/confirm-dialog.service';
-import { SupabaseService } from '../../services/supabase.service';
-import { ToastService } from '../../services/toast.service';
-import { VoiceExpenseAiService } from '../../services/voice-expense-ai.service';
-import { VoiceRecognitionService } from '../../services/voice-recognition.service';
+import { HeaderComponent } from '../../common/components/header/header.component';
+import type { PeriodChangeEvent } from '../../common/components/period-filter/period-filter.component';
+import { PeriodFilterComponent } from '../../common/components/period-filter/period-filter.component';
+import { PeriodSwipeDirective } from '../../common/directives/period-swipe.directive';
+import { ConfirmDialogService } from '../../common/services/confirm-dialog.service';
+import { SupabaseService } from '../../common/services/supabase.service';
+import { ToastService } from '../../common/services/toast.service';
+import { VoiceRecognitionService } from '../../common/services/voice-recognition.service';
+import { BudgetQueryService } from '../database-queries/budget.query';
+import type { CreateExpenseDTO, UpdateExpenseDTO } from '../database-queries/expense.query';
+import { ExpenseQueryService, REPEAT_MONTH_OPTIONS } from '../database-queries/expense.query';
+import type { Expense, Category, Account, Budget } from '../models/database.types';
+import { VoiceExpenseAiService } from '../services/voice-expense-ai.service';
 
 export interface MonthOption {
   value: number;

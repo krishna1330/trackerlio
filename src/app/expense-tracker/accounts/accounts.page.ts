@@ -31,16 +31,16 @@ import {
   pricetagsOutline,
 } from 'ionicons/icons';
 
-import { HeaderComponent } from '../../components/header/header.component';
-import type { PeriodChangeEvent } from '../../components/period-filter/period-filter.component';
-import { PeriodFilterComponent } from '../../components/period-filter/period-filter.component';
-import type { CreateAccountDTO, UpdateAccountDTO } from '../../database-queries/account.query';
-import { AccountQueryService } from '../../database-queries/account.query';
-import { ExpenseQueryService } from '../../database-queries/expense.query';
-import { PeriodSwipeDirective } from '../../directives/period-swipe.directive';
-import type { Account, Expense } from '../../models/database.types';
-import { ConfirmDialogService } from '../../services/confirm-dialog.service';
-import { ToastService } from '../../services/toast.service';
+import { HeaderComponent } from '../../common/components/header/header.component';
+import type { PeriodChangeEvent } from '../../common/components/period-filter/period-filter.component';
+import { PeriodFilterComponent } from '../../common/components/period-filter/period-filter.component';
+import { PeriodSwipeDirective } from '../../common/directives/period-swipe.directive';
+import { ConfirmDialogService } from '../../common/services/confirm-dialog.service';
+import { ToastService } from '../../common/services/toast.service';
+import type { CreateAccountDTO, UpdateAccountDTO } from '../database-queries/account.query';
+import { AccountQueryService } from '../database-queries/account.query';
+import { ExpenseQueryService } from '../database-queries/expense.query';
+import type { Account, Expense } from '../models/database.types';
 
 export interface AccountMonthOption {
   value: number;

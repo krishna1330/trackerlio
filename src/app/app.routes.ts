@@ -1,17 +1,17 @@
 import type { Routes } from '@angular/router';
 
-import { adminGuard } from './guards/admin.guard';
-import { authGuard } from './guards/auth.guard';
+import { adminGuard } from './common/guards/admin.guard';
+import { authGuard } from './common/guards/auth.guard';
 
 export const routes: Routes = [
   {
     path: 'home',
-    loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
+    loadComponent: () => import('./expense-tracker/home/home.page').then((m) => m.HomePage),
   },
   {
     path: 'users',
     canActivate: [adminGuard],
-    loadComponent: () => import('./users/users.page').then((m) => m.UsersPage),
+    loadComponent: () => import('./common/users/users.page').then((m) => m.UsersPage),
   },
   {
     path: 'expenses',
@@ -47,13 +47,13 @@ export const routes: Routes = [
   {
     path: 'profile',
     canActivate: [authGuard],
-    loadComponent: () => import('./profile/profile.page').then((m) => m.ProfilePage),
+    loadComponent: () => import('./common/profile/profile.page').then((m) => m.ProfilePage),
   },
   {
     path: 'change-password',
     canActivate: [authGuard],
     loadComponent: () =>
-      import('./change-password/change-password.page').then((m) => m.ChangePasswordPage),
+      import('./common/change-password/change-password.page').then((m) => m.ChangePasswordPage),
   },
   {
     path: 'expense-tracker/expenses',

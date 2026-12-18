@@ -8,12 +8,12 @@ import {
 } from '@angular/router';
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
 
+import { AppComponent } from './app/app.component';
+import { routes } from './app/app.routes';
 import {
   appModalEnterAnimation,
   appModalLeaveAnimation,
-} from './app/animations/modal-sheet.animation';
-import { AppComponent } from './app/app.component';
-import { routes } from './app/app.routes';
+} from './app/common/animations/modal-sheet.animation';
 
 // App Bootstrap
 bootstrapApplication(AppComponent, {

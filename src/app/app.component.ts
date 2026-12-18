@@ -45,8 +45,8 @@ import {
   cashOutline,
 } from 'ionicons/icons';
 
-import { SupabaseService } from './services/supabase.service';
-import { ThemeService } from './services/theme.service';
+import { SupabaseService } from './common/services/supabase.service';
+import { ThemeService } from './common/services/theme.service';
 
 export interface MobileNavTab {
   label: string;
