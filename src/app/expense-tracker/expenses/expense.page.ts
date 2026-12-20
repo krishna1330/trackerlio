@@ -46,6 +46,8 @@ import { ConfirmDialogService } from '../../common/services/confirm-dialog.servi
 import { SupabaseService } from '../../common/services/supabase.service';
 import { ToastService } from '../../common/services/toast.service';
 import { VoiceRecognitionService } from '../../common/services/voice-recognition.service';
+import type { AmountExpressionResult } from '../../common/utils/amount-expression';
+import { evaluateAmountExpression } from '../../common/utils/amount-expression';
 import { BudgetQueryService } from '../database-queries/budget.query';
 import type { CreateExpenseDTO, UpdateExpenseDTO } from '../database-queries/expense.query';
 import { ExpenseQueryService, REPEAT_MONTH_OPTIONS } from '../database-queries/expense.query';
@@ -164,7 +166,7 @@ export class ExpensePage implements OnInit, ViewWillEnter {
   private editingOriginalAmount = 0;
   private editingOriginalAccountId = '';
   newExpenseName = '';
-  newExpenseAmount: number | null = null;
+  newExpenseAmount = '';
   newExpenseDate = this.getTodayDateString();
   newExpenseCategoryId = '';
   newExpenseAccountId = '';
@@ -485,7 +487,7 @@ export class ExpensePage implements OnInit, ViewWillEnter {
       this.isEditing.set(false);
       this.editingExpenseId = null;
       this.newExpenseName = parsed.expense_name || 'Expense';
-      this.newExpenseAmount = parsed.amount || null;
+      this.newExpenseAmount = parsed.amount ? String(parsed.amount) : '';
       this.newExpenseDate = parsed.expense_date || this.getTodayDateString();
       this.newExpenseCategoryId = parsed.category_id || '';
       this.newExpenseAccountId = parsed.account_id || '';
@@ -509,7 +511,7 @@ export class ExpensePage implements OnInit, ViewWillEnter {
     this.editingOriginalAmount = 0;
     this.editingOriginalAccountId = '';
     this.newExpenseName = '';
-    this.newExpenseAmount = null;
+    this.newExpenseAmount = '';
     this.newExpenseDate = this.getTodayDateString();
     this.newExpenseCategoryId = '';
     this.newExpenseAccountId = '';
@@ -529,7 +531,7 @@ export class ExpensePage implements OnInit, ViewWillEnter {
     this.editingOriginalAmount = Number(expense.amount || 0);
     this.editingOriginalAccountId = expense.account_id || '';
     this.newExpenseName = expense.expense_name || '';
-    this.newExpenseAmount = expense.amount;
+    this.newExpenseAmount = expense.amount != null ? String(expense.amount) : '';
     this.newExpenseDate = expense.expense_date || this.getTodayDateString();
     this.newExpenseCategoryId = expense.category_id || '';
     this.newExpenseAccountId = expense.account_id || '';
@@ -567,8 +569,34 @@ export class ExpensePage implements OnInit, ViewWillEnter {
     this.isRepeatMenuOpen.set(false);
   }
 
+  getAmountEvaluation(): AmountExpressionResult {
+    return evaluateAmountExpression(this.newExpenseAmount);
+  }
+
+  appendAmountOperator(op: '+' | '-' | '*' | '/', inputEl?: HTMLInputElement): void {
+    const trimmed = (this.newExpenseAmount || '').trimEnd();
+    if (!trimmed) {
+      if (op === '-') {
+        this.newExpenseAmount = '-';
+      }
+    } else if (/[+\-*/×÷]$/.test(trimmed)) {
+      this.newExpenseAmount = `${trimmed.slice(0, -1).trimEnd()} ${op} `;
+    } else {
+      this.newExpenseAmount = `${trimmed} ${op} `;
+    }
+    inputEl?.focus();
+  }
+
+  applyAmountCalculation(): void {
+    const res = this.getAmountEvaluation();
+    if (res.value !== null && res.isExpression) {
+      this.newExpenseAmount = String(res.value);
+    }
+  }
+
   getAccountInsufficientBalanceMessage(): string | null {
-    if (!this.newExpenseAccountId || !this.newExpenseAmount || this.newExpenseAmount <= 0) {
+    const evaluatedAmount = this.getAmountEvaluation().value;
+    if (!this.newExpenseAccountId || !evaluatedAmount || evaluatedAmount <= 0) {
       return null;
     }
 
@@ -577,7 +605,7 @@ export class ExpensePage implements OnInit, ViewWillEnter {
       return null;
     }
 
-    const amount = Number(this.newExpenseAmount);
+    const amount = evaluatedAmount;
     let requiredAmount = amount;
 
     if (this.isEditing()) {
@@ -622,10 +650,17 @@ export class ExpensePage implements OnInit, ViewWillEnter {
       return;
     }
 
-    if (!this.newExpenseAmount || this.newExpenseAmount <= 0) {
+    const amountEval = this.getAmountEvaluation();
+    if (amountEval.error) {
+      this.showToast(amountEval.error, 'warning');
+      return;
+    }
+    if (!amountEval.value || amountEval.value <= 0) {
       this.showToast('Please enter a valid amount (> 0)', 'warning');
       return;
     }
+
+    const resolvedAmount = amountEval.value;
 
     if (!this.newExpenseCategoryId) {
       this.showToast('Please select a category', 'warning');
@@ -648,7 +683,7 @@ export class ExpensePage implements OnInit, ViewWillEnter {
     if (this.isEditing() && this.editingExpenseId) {
       const updates: UpdateExpenseDTO = {
         expense_name: this.newExpenseName.trim(),
-        amount: Number(this.newExpenseAmount),
+        amount: resolvedAmount,
         expense_date: this.newExpenseDate,
         category_id: this.newExpenseCategoryId,
         account_id: this.newExpenseAccountId,
@@ -668,7 +703,7 @@ export class ExpensePage implements OnInit, ViewWillEnter {
     } else {
       const payload: CreateExpenseDTO = {
         expense_name: this.newExpenseName.trim(),
-        amount: Number(this.newExpenseAmount),
+        amount: resolvedAmount,
         expense_date: this.newExpenseDate,
         category_id: this.newExpenseCategoryId,
         account_id: this.newExpenseAccountId,

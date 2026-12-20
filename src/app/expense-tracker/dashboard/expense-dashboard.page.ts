@@ -39,6 +39,8 @@ import { HeaderComponent } from '../../common/components/header/header.component
 import { SupabaseService } from '../../common/services/supabase.service';
 import { ToastService } from '../../common/services/toast.service';
 import { VoiceRecognitionService } from '../../common/services/voice-recognition.service';
+import type { AmountExpressionResult } from '../../common/utils/amount-expression';
+import { evaluateAmountExpression } from '../../common/utils/amount-expression';
 import { AccountQueryService } from '../database-queries/account.query';
 import { BudgetQueryService } from '../database-queries/budget.query';
 import { CategoryQueryService } from '../database-queries/category.query';
@@ -189,7 +191,7 @@ export class ExpenseDashboardPage implements OnInit, ViewWillEnter {
   readonly isRepeatMenuOpen = signal<boolean>(false);
   customRepeatMonthsInput: number | null = null;
   newExpenseName = '';
-  newExpenseAmount: number | null = null;
+  newExpenseAmount = '';
   newExpenseDate = this.getTodayDateString();
   newExpenseCategoryId = '';
   newExpenseAccountId = '';
@@ -698,7 +700,7 @@ export class ExpenseDashboardPage implements OnInit, ViewWillEnter {
 
       // Pre-fill Add Expense form with parsed values
       this.newExpenseName = parsed.expense_name || 'Expense';
-      this.newExpenseAmount = parsed.amount || null;
+      this.newExpenseAmount = parsed.amount ? String(parsed.amount) : '';
       this.newExpenseDate = parsed.expense_date || this.getTodayDateString();
       this.newExpenseCategoryId = parsed.category_id || '';
       this.newExpenseAccountId = parsed.account_id || '';
@@ -720,7 +722,7 @@ export class ExpenseDashboardPage implements OnInit, ViewWillEnter {
   // -----------------------------------------------------------------
   openAddExpenseModal(): void {
     this.newExpenseName = '';
-    this.newExpenseAmount = null;
+    this.newExpenseAmount = '';
     this.newExpenseDate = this.getTodayDateString();
     this.newExpenseCategoryId = '';
     this.newExpenseAccountId = '';
@@ -758,8 +760,34 @@ export class ExpenseDashboardPage implements OnInit, ViewWillEnter {
     this.isRepeatMenuOpen.set(false);
   }
 
+  getAmountEvaluation(): AmountExpressionResult {
+    return evaluateAmountExpression(this.newExpenseAmount);
+  }
+
+  appendAmountOperator(op: '+' | '-' | '*' | '/', inputEl?: HTMLInputElement): void {
+    const trimmed = (this.newExpenseAmount || '').trimEnd();
+    if (!trimmed) {
+      if (op === '-') {
+        this.newExpenseAmount = '-';
+      }
+    } else if (/[+\-*/×÷]$/.test(trimmed)) {
+      this.newExpenseAmount = `${trimmed.slice(0, -1).trimEnd()} ${op} `;
+    } else {
+      this.newExpenseAmount = `${trimmed} ${op} `;
+    }
+    inputEl?.focus();
+  }
+
+  applyAmountCalculation(): void {
+    const res = this.getAmountEvaluation();
+    if (res.value !== null && res.isExpression) {
+      this.newExpenseAmount = String(res.value);
+    }
+  }
+
   getAccountInsufficientBalanceMessage(): string | null {
-    if (!this.newExpenseAccountId || !this.newExpenseAmount || this.newExpenseAmount <= 0) {
+    const evaluatedAmount = this.getAmountEvaluation().value;
+    if (!this.newExpenseAccountId || !evaluatedAmount || evaluatedAmount <= 0) {
       return null;
     }
 
@@ -769,7 +797,7 @@ export class ExpenseDashboardPage implements OnInit, ViewWillEnter {
     }
 
     const repeatMonths = this.selectedRepeatMonths();
-    const amount = Number(this.newExpenseAmount);
+    const amount = evaluatedAmount;
     const baseDate = this.newExpenseDate || this.getTodayDateString();
     const currentMonthKey = this.getTodayDateString().slice(0, 7);
 
@@ -810,7 +838,12 @@ export class ExpenseDashboardPage implements OnInit, ViewWillEnter {
       return;
     }
 
-    if (!this.newExpenseAmount || this.newExpenseAmount <= 0) {
+    const amountEval = this.getAmountEvaluation();
+    if (amountEval.error) {
+      this.showToast(amountEval.error, 'warning');
+      return;
+    }
+    if (!amountEval.value || amountEval.value <= 0) {
       this.showToast('Please enter a valid amount (> 0)', 'warning');
       return;
     }
@@ -835,7 +868,7 @@ export class ExpenseDashboardPage implements OnInit, ViewWillEnter {
 
     const payload: CreateExpenseDTO = {
       expense_name: this.newExpenseName.trim(),
-      amount: Number(this.newExpenseAmount),
+      amount: amountEval.value,
       expense_date: this.newExpenseDate,
       category_id: this.newExpenseCategoryId,
       account_id: this.newExpenseAccountId,

@@ -1889,6 +1889,85 @@
     color: var(--app-text-muted, #9ca3af);
   }
 
+  .amount-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 18px;
+  }
+
+  .calc-preview-pill {
+    appearance: none;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    background: rgba(16, 185, 129, 0.14);
+    color: var(--app-income-text, #34d399);
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    padding: 1px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(16, 185, 129, 0.24);
+    }
+  }
+
+  .calc-error-pill {
+    font-size: 0.69rem;
+    font-weight: 600;
+    color: var(--app-danger-text, #f87171);
+  }
+
+  .amount-calc-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 2px;
+
+    .calc-hint-text {
+      font-size: 0.68rem;
+      color: var(--app-text-subtle, #6b7280);
+    }
+
+    .calc-ops-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .calc-op-btn {
+      appearance: none;
+      min-width: 26px;
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 6px;
+      border: 1px solid var(--app-border, rgba(255, 255, 255, 0.1));
+      background: var(--app-surface-3, #202235);
+      color: var(--app-accent-soft-text, #c4b5fd);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+
+      &:hover {
+        border-color: #8b5cf6;
+        background: rgba(139, 92, 246, 0.18);
+      }
+
+      &:active {
+        transform: scale(0.94);
+      }
+    }
+  }
+
   .modal-text-input {
     background: var(--app-surface-3, #202235);
     border: 1px solid var(--app-border-strong, rgba(255, 255, 255, 0.12));
