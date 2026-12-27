@@ -524,18 +524,44 @@
             />
           </div>
 
-          <!-- Amount -->
+          <!-- Amount (Supports Calculator Arithmetic: + - * /) -->
           <div class="form-field-group">
-            <label class="field-label" for="expense-page-amount">Amount (&#8377;) *</label>
+            <div class="amount-label-row">
+              <label class="field-label" for="expense-page-amount">Amount (&#8377;) *</label>
+              @if (getAmountEvaluation(); as amtEval) {
+                @if (amtEval.isExpression && amtEval.value !== null) {
+                  <button
+                    type="button"
+                    class="calc-preview-pill"
+                    (click)="applyAmountCalculation()"
+                    title="Apply calculated result"
+                  >
+                    = &#8377;{{ amtEval.value | number:'1.0-2' }}
+                  </button>
+                } @else if (amtEval.isExpression && amtEval.error) {
+                  <span class="calc-error-pill">{{ amtEval.error }}</span>
+                }
+              }
+            </div>
             <input
+              #expenseAmountInput
               id="expense-page-amount"
-              type="number"
-              step="0.01"
-              min="0.01"
+              type="text"
+              autocomplete="off"
               [(ngModel)]="newExpenseAmount"
-              placeholder="0.00"
+              (keyup.enter)="applyAmountCalculation()"
+              placeholder="0.00 or 300 + 400"
               class="modal-text-input"
             />
+            <div class="amount-calc-toolbar">
+              <span class="calc-hint-text">Supports + &minus; &times; &divide;</span>
+              <div class="calc-ops-group">
+                <button type="button" class="calc-op-btn" (click)="appendAmountOperator('+', expenseAmountInput)">+</button>
+                <button type="button" class="calc-op-btn" (click)="appendAmountOperator('-', expenseAmountInput)">&minus;</button>
+                <button type="button" class="calc-op-btn" (click)="appendAmountOperator('*', expenseAmountInput)">&times;</button>
+                <button type="button" class="calc-op-btn" (click)="appendAmountOperator('/', expenseAmountInput)">&divide;</button>
+              </div>
+            </div>
           </div>
 
           <!-- Date -->
